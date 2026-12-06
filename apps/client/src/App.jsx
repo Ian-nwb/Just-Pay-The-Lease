@@ -110,10 +110,10 @@ class ErrorBoundary extends Component {
 ───────────────────────────────────────────── */
 function AuthLoadingScreen() {
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center">
-      <div className="flex flex-col items-center gap-4">
-        <div className="w-10 h-10 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin" />
-        <p className="text-slate-400 text-xs font-mono tracking-widest uppercase">Restoring session…</p>
+    <div className="min-h-screen bg-app flex items-center justify-center" role="status" aria-live="polite">
+      <div className="flex flex-col items-center gap-3">
+        <div className="h-8 w-8 rounded-full border-[3px] border-line border-t-cta-fill animate-spin" />
+        <p className="text-sm text-ink-muted">Restoring session…</p>
       </div>
     </div>
   );
