@@ -14,7 +14,7 @@ export function AuthBrandBar({ theme, onToggleTheme, onNavigate }) {
         className="flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         aria-label="JPTL home"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-white text-[#0F172A]">
+        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[#F6F7F9] text-[#0F172A]">
           <Building2 className="h-4 w-4" />
         </span>
         <span className="text-lg font-semibold tracking-tight text-white">JPTL</span>

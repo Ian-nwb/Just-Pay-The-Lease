@@ -1,12 +1,9 @@
 import React, { useState } from 'react';
-import { 
-  Wrench, Plus, CheckCircle2, Clock, AlertTriangle, ShieldAlert, Check, 
-  Calendar, ArrowRight, UserCheck, Star, MessageSquare, Phone, ChevronDown, Paperclip, Trash2 
-} from 'lucide-react';
+import { Plus, Clock, UserCheck, Star, Paperclip, Trash2 } from 'lucide-react';
 import { TechnicianDetailModal } from './TechnicianDetailModal';
 import { ConfirmationModal } from '../common/ConfirmationModal';
 import { useToast } from '../../context/ToastContext';
-import { shortRef } from '../../utils/ref';
+import { shortRef, humanize } from '../../utils/ref';
 
 export const TenantMaintenanceTab = ({
   tickets = [],
@@ -45,14 +42,10 @@ export const TenantMaintenanceTab = ({
     <div className="space-y-6">
       
       {/* Header */}
-      <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-mono font-medium">
-            <Wrench className="w-3.5 h-3.5" />
-            <span>Service Dispatch</span>
-          </div>
-          <h1 className="text-2xl font-extrabold font-grotesk text-slate-900 dark:text-white mt-1">Maintenance & Repairs</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Track real-time technician dispatches, view 4-step progress steppers, and submit repair tickets.</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-strong">Maintenance & Repairs</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Report a repair and follow it until it’s fixed.</p>
         </div>
 
         <button
@@ -110,7 +103,7 @@ export const TenantMaintenanceTab = ({
                           ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
                           : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
                       }`}>
-                        {t.priority.toUpperCase()} PRIORITY
+                        {humanize(t.priority)} priority
                       </span>
                       <span className="text-xs font-mono text-slate-400">
                         Submitted {new Date(t.createdAt).toLocaleDateString()}
@@ -143,7 +136,7 @@ export const TenantMaintenanceTab = ({
                         ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
                         : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
                     }`}>
-                      {isResolved ? '✓ Completed & Signed Off' : t.status === 'in_progress' ? '⚡ Technician Dispatched' : '⏳ Review Pending'}
+                      {isResolved ? 'Completed' : t.status === 'in_progress' ? 'Technician assigned' : 'Waiting for review'}
                     </span>
                     {onDeleteTicket && (
                       <button
@@ -161,7 +154,7 @@ export const TenantMaintenanceTab = ({
                 {/* ─── 4-STEP PROGRESS STEPPER ─── */}
                 <div className="p-4 rounded-2xl bg-slate-50/80 dark:bg-surface-sunken/80 border border-slate-200/60 dark:border-slate-800/60 space-y-3">
                   <span className="text-xs font-mono uppercase tracking-wider text-slate-400 font-bold block">
-                    Dispatch Lifecycle Progress
+                    Progress
                   </span>
 
                   <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono">
@@ -192,7 +185,7 @@ export const TenantMaintenanceTab = ({
                 {(t.status === 'in_progress' || t.assignedTechnician) && (
                   <div className="p-4 rounded-2xl bg-surface-sunken border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs font-grotesk shrink-0 uppercase">
+                      <div className="w-10 h-10 rounded-full bg-surface-hover border border-line text-ink-strong flex items-center justify-center font-semibold text-xs shrink-0">
                         {t.assignedTechnician?.name ? t.assignedTechnician.name.split(' ').map(n => n[0]).join('').slice(0, 2) : 'TC'}
                       </div>
                       <div className="text-xs">

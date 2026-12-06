@@ -45,27 +45,16 @@ export const SuperadminPortalPage = ({ onLogout = () => {}, theme = 'light', onT
   };
 
   return (
-    <div className="min-h-screen bg-surface-sunken text-ink-strong font-sans selection:bg-indigo-600/30 selection:text-info-text flex flex-col">
+    <div className="min-h-screen bg-surface-sunken text-ink-strong font-sans flex flex-col">
       
       {/* ─── TOP CONTROL HEADER ─── */}
       <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-line px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 text-indigo-400 flex items-center justify-center font-bold shadow-lg shadow-indigo-600/20">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand text-brand-ink">
+            <ShieldCheck className="h-4 w-4" />
+          </span>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-base font-extrabold font-grotesk tracking-tight text-ink-strong">
-                JPTL<span className="text-indigo-400">.SUPERADMIN</span>
-              </h1>
-              <span className="badge badge-info font-mono">
-                ROOT COMMAND CENTER
-              </span>
-            </div>
-            <p className="text-[11px] text-ink-muted font-mono flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>System Uptime: 99.99% &bull; Database: Online</span>
-            </p>
+            <h1 className="text-base font-semibold tracking-tight text-ink-strong">JPTL <span className="font-normal text-ink-muted">Superadmin</span></h1>
           </div>
         </div>
 
@@ -145,9 +134,9 @@ export const SuperadminPortalPage = ({ onLogout = () => {}, theme = 'light', onT
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`px-4 py-2.5 rounded-xl border flex items-center gap-2 transition-all btn-press shrink-0 cursor-pointer ${
+              className={`px-3 py-2 rounded-md border flex items-center gap-2 text-sm font-medium transition-colors shrink-0 cursor-pointer ${
                 isActive
-                  ? 'bg-brand text-brand-ink border-indigo-500 shadow-md'
+                  ? 'bg-surface-hover text-ink-strong border-line'
                   : 'bg-transparent text-ink-muted border-transparent hover:text-ink-strong hover:bg-surface-hover'
               }`}
             >

@@ -15,6 +15,8 @@ const TenantPortalPage = lazy(() => import('./pages/TenantPortalPage').then(m =>
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage').then(m => ({ default: m.ForgotPasswordPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 
+// Local-only account switcher: `import.meta.env.DEV` is false in production builds, so this page is never shipped.
+const DevPreviewPage = import.meta.env.DEV ? lazy(() => import('./pages/DevPreviewPage')) : null;
 /* ─────────────────────────────────────────────
    Service Worker + Push Notification Registration
 ───────────────────────────────────────────── */
@@ -199,6 +201,7 @@ function AppRouter() {
   // Safe route guards in useEffect
   useEffect(() => {
     if (loading) return;
+    if (DevPreviewPage && currentPath === '/preview') return; // local account switcher manages its own session
     const role = user?.role;
     const isStaff = isStaffRoute(currentPath);
 
@@ -307,7 +310,17 @@ function AppRouter() {
   // 4. Render matched route wrapped in Suspense for route code splitting
   return (
     <Suspense fallback={<RouteLoadingFallback currentPath={currentPath} />}>
+      {DevPreviewPage && isAuthenticated && currentPath !== '/preview' && (
+        <button
+          type="button"
+          onClick={() => navigate('/preview')}
+          className="btn btn-secondary btn-sm fixed bottom-20 left-3 z-[80] shadow-md md:bottom-4"
+        >
+          Switch account
+        </button>
+      )}
       {(() => {
+        if (DevPreviewPage && currentPath === '/preview') return <DevPreviewPage onNavigate={navigate} />;
         if (currentPath === '/register') return <RegisterPage onNavigate={navigate} />;
         if (currentPath === '/onboarding' || currentPath.startsWith('/onboarding')) return <OnboardingPage onNavigate={navigate} />;
         if (currentPath === '/tenant-login') return <LoginPage portal="tenant" onNavigate={navigate} />;

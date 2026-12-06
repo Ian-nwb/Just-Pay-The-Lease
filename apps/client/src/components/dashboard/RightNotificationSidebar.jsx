@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Bell, CheckCircle2, Clock, AlertTriangle, ShieldAlert, X, Check, 
-  Sparkles, Loader2, Trash2, Megaphone, Wrench, ArrowRight, ExternalLink 
-} from 'lucide-react';
+import { Bell, X, Check, Sparkles, Loader2, Trash2, Megaphone, Wrench, ArrowRight, ExternalLink } from 'lucide-react';
 import { notificationApi } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 
+import { humanize } from '../../utils/ref';
 export const RightNotificationSidebar = ({
   isOpen,
   onClose,
@@ -235,14 +233,14 @@ export const RightNotificationSidebar = ({
                 onClick={() => setFilter('announcement')}
                 className={`px-2 py-1 rounded-lg transition-all cursor-pointer ${filter === 'announcement' ? 'bg-brand text-brand-ink font-bold' : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'}`}
               >
-                📢 Announcements {announcementCount > 0 ? `(${announcementCount})` : ''}
+                Announcements {announcementCount > 0 ? `(${announcementCount})` : ''}
               </button>
               <button
                 type="button"
                 onClick={() => setFilter('maintenance')}
                 className={`px-2 py-1 rounded-lg transition-all cursor-pointer ${filter === 'maintenance' ? 'bg-brand text-brand-ink font-bold' : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'}`}
               >
-                🔧 Maintenance {maintenanceCount > 0 ? `(${maintenanceCount})` : ''}
+                Maintenance {maintenanceCount > 0 ? `(${maintenanceCount})` : ''}
               </button>
               <button
                 type="button"
@@ -310,7 +308,7 @@ export const RightNotificationSidebar = ({
                         ? 'bg-amber-500/10 text-amber-500'
                         : 'bg-indigo-500/10 text-indigo-400'
                     }`}>
-                      {n.type === 'announcement' ? '📢 Announcement' : n.type === 'maintenance' ? '🔧 Maintenance' : n.type}
+                      {n.type === 'announcement' ? 'Announcement' : n.type === 'maintenance' ? 'Maintenance' : humanize(n.type)}
                     </span>
                     <span className="text-slate-400 text-[10px]">{n.time}</span>
                   </div>

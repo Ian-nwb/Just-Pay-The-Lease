@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Building2, Megaphone, DollarSign, Wrench, LogOut, Menu, X, LayoutDashboard, UserPlus, MessageCircle } from 'lucide-react';
+import { Megaphone, DollarSign, Wrench, LogOut, Menu, X, LayoutDashboard, UserPlus, MessageCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { staffApi, landlordApi } from '../services/api';
 import { PaymentsTab } from '../components/dashboard/PaymentsTab';
@@ -9,6 +9,7 @@ import { NewTicketModal } from '../components/dashboard/NewTicketModal';
 import { NewAnnouncementModal } from '../components/dashboard/NewAnnouncementModal';
 import { StaffTenantRequestPage } from '../components/dashboard/StaffTenantRequestPage';
 import { WorkspaceMessagesTab } from '../components/common/WorkspaceMessagesTab';
+import { AppBrand } from '../components/common/AppBrand';
 
 const STAFF_SECTIONS = [
   { id: 'dashboard', label: 'Dashboard', Icon: LayoutDashboard },
@@ -80,15 +81,15 @@ export const StaffPortalPage = ({ onNavigate = () => {} }) => {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-surface-sunken dark:text-slate-100 md:flex">
       <aside className="hidden w-60 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-surface md:flex">
-        <div className="flex items-center gap-2 border-b border-slate-200 px-5 py-5 dark:border-slate-800"><Building2 size={20} className="text-indigo-500" /><strong>JPTL<span className="text-indigo-500">.STAFF</span></strong></div>
-        <nav className="flex-1 space-y-1 p-3">{sections.map(({ id, label, Icon }) => <button key={id} onClick={() => setActiveSection(id)} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold ${activeSection === id ? 'bg-brand text-brand-ink' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900'}`}><Icon size={17} />{label}</button>)}</nav>
-        <button onClick={() => { logout(); onNavigate('/login'); }} className="m-3 flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950"><LogOut size={17} />Log out</button>
+        <div className="border-b border-line px-4 py-4"><AppBrand label={isTechnician ? 'Technician' : 'Property manager'} /></div>
+        <nav className="flex-1 space-y-1 p-3">{sections.map(({ id, label, Icon }) => <button key={id} onClick={() => setActiveSection(id)} className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm font-medium transition-colors ${activeSection === id ? 'bg-surface-hover text-ink-strong' : 'text-ink-muted hover:bg-surface-hover hover:text-ink-strong'}`}><Icon size={16} className={activeSection === id ? 'text-cta' : ''} />{label}</button>)}</nav>
+        <button onClick={() => { logout(); onNavigate('/login'); }} className="m-3 flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-hover hover:text-danger-ink"><LogOut size={16} />Log out</button>
       </aside>
 
       <main className="min-w-0 flex-1">
         <header className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-surface md:px-7">
           <div className="flex items-center gap-3"><button className="md:hidden" aria-label="Open staff menu" onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}</button><div><p className="text-xs text-slate-500">Staff Workspace</p><h1 className="font-bold">{activeItem?.label}</h1></div></div>
-          <div className="flex items-center gap-3"><span className="hidden text-right sm:inline"><span className="block text-sm text-slate-700 dark:text-slate-200">{user?.firstName} {user?.lastName}</span><span className="block text-xs text-slate-500">{isTechnician ? 'Technician' : 'Property Manager'}</span></span><button onClick={() => { logout(); onNavigate('/login'); }} className="flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-700"><LogOut size={15} />Log out</button></div>
+          <div className="flex items-center gap-3"><span className="hidden text-right sm:inline"><span className="block text-sm text-slate-700 dark:text-slate-200">{user?.firstName} {user?.lastName}</span><span className="block text-xs text-slate-500">{isTechnician ? 'Technician' : 'Property Manager'}</span></span><button onClick={() => { logout(); onNavigate('/login'); }} className="btn btn-secondary btn-sm"><LogOut size={15} />Log out</button></div>
         </header>
         {mobileMenuOpen && <nav className="space-y-1 border-b border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-surface md:hidden">{sections.map(({ id, label, Icon }) => <button key={id} onClick={() => { setActiveSection(id); setMobileMenuOpen(false); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm"><Icon size={16} />{label}</button>)}</nav>}
         <div key={activeSection} className="view-enter mx-auto max-w-7xl space-y-4 p-4 md:p-7">

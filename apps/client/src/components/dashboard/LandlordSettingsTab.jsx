@@ -198,13 +198,9 @@ export const LandlordSettingsTab = ({
     <div className="space-y-6">
       
       {/* ─── HEADER ─── */}
-      <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-mono font-medium">
-            <User className="w-3.5 h-3.5" />
-            <span>Landlord Control Panel</span>
-          </div>
-          <h1 className="text-2xl font-extrabold font-grotesk text-slate-900 dark:text-white mt-1">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-strong">
             Landlord Profile & System Settings
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 font-sans">
@@ -261,7 +257,7 @@ export const LandlordSettingsTab = ({
             {/* Photo & Avatar Controls */}
             <div className="flex flex-col items-center justify-center p-6 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800/60 text-center space-y-3">
               <div className="relative group">
-                <div className="w-24 h-24 rounded-full bg-gradient-to-br from-indigo-600 to-purple-700 text-white flex items-center justify-center text-3xl font-extrabold font-grotesk shadow-xl overflow-hidden relative">
+                <div className="w-24 h-24 rounded-full bg-surface-hover border border-line text-ink-strong flex items-center justify-center text-2xl font-semibold overflow-hidden relative">
                   {avatarLoading ? (
                     <Loader2 className="w-8 h-8 animate-spin text-white" />
                   ) : avatarUrl ? (
@@ -341,12 +337,9 @@ export const LandlordSettingsTab = ({
             {/* Portfolio Overview Summary */}
             <div className="lg:col-span-2 p-6 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800/60 space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                  <Building2 className="w-4 h-4 text-indigo-500" /> Portfolio Scope & Managed Units
+                <h3 className="text-sm font-semibold text-ink-strong flex items-center gap-1.5">
+                  <Building2 className="w-4 h-4 text-ink-muted" /> Your portfolio
                 </h3>
-                <span className="badge badge-success font-mono">
-                  Verified Landlord
-                </span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">

@@ -8,3 +8,9 @@ export function shortRef(id) {
   if (!/^[a-f0-9]{24}$/i.test(value)) return value;
   return `#${value.slice(-6).toUpperCase()}`;
 }
+
+/** "in_progress" → "In progress": readable labels for stored status values. */
+export function humanize(value) {
+  const text = String(value || '').replace(/[_-]+/g, ' ').trim();
+  return text ? text[0].toUpperCase() + text.slice(1) : '';
+}

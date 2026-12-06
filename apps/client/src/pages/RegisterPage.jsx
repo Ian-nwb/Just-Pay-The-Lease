@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, AlertCircle, Loader2, ArrowRight, X, Check, Circle, Phone, ChevronDown } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle, Loader2, ArrowRight, X, Check, Circle } from 'lucide-react';
 
 import { CountryCodeDropdown } from '../components/common/CountryCodeDropdown';
 import { useTheme } from '../hooks/useTheme';
@@ -236,7 +236,6 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
         </div>
 
         <div className="my-10 md:my-auto max-w-md space-y-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-400">Landlord sign up</p>
           <h1 className="text-3xl sm:text-4xl font-semibold text-white leading-[1.1] tracking-[-0.02em]">Set up your properties in a few minutes.</h1>
           <ul className="space-y-2.5 text-sm text-slate-300">
             {['Add buildings, units and residents', 'Collect rent with receipt review', 'Invite your property managers and technicians'].map((item) => (

@@ -1,10 +1,8 @@
 import React from 'react';
 import { formatPhp } from '../../utils/currency';
-import {
-  Home, CreditCard, Wrench, Megaphone, Calendar, ShieldCheck, ArrowUpRight, CalendarPlus,
-  Key, Wifi, Car, FileText, CheckCircle2, Clock, AlertTriangle, ArrowRight, UserCheck, BookOpen
-} from 'lucide-react';
+import { CreditCard, Wrench, Megaphone, CalendarPlus, Key, Wifi, Car, CheckCircle2, Clock, ArrowRight, UserCheck, BookOpen } from 'lucide-react';
 
+import { humanize } from '../../utils/ref';
 export const TenantOverviewTab = ({
   tenant,
   unit,
@@ -42,13 +40,9 @@ export const TenantOverviewTab = ({
       <div className="relative overflow-hidden rounded-3xl apple-glass top-shade p-5 sm:p-8 border border-slate-200 dark:border-slate-800/90 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6">
         <div className="space-y-2 w-full md:w-auto">
 
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-mono font-medium">
-            <Home className="w-3.5 h-3.5 text-indigo-500" />
-            <span className="truncate max-w-[240px] sm:max-w-none">{property?.name || 'JPTL Property Management'}</span>
-          </div>
 
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold font-grotesk tracking-tight text-slate-900 dark:text-white leading-tight break-words">
-            Welcome, <span className="bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent">{tenant?.name || tenant?.firstName || 'Resident'}</span>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-ink-strong leading-tight break-words">
+            Welcome, {tenant?.name || tenant?.firstName || 'Resident'}
           </h1>
 
           {isPreAdded ? (
@@ -60,7 +54,7 @@ export const TenantOverviewTab = ({
             </p>
           ) : (
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-mono flex items-center gap-2 sm:gap-3 flex-wrap">
-              <span className="text-slate-900 dark:text-white font-bold">{unit?.label}</span>
+              <span className="text-ink-strong font-semibold">{[property?.name, unit?.label].filter(Boolean).join(' · ')}</span>
               <span>&bull;</span>
               <span>{unit?.bedrooms} Bed &bull; {unit?.bathrooms} Bath{unit?.sqft ? ` (${unit.sqft} sqft)` : ''}</span>
               {diffDays !== null && (
@@ -195,7 +189,7 @@ export const TenantOverviewTab = ({
                 <h4 className="text-sm font-bold text-slate-900 dark:text-white font-grotesk">{activeTickets[0].title}</h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">{activeTickets[0].description}</p>
                 <div className="flex items-center gap-2 pt-1 text-xs font-mono text-amber-500">
-                  <Clock className="w-3 h-3" /> Technician dispatched within 24h
+                  <Clock className="w-3 h-3" /> {activeTickets[0].assignedTechnician?.eta ? `Technician: ${activeTickets[0].assignedTechnician.eta}` : humanize(activeTickets[0].status)}
                 </div>
               </div>
             ) : (
@@ -229,7 +223,6 @@ export const TenantOverviewTab = ({
               <span className="text-xs font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                 <Key className="w-3.5 h-3.5 text-indigo-500" /> Unit &amp; Access Keys
               </span>
-              <span className="text-xs font-mono text-slate-400">Encrypted</span>
             </div>
 
             <div className="mt-3 space-y-2 text-xs font-mono">
@@ -253,7 +246,7 @@ export const TenantOverviewTab = ({
           <div className="pt-2 border-t border-slate-100 dark:border-slate-800/60 text-xs font-mono text-slate-400 flex flex-wrap items-center justify-between gap-1">
             <span className="flex items-center gap-1">
               <Wifi className="w-3 h-3 text-indigo-400 shrink-0" />
-              <span className="truncate max-w-[150px]">{property?.accessCodes?.wifiSsid || 'WiFi not configured'}</span>
+              <span className="truncate max-w-[150px]">{property?.accessCodes?.wifiSsid || 'Wi-Fi not shared yet'}</span>
             </span>
             {property?.accessCodes?.wifiPassword ? (
               <span>Key: <strong className="text-slate-700 dark:text-slate-300">{property.accessCodes.wifiPassword}</strong></span>
@@ -338,16 +331,16 @@ export const TenantOverviewTab = ({
                 {property?.landlordName || landlord?.name || 'Property Management'}
               </strong>
               <p className="text-slate-500 dark:text-slate-400 font-mono">
-                {property?.landlordEmail || landlord?.email || 'contact@jptl.com'}
+                {property?.landlordEmail || landlord?.email || '—'}
               </p>
             </div>
 
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800/60 space-y-1">
-              <span className="text-xs font-mono text-rose-500 font-bold uppercase tracking-wider block">
-                24/7 Emergency Dispatch & Maintenance
+              <span className="text-xs font-medium text-ink-muted block">
+                Urgent repairs
               </span>
               <strong className="text-slate-900 dark:text-white block font-mono text-sm">
-                {property?.landlordPhone || landlord?.phone || landlord?.officePhone || '+1 (555) 019-2831'}
+                {property?.landlordPhone || landlord?.phone || landlord?.officePhone || '—'}
               </strong>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Direct phone line to landlord / property management for urgent leaks, fire hazards, or lockouts.

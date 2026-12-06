@@ -1,8 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  FileText, CheckCircle2, Clock, Download, Search, Filter, Plus, Archive,
-  Upload, FileCheck, AlertTriangle, ShieldAlert, Eye, AlertCircle, PenTool
-} from 'lucide-react';
+import { FileText, CheckCircle2, Clock, Search, Plus, Archive, Upload, FileCheck, AlertTriangle, ShieldAlert, Eye, AlertCircle, PenTool } from 'lucide-react';
 import { DocumentInspectionModal } from './DocumentInspectionModal';
 import { PublishPolicyModal } from './PublishPolicyModal';
 import { landlordApi } from '../../services/api';
@@ -151,11 +148,7 @@ export const LandlordDocumentsTab = ({
       {/* Header & Title */}
       <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-mono font-medium">
-            <FileCheck className="w-3.5 h-3.5" />
-            <span>Resident Compliance Vault</span>
-          </div>
-          <h1 className="text-2xl font-extrabold font-grotesk text-slate-900 dark:text-white mt-1">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-strong">
             Documents & Verification Workspace
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">
@@ -188,41 +181,22 @@ export const LandlordDocumentsTab = ({
         const rejectedCount = documents.filter(d => d.status === 'Rejected').length;
 
         return (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-4 rounded-2xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-1">
-              <span className="text-xs font-mono text-slate-400 uppercase tracking-wider block">Total Vault Files</span>
-              <strong className="text-xl text-slate-900 dark:text-white font-grotesk block">{documents.length}</strong>
-              <span className="text-xs text-slate-500 font-mono">Resident & Property Files</span>
-            </div>
-
-            <div className="p-4 rounded-2xl apple-glass top-shade border border-amber-500/30 bg-amber-500/5 space-y-1 relative overflow-hidden">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-mono text-amber-600 dark:text-amber-400 font-bold uppercase tracking-wider block">
-                  Pending Review
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {[
+              { label: 'All files', value: documents.length, note: 'Resident and property files', dot: '' },
+              { label: 'Waiting for review', value: pendingCount, note: pendingCount ? 'Needs your decision' : 'Nothing waiting', dot: pendingCount ? 'bg-amber-500' : '' },
+              { label: 'Verified', value: verifiedCount, note: 'Approved files', dot: '' },
+              { label: 'Rejected', value: rejectedCount, note: 'Waiting for a new upload', dot: '' },
+            ].map((tile) => (
+              <div key={tile.label} className="card p-4">
+                <span className="flex items-center gap-2 text-sm text-ink-muted">
+                  {tile.dot && <span className={`h-2 w-2 rounded-full ${tile.dot}`} aria-hidden="true" />}
+                  {tile.label}
                 </span>
-                {pendingCount > 0 && (
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-                )}
+                <strong className="mt-1 block text-2xl font-semibold tabular-nums text-ink-strong">{tile.value}</strong>
+                <span className="text-xs text-ink-muted">{tile.note}</span>
               </div>
-              <strong className="text-2xl text-amber-600 dark:text-amber-400 font-grotesk block">{pendingCount}</strong>
-              <span className="text-xs text-amber-700/80 dark:text-amber-400/80 font-mono">Action Required by Landlord</span>
-            </div>
-
-            <div className="p-4 rounded-2xl apple-glass top-shade border border-emerald-500/20 bg-emerald-500/5 space-y-1">
-              <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-wider block">
-                Verified Compliant
-              </span>
-              <strong className="text-2xl text-emerald-600 dark:text-emerald-400 font-grotesk block">{verifiedCount}</strong>
-              <span className="text-xs text-emerald-700/80 dark:text-emerald-400/80 font-mono">Approved Active Files</span>
-            </div>
-
-            <div className="p-4 rounded-2xl apple-glass top-shade border border-rose-500/20 bg-rose-500/5 space-y-1">
-              <span className="text-xs font-mono text-rose-600 dark:text-rose-400 font-bold uppercase tracking-wider block">
-                Rejected / Flagged
-              </span>
-              <strong className="text-2xl text-rose-600 dark:text-rose-400 font-grotesk block">{rejectedCount}</strong>
-              <span className="text-xs text-rose-700/80 dark:text-rose-400/80 font-mono">Awaiting Resident Re-upload</span>
-            </div>
+            ))}
           </div>
         );
       })()}

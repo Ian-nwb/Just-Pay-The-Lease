@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, Clock, Download, Eye, XCircle } from 'lucide-react';
+import { CheckCircle2, Download, Eye, XCircle } from 'lucide-react';
 import { landlordApi } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 

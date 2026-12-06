@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Megaphone, Plus, Pin, Calendar, Tag, User, Search, Sparkles, Trash2 } from 'lucide-react';
+import { Megaphone, Plus, Pin, Calendar, User, Search, Trash2 } from 'lucide-react';
 
 export const AnnouncementsTab = ({
   announcements = [],
@@ -24,10 +24,6 @@ export const AnnouncementsTab = ({
       {/* Page Header */}
       <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-mono font-medium">
-            <Megaphone className="w-3.5 h-3.5 text-indigo-500" />
-            <span>Broadcast Center</span>
-          </div>
           <h1 className="text-2xl font-extrabold font-grotesk text-slate-900 dark:text-white">Workspace Announcements</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Post system broadcasts, maintenance updates, and policy notices for tenants and staff.</p>
         </div>

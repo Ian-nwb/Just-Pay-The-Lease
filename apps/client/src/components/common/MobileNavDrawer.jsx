@@ -1,8 +1,5 @@
 import React, { useEffect } from 'react';
-import { 
-  X, Sun, Moon, LogOut, ChevronRight, User, ShieldCheck, 
-  Settings, Megaphone, FileCheck, HelpCircle 
-} from 'lucide-react';
+import { X, Sun, Moon, LogOut, ChevronRight } from 'lucide-react';
 
 export const MobileNavDrawer = ({
   isOpen,

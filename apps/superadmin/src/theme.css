@@ -3,7 +3,7 @@
  * badges, cards and inputs. Copy of apps/client/src/theme.css; keep identical;
  * keep the two in sync.
  *
- * Light is the default theme. `.dark` on <html> switches to the navy dark theme.
+ * Light is the default theme. `.dark` on <html> switches to the graphite dark theme.
  * Components should use the semantic utilities (bg-surface, text-ink,
  * border-line, ...) and component classes (.btn-*, .badge-*, .card).
  * Legacy Tailwind color names used across the codebase are remapped below so
@@ -85,18 +85,20 @@
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
+  /* Dark: a cool graphite rather than saturated blue-navy. Surfaces step up in
+     lightness (app → surface → hover) so cards separate without glow or shadow. */
   .dark {
     color-scheme: dark;
-    --app: #0B1120;
-    --surface: #0F172A;
-    --surface-sunken: #0B1120;
-    --surface-hover: #1E293B;
-    --line: #253046;
-    --line-strong: #334155;
+    --app: #0B0E13;
+    --surface: #12161D;
+    --surface-sunken: #0E1117;
+    --surface-hover: #1A1F28;
+    --line: #232934;
+    --line-strong: #323946;
 
-    --brand: #E2E8F0;
-    --brand-hover: #F8FAFC;
-    --brand-ink: #0F172A;
+    --brand: #E8EAEE;
+    --brand-hover: #FFFFFF;
+    --brand-ink: #0B0E13;
     --cta: #10B981;
     --cta-fill: #047857;
     --cta-fill-hover: #059669;
@@ -104,11 +106,11 @@
     --info-hover: #1D4ED8;
     --info-text: #60A5FA;
 
-    --ink: #E2E8F0;
-    --ink-strong: #F8FAFC;
-    --ink-soft: #CBD5E1;
-    --ink-muted: #94A3B8;
-    --placeholder: #8291A7;
+    --ink: #E3E6EB;
+    --ink-strong: #F6F7F9;
+    --ink-soft: #C4C9D2;
+    --ink-muted: #939BA8;
+    --placeholder: #7F8896;
 
     --success-ink: #4ADE80;
     --success-bg: rgba(34, 197, 94, 0.14);
@@ -124,13 +126,18 @@
     --info-soft-ink: #93C5FD;
     --info-soft-bg: rgba(59, 130, 246, 0.16);
     --info-soft-line: rgba(147, 197, 253, 0.3);
-    --neutral-soft-bg: #1E293B;
-    --neutral-soft-line: #334155;
+    --neutral-soft-bg: #1A1F28;
+    --neutral-soft-line: #323946;
 
     --focus: #60A5FA;
     --focus-ring: rgba(96, 165, 250, 0.3);
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-pop: 0 16px 40px -12px rgba(0, 0, 0, 0.6), 0 4px 10px -4px rgba(0, 0, 0, 0.4);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-pop: 0 16px 40px -12px rgba(0, 0, 0, 0.7), 0 4px 10px -4px rgba(0, 0, 0, 0.45);
+
+    /* Tailwind slate under dark: variants → the same graphite scale. */
+    --color-slate-50: #F6F7F9; --color-slate-100: #E3E6EB; --color-slate-200: #C4C9D2; --color-slate-300: #A9B0BB;
+    --color-slate-400: #939BA8; --color-slate-500: #737B88; --color-slate-600: #4F5663; --color-slate-700: #323946;
+    --color-slate-800: #1A1F28; --color-slate-900: #12161D; --color-slate-950: #0B0E13;
   }
 }
 
@@ -287,15 +294,16 @@
   :is([class~="text-rose-300"], [class~="text-rose-400"], [class~="text-rose-500"], [class~="text-rose-600"], [class~="text-rose-700"], [class~="dark:text-rose-300"], [class~="dark:text-rose-400"], [class~="text-red-500"], [class~="text-red-600"]) { color: var(--danger-ink) !important; }
   :is([class~="text-indigo-400"], [class~="text-indigo-500"], [class~="text-indigo-600"], [class~="text-indigo-700"], [class~="dark:text-indigo-300"], [class~="dark:text-indigo-400"], [class~="text-blue-500"], [class~="text-blue-600"], [class~="dark:text-blue-400"], [class~="text-purple-500"], [class~="text-purple-600"]) { color: var(--info-text) !important; }
 
-  /* Soft status tints (e.g. bg-emerald-500/10 + border-emerald-500/20) → status tokens. */
-  :is([class*="bg-emerald-500/1"], [class*="bg-emerald-50 "], [class~="bg-emerald-50"], [class~="bg-emerald-100"], [class*="bg-green-500/1"]) { background-color: var(--success-bg) !important; }
-  :is([class*="border-emerald-500/2"], [class*="border-emerald-500/3"], [class~="border-emerald-200"], [class~="border-emerald-300"]) { border-color: var(--success-line) !important; }
-  :is([class*="bg-amber-500/1"], [class~="bg-amber-50"], [class~="bg-amber-100"], [class*="bg-yellow-500/1"], [class*="bg-orange-500/1"]) { background-color: var(--warning-bg) !important; }
-  :is([class*="border-amber-500/2"], [class*="border-amber-500/3"], [class*="border-amber-400/"], [class~="border-amber-200"], [class~="border-amber-300"]) { border-color: var(--warning-line) !important; }
-  :is([class*="bg-rose-500/1"], [class~="bg-rose-50"], [class~="bg-rose-100"], [class*="bg-red-500/1"]) { background-color: var(--danger-bg) !important; }
-  :is([class*="border-rose-500/2"], [class*="border-rose-500/3"], [class~="border-rose-200"], [class~="border-rose-300"]) { border-color: var(--danger-line) !important; }
-  :is([class*="bg-indigo-500/1"], [class*="bg-indigo-600/1"], [class~="bg-indigo-50"], [class~="bg-indigo-100"], [class*="bg-blue-500/1"]) { background-color: var(--info-soft-bg) !important; }
-  :is([class*="border-indigo-500/2"], [class*="border-indigo-500/3"], [class~="border-indigo-200"], [class~="border-indigo-300"]) { border-color: var(--info-soft-line) !important; }
+  /* Soft status tints (e.g. bg-emerald-500/10 + border-emerald-500/20) → status tokens.
+     Exact-token matches (~=) so hover:/focus: variants of the same class are left alone. */
+  :is([class~="bg-emerald-400/5"], [class~="dark:bg-emerald-400/5"], [class~="bg-emerald-400/10"], [class~="dark:bg-emerald-400/10"], [class~="bg-emerald-400/15"], [class~="dark:bg-emerald-400/15"], [class~="bg-emerald-400/20"], [class~="dark:bg-emerald-400/20"], [class~="bg-emerald-500/5"], [class~="dark:bg-emerald-500/5"], [class~="bg-emerald-500/10"], [class~="dark:bg-emerald-500/10"], [class~="bg-emerald-500/15"], [class~="dark:bg-emerald-500/15"], [class~="bg-emerald-500/20"], [class~="dark:bg-emerald-500/20"], [class~="bg-emerald-600/5"], [class~="dark:bg-emerald-600/5"], [class~="bg-emerald-600/10"], [class~="dark:bg-emerald-600/10"], [class~="bg-emerald-600/15"], [class~="dark:bg-emerald-600/15"], [class~="bg-emerald-600/20"], [class~="dark:bg-emerald-600/20"], [class~="bg-green-400/5"], [class~="dark:bg-green-400/5"], [class~="bg-green-400/10"], [class~="dark:bg-green-400/10"], [class~="bg-green-400/15"], [class~="dark:bg-green-400/15"], [class~="bg-green-400/20"], [class~="dark:bg-green-400/20"], [class~="bg-green-500/5"], [class~="dark:bg-green-500/5"], [class~="bg-green-500/10"], [class~="dark:bg-green-500/10"], [class~="bg-green-500/15"], [class~="dark:bg-green-500/15"], [class~="bg-green-500/20"], [class~="dark:bg-green-500/20"], [class~="bg-green-600/5"], [class~="dark:bg-green-600/5"], [class~="bg-green-600/10"], [class~="dark:bg-green-600/10"], [class~="bg-green-600/15"], [class~="dark:bg-green-600/15"], [class~="bg-green-600/20"], [class~="dark:bg-green-600/20"], [class~="bg-emerald-50"], [class~="bg-emerald-100"]) { background-color: var(--success-bg) !important; }
+  :is([class~="border-emerald-400/20"], [class~="dark:border-emerald-400/20"], [class~="border-emerald-400/25"], [class~="dark:border-emerald-400/25"], [class~="border-emerald-400/30"], [class~="dark:border-emerald-400/30"], [class~="border-emerald-400/40"], [class~="dark:border-emerald-400/40"], [class~="border-emerald-500/20"], [class~="dark:border-emerald-500/20"], [class~="border-emerald-500/25"], [class~="dark:border-emerald-500/25"], [class~="border-emerald-500/30"], [class~="dark:border-emerald-500/30"], [class~="border-emerald-500/40"], [class~="dark:border-emerald-500/40"], [class~="border-green-400/20"], [class~="dark:border-green-400/20"], [class~="border-green-400/25"], [class~="dark:border-green-400/25"], [class~="border-green-400/30"], [class~="dark:border-green-400/30"], [class~="border-green-400/40"], [class~="dark:border-green-400/40"], [class~="border-green-500/20"], [class~="dark:border-green-500/20"], [class~="border-green-500/25"], [class~="dark:border-green-500/25"], [class~="border-green-500/30"], [class~="dark:border-green-500/30"], [class~="border-green-500/40"], [class~="dark:border-green-500/40"], [class~="border-emerald-200"], [class~="border-emerald-300"]) { border-color: var(--success-line) !important; }
+  :is([class~="bg-amber-400/5"], [class~="dark:bg-amber-400/5"], [class~="bg-amber-400/10"], [class~="dark:bg-amber-400/10"], [class~="bg-amber-400/15"], [class~="dark:bg-amber-400/15"], [class~="bg-amber-400/20"], [class~="dark:bg-amber-400/20"], [class~="bg-amber-500/5"], [class~="dark:bg-amber-500/5"], [class~="bg-amber-500/10"], [class~="dark:bg-amber-500/10"], [class~="bg-amber-500/15"], [class~="dark:bg-amber-500/15"], [class~="bg-amber-500/20"], [class~="dark:bg-amber-500/20"], [class~="bg-amber-600/5"], [class~="dark:bg-amber-600/5"], [class~="bg-amber-600/10"], [class~="dark:bg-amber-600/10"], [class~="bg-amber-600/15"], [class~="dark:bg-amber-600/15"], [class~="bg-amber-600/20"], [class~="dark:bg-amber-600/20"], [class~="bg-yellow-400/5"], [class~="dark:bg-yellow-400/5"], [class~="bg-yellow-400/10"], [class~="dark:bg-yellow-400/10"], [class~="bg-yellow-400/15"], [class~="dark:bg-yellow-400/15"], [class~="bg-yellow-400/20"], [class~="dark:bg-yellow-400/20"], [class~="bg-yellow-500/5"], [class~="dark:bg-yellow-500/5"], [class~="bg-yellow-500/10"], [class~="dark:bg-yellow-500/10"], [class~="bg-yellow-500/15"], [class~="dark:bg-yellow-500/15"], [class~="bg-yellow-500/20"], [class~="dark:bg-yellow-500/20"], [class~="bg-yellow-600/5"], [class~="dark:bg-yellow-600/5"], [class~="bg-yellow-600/10"], [class~="dark:bg-yellow-600/10"], [class~="bg-yellow-600/15"], [class~="dark:bg-yellow-600/15"], [class~="bg-yellow-600/20"], [class~="dark:bg-yellow-600/20"], [class~="bg-orange-400/5"], [class~="dark:bg-orange-400/5"], [class~="bg-orange-400/10"], [class~="dark:bg-orange-400/10"], [class~="bg-orange-400/15"], [class~="dark:bg-orange-400/15"], [class~="bg-orange-400/20"], [class~="dark:bg-orange-400/20"], [class~="bg-orange-500/5"], [class~="dark:bg-orange-500/5"], [class~="bg-orange-500/10"], [class~="dark:bg-orange-500/10"], [class~="bg-orange-500/15"], [class~="dark:bg-orange-500/15"], [class~="bg-orange-500/20"], [class~="dark:bg-orange-500/20"], [class~="bg-orange-600/5"], [class~="dark:bg-orange-600/5"], [class~="bg-orange-600/10"], [class~="dark:bg-orange-600/10"], [class~="bg-orange-600/15"], [class~="dark:bg-orange-600/15"], [class~="bg-orange-600/20"], [class~="dark:bg-orange-600/20"], [class~="bg-amber-50"], [class~="bg-amber-100"]) { background-color: var(--warning-bg) !important; }
+  :is([class~="border-amber-400/20"], [class~="dark:border-amber-400/20"], [class~="border-amber-400/25"], [class~="dark:border-amber-400/25"], [class~="border-amber-400/30"], [class~="dark:border-amber-400/30"], [class~="border-amber-400/40"], [class~="dark:border-amber-400/40"], [class~="border-amber-500/20"], [class~="dark:border-amber-500/20"], [class~="border-amber-500/25"], [class~="dark:border-amber-500/25"], [class~="border-amber-500/30"], [class~="dark:border-amber-500/30"], [class~="border-amber-500/40"], [class~="dark:border-amber-500/40"], [class~="border-yellow-400/20"], [class~="dark:border-yellow-400/20"], [class~="border-yellow-400/25"], [class~="dark:border-yellow-400/25"], [class~="border-yellow-400/30"], [class~="dark:border-yellow-400/30"], [class~="border-yellow-400/40"], [class~="dark:border-yellow-400/40"], [class~="border-yellow-500/20"], [class~="dark:border-yellow-500/20"], [class~="border-yellow-500/25"], [class~="dark:border-yellow-500/25"], [class~="border-yellow-500/30"], [class~="dark:border-yellow-500/30"], [class~="border-yellow-500/40"], [class~="dark:border-yellow-500/40"], [class~="border-orange-400/20"], [class~="dark:border-orange-400/20"], [class~="border-orange-400/25"], [class~="dark:border-orange-400/25"], [class~="border-orange-400/30"], [class~="dark:border-orange-400/30"], [class~="border-orange-400/40"], [class~="dark:border-orange-400/40"], [class~="border-orange-500/20"], [class~="dark:border-orange-500/20"], [class~="border-orange-500/25"], [class~="dark:border-orange-500/25"], [class~="border-orange-500/30"], [class~="dark:border-orange-500/30"], [class~="border-orange-500/40"], [class~="dark:border-orange-500/40"], [class~="border-amber-200"], [class~="border-amber-300"]) { border-color: var(--warning-line) !important; }
+  :is([class~="bg-rose-400/5"], [class~="dark:bg-rose-400/5"], [class~="bg-rose-400/10"], [class~="dark:bg-rose-400/10"], [class~="bg-rose-400/15"], [class~="dark:bg-rose-400/15"], [class~="bg-rose-400/20"], [class~="dark:bg-rose-400/20"], [class~="bg-rose-500/5"], [class~="dark:bg-rose-500/5"], [class~="bg-rose-500/10"], [class~="dark:bg-rose-500/10"], [class~="bg-rose-500/15"], [class~="dark:bg-rose-500/15"], [class~="bg-rose-500/20"], [class~="dark:bg-rose-500/20"], [class~="bg-rose-600/5"], [class~="dark:bg-rose-600/5"], [class~="bg-rose-600/10"], [class~="dark:bg-rose-600/10"], [class~="bg-rose-600/15"], [class~="dark:bg-rose-600/15"], [class~="bg-rose-600/20"], [class~="dark:bg-rose-600/20"], [class~="bg-red-400/5"], [class~="dark:bg-red-400/5"], [class~="bg-red-400/10"], [class~="dark:bg-red-400/10"], [class~="bg-red-400/15"], [class~="dark:bg-red-400/15"], [class~="bg-red-400/20"], [class~="dark:bg-red-400/20"], [class~="bg-red-500/5"], [class~="dark:bg-red-500/5"], [class~="bg-red-500/10"], [class~="dark:bg-red-500/10"], [class~="bg-red-500/15"], [class~="dark:bg-red-500/15"], [class~="bg-red-500/20"], [class~="dark:bg-red-500/20"], [class~="bg-red-600/5"], [class~="dark:bg-red-600/5"], [class~="bg-red-600/10"], [class~="dark:bg-red-600/10"], [class~="bg-red-600/15"], [class~="dark:bg-red-600/15"], [class~="bg-red-600/20"], [class~="dark:bg-red-600/20"], [class~="bg-rose-50"], [class~="bg-rose-100"]) { background-color: var(--danger-bg) !important; }
+  :is([class~="border-rose-400/20"], [class~="dark:border-rose-400/20"], [class~="border-rose-400/25"], [class~="dark:border-rose-400/25"], [class~="border-rose-400/30"], [class~="dark:border-rose-400/30"], [class~="border-rose-400/40"], [class~="dark:border-rose-400/40"], [class~="border-rose-500/20"], [class~="dark:border-rose-500/20"], [class~="border-rose-500/25"], [class~="dark:border-rose-500/25"], [class~="border-rose-500/30"], [class~="dark:border-rose-500/30"], [class~="border-rose-500/40"], [class~="dark:border-rose-500/40"], [class~="border-red-400/20"], [class~="dark:border-red-400/20"], [class~="border-red-400/25"], [class~="dark:border-red-400/25"], [class~="border-red-400/30"], [class~="dark:border-red-400/30"], [class~="border-red-400/40"], [class~="dark:border-red-400/40"], [class~="border-red-500/20"], [class~="dark:border-red-500/20"], [class~="border-red-500/25"], [class~="dark:border-red-500/25"], [class~="border-red-500/30"], [class~="dark:border-red-500/30"], [class~="border-red-500/40"], [class~="dark:border-red-500/40"], [class~="border-rose-200"], [class~="border-rose-300"]) { border-color: var(--danger-line) !important; }
+  :is([class~="bg-indigo-400/5"], [class~="dark:bg-indigo-400/5"], [class~="bg-indigo-400/10"], [class~="dark:bg-indigo-400/10"], [class~="bg-indigo-400/15"], [class~="dark:bg-indigo-400/15"], [class~="bg-indigo-400/20"], [class~="dark:bg-indigo-400/20"], [class~="bg-indigo-500/5"], [class~="dark:bg-indigo-500/5"], [class~="bg-indigo-500/10"], [class~="dark:bg-indigo-500/10"], [class~="bg-indigo-500/15"], [class~="dark:bg-indigo-500/15"], [class~="bg-indigo-500/20"], [class~="dark:bg-indigo-500/20"], [class~="bg-indigo-600/5"], [class~="dark:bg-indigo-600/5"], [class~="bg-indigo-600/10"], [class~="dark:bg-indigo-600/10"], [class~="bg-indigo-600/15"], [class~="dark:bg-indigo-600/15"], [class~="bg-indigo-600/20"], [class~="dark:bg-indigo-600/20"], [class~="bg-blue-400/5"], [class~="dark:bg-blue-400/5"], [class~="bg-blue-400/10"], [class~="dark:bg-blue-400/10"], [class~="bg-blue-400/15"], [class~="dark:bg-blue-400/15"], [class~="bg-blue-400/20"], [class~="dark:bg-blue-400/20"], [class~="bg-blue-500/5"], [class~="dark:bg-blue-500/5"], [class~="bg-blue-500/10"], [class~="dark:bg-blue-500/10"], [class~="bg-blue-500/15"], [class~="dark:bg-blue-500/15"], [class~="bg-blue-500/20"], [class~="dark:bg-blue-500/20"], [class~="bg-blue-600/5"], [class~="dark:bg-blue-600/5"], [class~="bg-blue-600/10"], [class~="dark:bg-blue-600/10"], [class~="bg-blue-600/15"], [class~="dark:bg-blue-600/15"], [class~="bg-blue-600/20"], [class~="dark:bg-blue-600/20"], [class~="bg-purple-400/5"], [class~="dark:bg-purple-400/5"], [class~="bg-purple-400/10"], [class~="dark:bg-purple-400/10"], [class~="bg-purple-400/15"], [class~="dark:bg-purple-400/15"], [class~="bg-purple-400/20"], [class~="dark:bg-purple-400/20"], [class~="bg-purple-500/5"], [class~="dark:bg-purple-500/5"], [class~="bg-purple-500/10"], [class~="dark:bg-purple-500/10"], [class~="bg-purple-500/15"], [class~="dark:bg-purple-500/15"], [class~="bg-purple-500/20"], [class~="dark:bg-purple-500/20"], [class~="bg-purple-600/5"], [class~="dark:bg-purple-600/5"], [class~="bg-purple-600/10"], [class~="dark:bg-purple-600/10"], [class~="bg-purple-600/15"], [class~="dark:bg-purple-600/15"], [class~="bg-purple-600/20"], [class~="dark:bg-purple-600/20"], [class~="bg-violet-400/5"], [class~="dark:bg-violet-400/5"], [class~="bg-violet-400/10"], [class~="dark:bg-violet-400/10"], [class~="bg-violet-400/15"], [class~="dark:bg-violet-400/15"], [class~="bg-violet-400/20"], [class~="dark:bg-violet-400/20"], [class~="bg-violet-500/5"], [class~="dark:bg-violet-500/5"], [class~="bg-violet-500/10"], [class~="dark:bg-violet-500/10"], [class~="bg-violet-500/15"], [class~="dark:bg-violet-500/15"], [class~="bg-violet-500/20"], [class~="dark:bg-violet-500/20"], [class~="bg-violet-600/5"], [class~="dark:bg-violet-600/5"], [class~="bg-violet-600/10"], [class~="dark:bg-violet-600/10"], [class~="bg-violet-600/15"], [class~="dark:bg-violet-600/15"], [class~="bg-violet-600/20"], [class~="dark:bg-violet-600/20"], [class~="bg-indigo-50"], [class~="bg-indigo-100"]) { background-color: var(--info-soft-bg) !important; }
+  :is([class~="border-indigo-400/20"], [class~="dark:border-indigo-400/20"], [class~="border-indigo-400/25"], [class~="dark:border-indigo-400/25"], [class~="border-indigo-400/30"], [class~="dark:border-indigo-400/30"], [class~="border-indigo-400/40"], [class~="dark:border-indigo-400/40"], [class~="border-indigo-500/20"], [class~="dark:border-indigo-500/20"], [class~="border-indigo-500/25"], [class~="dark:border-indigo-500/25"], [class~="border-indigo-500/30"], [class~="dark:border-indigo-500/30"], [class~="border-indigo-500/40"], [class~="dark:border-indigo-500/40"], [class~="border-blue-400/20"], [class~="dark:border-blue-400/20"], [class~="border-blue-400/25"], [class~="dark:border-blue-400/25"], [class~="border-blue-400/30"], [class~="dark:border-blue-400/30"], [class~="border-blue-400/40"], [class~="dark:border-blue-400/40"], [class~="border-blue-500/20"], [class~="dark:border-blue-500/20"], [class~="border-blue-500/25"], [class~="dark:border-blue-500/25"], [class~="border-blue-500/30"], [class~="dark:border-blue-500/30"], [class~="border-blue-500/40"], [class~="dark:border-blue-500/40"], [class~="border-purple-400/20"], [class~="dark:border-purple-400/20"], [class~="border-purple-400/25"], [class~="dark:border-purple-400/25"], [class~="border-purple-400/30"], [class~="dark:border-purple-400/30"], [class~="border-purple-400/40"], [class~="dark:border-purple-400/40"], [class~="border-purple-500/20"], [class~="dark:border-purple-500/20"], [class~="border-purple-500/25"], [class~="dark:border-purple-500/25"], [class~="border-purple-500/30"], [class~="dark:border-purple-500/30"], [class~="border-purple-500/40"], [class~="dark:border-purple-500/40"], [class~="border-violet-400/20"], [class~="dark:border-violet-400/20"], [class~="border-violet-400/25"], [class~="dark:border-violet-400/25"], [class~="border-violet-400/30"], [class~="dark:border-violet-400/30"], [class~="border-violet-400/40"], [class~="dark:border-violet-400/40"], [class~="border-violet-500/20"], [class~="dark:border-violet-500/20"], [class~="border-violet-500/25"], [class~="dark:border-violet-500/25"], [class~="border-violet-500/30"], [class~="dark:border-violet-500/30"], [class~="border-violet-500/40"], [class~="dark:border-violet-500/40"], [class~="border-indigo-200"], [class~="border-indigo-300"]) { border-color: var(--info-soft-line) !important; }
 
   /* Light theme: muted text never below AA. */
   :root:not(.dark) :is([class~="text-slate-400"], [class~="text-gray-400"]) { color: var(--ink-muted) !important; }
@@ -329,6 +337,22 @@
   }
   [class~="bg-clip-text"] { background: none !important; color: var(--ink-strong) !important; -webkit-text-fill-color: currentColor !important; }
   :is([class~="blur-3xl"], [class~="blur-2xl"], [class*="blur-["])[class*="bg-"]:is([class~="rounded-full"], [class~="absolute"], [class~="fixed"]) { display: none !important; }
+
+  /* Small-caps "eyebrow" labels and letter-spaced caps read as decoration; labels are sentence/title case. */
+  :where(:not(.landing, .landing *)):is([class~="uppercase"]) { text-transform: none !important; letter-spacing: normal !important; }
+  :where(:not(.landing, .landing *)):is([class~="tracking-wider"], [class~="tracking-widest"], [class*="tracking-[0.1"], [class*="tracking-[0.2"]) { letter-spacing: normal !important; }
+  /* Coloured glows under buttons and icons → the neutral elevation. */
+  :is([class*="shadow-indigo-"], [class*="shadow-emerald-"], [class*="shadow-amber-"], [class*="shadow-rose-"], [class*="shadow-blue-"], [class*="shadow-purple-"], [class*="shadow-orange-"]) { --tw-shadow-color: rgba(0, 0, 0, 0.08) !important; }
+  /* Status chips don't pulse; skeleton blocks still do. */
+  [class~="animate-pulse"]:is([class*="border-amber"], [class*="border-emerald"], [class*="border-rose"], [class*="border-indigo"]) { animation: none !important; }
+  /* Blue-tinted "soft" buttons read as decoration; buttons use the secondary style. */
+  :is(button, a):is([class~="bg-indigo-500/10"], [class~="bg-indigo-600/10"], [class~="bg-blue-500/10"]):not([class~="badge"]) {
+    background-color: var(--surface) !important; border-color: var(--line-strong) !important; color: var(--ink) !important;
+  }
+  :is(button, a):is([class~="bg-indigo-500/10"], [class~="bg-indigo-600/10"], [class~="bg-blue-500/10"]):not([class~="badge"]):hover:not(:disabled) { background-color: var(--surface-hover) !important; }
+  /* Filled amber buttons → the transactional primary. */
+  :is(button, a)[class~="bg-amber-600"] { background-color: var(--cta-fill) !important; color: #FFFFFF !important; }
+  :is(button, a)[class~="bg-amber-600"]:hover:not(:disabled) { background-color: var(--cta-fill-hover) !important; }
 
   /* Radii: cards 12–14px, controls 8px. */
   [class~="rounded-3xl"] { border-radius: 14px !important; }

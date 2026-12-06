@@ -3,6 +3,7 @@ import { landlordApi } from '../../services/api';
 import { CalendarClock, CheckCircle, XCircle, Clock, ChevronDown, RefreshCw, ArrowRight } from 'lucide-react';
 import { formatPhp } from '../../utils/currency';
 
+import { humanize } from '../../utils/ref';
 const STATUS_COLORS = {
   pending: { bg: 'bg-amber-50 dark:bg-amber-900/20', border: 'border-amber-200 dark:border-amber-700', badge: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' },
   approved: { bg: 'bg-emerald-50 dark:bg-emerald-900/20', border: 'border-emerald-200 dark:border-emerald-700', badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' },
@@ -83,7 +84,7 @@ function ReviewModal({ ext, leaseEntry, onClose, onSubmit }) {
                   : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:border-emerald-400'
               }`}
             >
-              ✓ Approve
+              Approve
             </button>
             <button
               onClick={() => setAction('reject')}
@@ -93,7 +94,7 @@ function ReviewModal({ ext, leaseEntry, onClose, onSubmit }) {
                   : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:border-rose-400'
               }`}
             >
-              ✕ Reject
+              Reject
             </button>
           </div>
 
@@ -252,7 +253,7 @@ export function LeaseExtensionsTab() {
       {/* Toast */}
       {toast && (
         <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl text-sm font-medium animate-in slide-in-from-bottom-2">
-          ✅ {toast}
+          {toast}
         </div>
       )}
 
@@ -309,7 +310,7 @@ export function LeaseExtensionsTab() {
                   <div className="flex items-center gap-2 flex-wrap mb-1">
                     <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full ${colors.badge}`}>
                       <StatusIcon size={12} />
-                      {ext.status.toUpperCase()}
+                      {humanize(ext.status)}
                     </span>
                     <span className="text-slate-600 dark:text-slate-300 font-semibold text-sm">
                       {leaseEntry.tenant?.name || 'Unknown Tenant'}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Megaphone, Tag, CheckCircle2 } from 'lucide-react';
+import { X, Megaphone } from 'lucide-react';
 
 export const NewAnnouncementModal = ({
   isOpen,

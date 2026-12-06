@@ -1,18 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Home, Bell, Sun, Moon, LogOut, Search, Sparkles, User, ShieldCheck, 
-  ChevronDown, CreditCard, Wrench, FileText, Megaphone, ArrowRight, FileWarning, MessageCircle
-} from 'lucide-react';
+import { Bell, Sun, Moon, LogOut, Search, CreditCard, Wrench, FileText, Megaphone, FileWarning, MessageCircle } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { tenantApi } from '../services/api';
-import { 
-  MOCK_PROPERTIES, 
-  MOCK_UNITS, 
-  MOCK_TENANTS, 
-  MOCK_TICKETS as INITIAL_TICKETS 
-} from '../data/mockData';
+
 import { TenantSidebar } from '../components/tenant/TenantSidebar';
 import { TenantOverviewTab } from '../components/tenant/TenantOverviewTab';
 import { TenantPaymentsTab } from '../components/tenant/TenantPaymentsTab';
@@ -32,7 +24,8 @@ import { MobileNavBar } from '../components/common/MobileNavBar';
 import { MobileNavDrawer } from '../components/common/MobileNavDrawer';
 import { ConfirmationModal } from '../components/common/ConfirmationModal';
 import { FileCheck, LayoutDashboard, Settings } from 'lucide-react';
-import { TenantPortalSkeleton, DashboardSkeleton } from '../components/ui/SkeletonLoader';
+import { TenantPortalSkeleton } from '../components/ui/SkeletonLoader';
+import { AppBrand } from '../components/common/AppBrand';
 
 const MOCK_RESIDENT_ANNOUNCEMENTS = [
   {
@@ -446,29 +439,17 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
       <div className="flex-1 flex flex-col min-h-screen overflow-x-hidden">
 
         {/* ─── TOP BAR ─── */}
-        <header className="sticky top-0 z-30 apple-glass border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-2.5 sm:py-3">
+        <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur-sm border-b border-line px-4 sm:px-6 py-2.5 sm:py-3">
           <div className="flex items-center justify-between gap-3">
 
             {/* Mobile Brand Identity */}
-            <div className="flex items-center gap-2 md:hidden">
-              <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/30 shrink-0">
-                <Home className="w-4 h-4" />
-              </div>
-              <div>
-                <span className="font-grotesk font-extrabold text-sm tracking-tight text-slate-900 dark:text-white block leading-tight">
-                  JPTL<span className="text-indigo-600 dark:text-indigo-400">.RESIDENT</span>
-                </span>
-                <span className="text-xs font-mono text-slate-400 dark:text-slate-500 block leading-none">
-                  {unitLabel}
-                </span>
-              </div>
-            </div>
+            <div className="md:hidden"><AppBrand label={unitLabel} /></div>
 
             {/* Desktop Search (⌘K) */}
             <div className="hidden md:flex items-center gap-3 w-full max-w-md">
               <button
                 type="button"
-                className="flex items-center w-full bg-slate-100 dark:bg-surface border border-slate-200 dark:border-slate-800 rounded-xl pl-3 pr-2 py-2 text-xs text-slate-400 hover:border-indigo-500/50 transition-colors cursor-pointer btn-press"
+                className="flex items-center w-full bg-slate-100 dark:bg-surface border border-slate-200 dark:border-slate-800 rounded-xl pl-3 pr-2 py-2 text-xs text-slate-400 hover:border-line-strong transition-colors cursor-pointer"
               >
                 <Search className="w-3.5 h-3.5 mr-2 shrink-0" />
                 <span className="flex-1 text-left">Search…</span>
@@ -483,7 +464,7 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
               <button
                 onClick={() => setIsNotificationOpen(true)}
                 aria-label="Open notifications"
-                className="relative p-2 rounded-xl bg-slate-100 dark:bg-surface hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 btn-press"
+                className="relative btn btn-ghost btn-icon"
               >
                 <Bell className="w-4 h-4" />
                 <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-indigo-500" />
@@ -493,9 +474,9 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
               <button
                 onClick={toggleTheme}
                 aria-label="Toggle theme"
-                className="p-2 rounded-xl bg-slate-100 dark:bg-surface hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 btn-press"
+                className="btn btn-ghost btn-icon"
               >
-                {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-600" />}
+                {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
 
               {/* User Avatar + Unit Pill (opens MobileNavDrawer on mobile) */}
@@ -505,7 +486,7 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
                 className="flex items-center gap-2.5 pl-1 sm:pl-2 border-l border-slate-200 dark:border-slate-800 btn-press cursor-pointer"
                 aria-label="Open menu"
               >
-                <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold font-grotesk overflow-hidden shadow-sm">
+                <div className="w-8 h-8 rounded-full bg-surface-hover text-ink-strong border border-line flex items-center justify-center text-xs font-semibold overflow-hidden">
                   {user?.avatarUrl ? (
                     <img src={user.avatarUrl} alt={displayName} className="w-full h-full object-cover" />
                   ) : (
@@ -514,7 +495,7 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
                 </div>
                 <div className="text-right hidden sm:block">
                   <span className="text-xs font-bold text-slate-900 dark:text-white block leading-tight">{displayName}</span>
-                  <span className="text-xs font-mono text-indigo-600 dark:text-indigo-400">{unitLabel}</span>
+                  <span className="text-xs text-ink-muted">{unitLabel}</span>
                 </div>
               </button>
 
@@ -572,6 +553,7 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
 
               {activeTab === 'lease' && (
                 <TenantLeaseTab
+                  onOpenDocuments={() => handleTabChange('documents')}
                   tenant={currentTenant}
                   unit={currentUnit}
                   property={currentProperty}

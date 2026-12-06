@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, CreditCard, Building, Plus, Trash2, CheckCircle2, ShieldCheck, Lock } from 'lucide-react';
+import { X, CreditCard, Building, Plus, Trash2, CheckCircle2 } from 'lucide-react';
 import { ConfirmationModal } from '../common/ConfirmationModal';
 import { useToast } from '../../context/ToastContext';
 import { onlyDigits, handleNumericKeyDown } from '../../utils/numberSanitizers';

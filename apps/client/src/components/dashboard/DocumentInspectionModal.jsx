@@ -1,9 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  X, CheckCircle2, AlertTriangle, FileText, Download, ShieldCheck, 
-  User, Building2, Calendar, HardDrive, ZoomIn, ZoomOut, RotateCw, 
-  Check, AlertCircle, Clock, FileCheck, ArrowRight
-} from 'lucide-react';
+import { X, CheckCircle2, AlertTriangle, FileText, Download, User, Building2, Calendar, HardDrive, ZoomIn, ZoomOut, Check, AlertCircle } from 'lucide-react';
 import { landlordApi, tenantApi } from '../../services/api';
 
 export const DocumentInspectionModal = ({ 

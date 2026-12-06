@@ -1,8 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  FileText, CheckCircle2, Clock, Download, Plus, Search, Filter, 
-  Upload, FileCheck, AlertTriangle, ShieldAlert, Eye, AlertCircle, RefreshCw
-} from 'lucide-react';
+import { FileText, CheckCircle2, Clock, Download, Plus, Search, FileCheck, AlertTriangle, ShieldAlert, Eye, AlertCircle, RefreshCw } from 'lucide-react';
 import { DocumentInspectionModal } from '../dashboard/DocumentInspectionModal';
 import { SubmitDocumentModal } from './SubmitDocumentModal';
 import { SignaturePad } from '../common/SignaturePad';
@@ -154,11 +151,7 @@ export const TenantDocumentsTab = ({
       {/* Header & Title */}
       <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-mono font-medium">
-            <FileCheck className="w-3.5 h-3.5" />
-            <span>Resident Compliance Vault</span>
-          </div>
-          <h1 className="text-2xl font-extrabold font-grotesk text-slate-900 dark:text-white mt-1">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-strong">
             Documents & Verification Workspace
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">

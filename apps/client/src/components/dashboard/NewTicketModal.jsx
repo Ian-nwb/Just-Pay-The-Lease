@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { X, Wrench, Building2, ImagePlus, Loader2, AlertCircle, CheckCircle2, XCircle } from 'lucide-react';
+import { X, Wrench, ImagePlus, Loader2, AlertCircle, CheckCircle2, XCircle } from 'lucide-react';
 import { landlordApi } from '../../services/api';
 
 export const NewTicketModal = ({

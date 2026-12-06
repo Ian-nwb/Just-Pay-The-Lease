@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
-import { 
-  X, UploadCloud, FileText, CheckCircle2, ShieldCheck, 
-  Building2, FileCheck, File, Loader2, Megaphone
-} from 'lucide-react';
+import { X, UploadCloud, Building2, FileCheck, File, Loader2 } from 'lucide-react';
 
 export const PublishPolicyModal = ({
   isOpen,

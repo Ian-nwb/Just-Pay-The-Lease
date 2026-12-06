@@ -1,20 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Building2, UserPlus, Users, Search, Home, LogOut, ShieldCheck, ArrowUpRight,
-  Sun, Moon, Megaphone, Wrench, DollarSign, X, Bell, ArrowRight,
-  TrendingUp, CheckCircle2, Clock, AlertCircle, Trash2, Layers, MapPin, Key, Camera, Eye
-} from 'lucide-react';
+import { Building2, UserPlus, Users, Search, Home, LogOut, ArrowUpRight, Sun, Moon, Megaphone, Wrench, DollarSign, X, Bell, ArrowRight, CheckCircle2, Clock, Trash2, Layers, MapPin, Key, Camera, Eye } from 'lucide-react';
 import { PropertyDetailsModal } from '../components/dashboard/PropertyDetailsModal';
 import { ReportsTab } from '../components/dashboard/ReportsTab';
 import { useTheme } from '../hooks/useTheme';
-import {
-  MOCK_PROPERTIES,
-  MOCK_UNITS as INITIAL_UNITS,
-  MOCK_TENANTS as INITIAL_TENANTS,
-  MOCK_TICKETS as INITIAL_TICKETS,
-  MOCK_PAYMENTS as INITIAL_PAYMENTS,
-  MOCK_DOCUMENTS
-} from '../data/mockData';
+
 import { AddTenantModal } from '../components/dashboard/AddTenantModal';
 import { AssignTenantModal } from '../components/dashboard/AssignTenantModal';
 import { UnitDetailModal } from '../components/dashboard/UnitDetailModal';
@@ -22,7 +11,6 @@ import { KpiMetricsSection } from '../components/dashboard/KpiMetricsSection';
 import { TicketsTab } from '../components/dashboard/TicketsTab';
 import { LandlordPaymentsPage } from '../components/dashboard/LandlordPaymentsPage';
 import { AnnouncementsTab } from '../components/dashboard/AnnouncementsTab';
-import { SectionDivider } from '../components/dashboard/SectionDivider';
 import { CommandPaletteModal } from '../components/dashboard/CommandPaletteModal';
 import { NewTicketModal } from '../components/dashboard/NewTicketModal';
 import { NewAnnouncementModal } from '../components/dashboard/NewAnnouncementModal';
@@ -44,7 +32,8 @@ import { LayoutDashboard, FileCheck, Settings, CalendarClock, ShieldAlert } from
 import { useAuth } from '../context/AuthContext';
 import { landlordApi } from '../services/api';
 import { DashboardSkeleton } from '../components/ui/SkeletonLoader';
-import { shortRef } from '../utils/ref';
+import { shortRef, humanize } from '../utils/ref';
+import { AppBrand } from '../components/common/AppBrand';
 
 const LANDLORD_VIEW_ROUTES = {
   overview: '/dashboard',
@@ -911,29 +900,17 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
       <div className="flex-1 flex flex-col min-h-screen overflow-x-hidden">
 
         {/* ─── TOP BAR ─── */}
-        <header className="sticky top-0 z-30 apple-glass border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-2.5 sm:py-3">
+        <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur-sm border-b border-line px-4 sm:px-6 py-2.5 sm:py-3">
           <div className="flex items-center justify-between gap-3">
 
             {/* Mobile Brand Identity */}
-            <div className="flex items-center gap-2 md:hidden">
-              <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/30 shrink-0">
-                <Building2 className="w-4 h-4" />
-              </div>
-              <div>
-                <span className="font-grotesk font-extrabold text-sm tracking-tight text-slate-900 dark:text-white block leading-tight">
-                  JPTL<span className="text-indigo-600 dark:text-indigo-400">.SYS</span>
-                </span>
-                <span className="text-xs font-mono text-slate-400 dark:text-slate-500 block leading-none">
-                  Console
-                </span>
-              </div>
-            </div>
+            <div className="md:hidden"><AppBrand label={'Landlord'} /></div>
 
             {/* Desktop Search (⌘K) */}
             <div className="hidden md:flex items-center gap-3 w-full max-w-md">
               <button
                 onClick={() => setIsCommandPaletteOpen(true)}
-                className="flex items-center w-full bg-slate-100 dark:bg-surface border border-slate-200 dark:border-slate-800 rounded-xl pl-3 pr-2 py-2 text-xs text-slate-400 hover:border-indigo-500/50 transition-colors cursor-pointer btn-press"
+                className="flex items-center w-full bg-slate-100 dark:bg-surface border border-slate-200 dark:border-slate-800 rounded-xl pl-3 pr-2 py-2 text-xs text-slate-400 hover:border-line-strong transition-colors cursor-pointer"
               >
                 <Search className="w-3.5 h-3.5 mr-2 shrink-0" />
                 <span className="flex-1 text-left">Search…</span>
@@ -947,7 +924,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
               <button
                 onClick={() => setIsCommandPaletteOpen(true)}
                 aria-label="Search"
-                className="p-2 rounded-xl bg-slate-100 dark:bg-surface hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 md:hidden btn-press"
+                className="btn btn-ghost btn-icon md:hidden"
               >
                 <Search className="w-4 h-4" />
               </button>
@@ -956,11 +933,11 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
               <button
                 onClick={() => setIsNotificationOpen(true)}
                 aria-label="Open notifications"
-                className="relative p-2 rounded-xl bg-slate-100 dark:bg-surface hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 btn-press"
+                className="relative btn btn-ghost btn-icon"
               >
                 <Bell className="w-4 h-4" />
                 {pendingTickets > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-xs font-bold flex items-center justify-center animate-pulse">
+                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-xs font-bold flex items-center justify-center">
                     {pendingTickets}
                   </span>
                 )}
@@ -970,9 +947,9 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
               <button
                 onClick={toggleTheme}
                 aria-label="Toggle theme"
-                className="p-2 rounded-xl bg-slate-100 dark:bg-surface hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 btn-press"
+                className="btn btn-ghost btn-icon"
               >
-                {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-600" />}
+                {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
 
               {/* User Avatar + Name (opens MobileNavDrawer on mobile) */}
@@ -982,7 +959,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                 className="flex items-center gap-2.5 pl-1 sm:pl-2 border-l border-slate-200 dark:border-slate-800 btn-press cursor-pointer"
                 aria-label="Open menu"
               >
-                <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold font-grotesk overflow-hidden shrink-0 shadow-sm">
+                <div className="w-8 h-8 rounded-full bg-surface-hover text-ink-strong border border-line flex items-center justify-center text-xs font-semibold overflow-hidden shrink-0">
                   {user?.avatarUrl ? (
                     <img src={user.avatarUrl} alt={user?.firstName || 'User'} className="w-full h-full object-cover" />
                   ) : (
@@ -1017,14 +994,13 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                 <>
                   {/* Broadcast Banner (dismissible) */}
                   {announcement && !broadcastDismissed && (
-                    <div className="relative p-4 sm:p-5 rounded-2xl bg-surface border border-slate-800 flex items-start gap-3">
-                      <Megaphone className="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" />
+                    <div className="relative p-4 sm:p-5 rounded-2xl bg-surface border border-line flex items-start gap-3">
+                      <Megaphone className="w-5 h-5 text-ink-muted shrink-0 mt-0.5" />
                       <div className="flex-1 space-y-0.5">
-                        <span className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400 block font-mono">Workspace Broadcast</span>
                         <h4 className="font-bold text-sm sm:text-base text-slate-900 dark:text-white">{announcement.subject}</h4>
                         <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{announcement.body}</p>
                       </div>
-                      <button onClick={() => setBroadcastDismissed(true)} className="p-1.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-500 btn-press shrink-0" aria-label="Dismiss">
+                      <button onClick={() => setBroadcastDismissed(true)} className="btn btn-ghost btn-icon shrink-0" aria-label="Dismiss announcement">
                         <X className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1049,7 +1025,6 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                     onNavigateTickets={() => handleViewChange('tickets')}
                   />
 
-                  <SectionDivider label="Recent Activity" />
 
                   {/* Recent Tickets Preview & Quick Actions */}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -1076,7 +1051,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                                 : t.status === 'in_progress' ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
                                   : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
                               }`}>
-                              {t.status.replace('_', ' ')}
+                              {humanize(t.status)}
                             </span>
                           </div>
                         ))}
@@ -1317,20 +1292,12 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                             </div>
 
                             {/* Footer Actions */}
-                            <div className="p-4 pt-0 flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800/80 mt-2">
-                              <button
-                                onClick={() => {
-                                  setSelectedPropertyForDelete(p);
-                                }}
-                                className="btn btn-danger-soft border text-xs font-grotesk flex items-center gap-1.5"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" /> Delete Property
-                              </button>
-
+                            {/* Delete lives in the photo's icon row; the footer keeps the everyday actions. */}
+                            <div className="p-4 pt-3 flex items-center justify-end gap-2 border-t border-line mt-2">
                               <div className="flex items-center gap-2">
                                 <button
                                   onClick={() => setViewingPropertyId(p.id)}
-                                  className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold font-grotesk btn-press flex items-center gap-1.5"
+                                  className="btn btn-secondary btn-sm"
                                 >
                                   <Eye className="w-3.5 h-3.5" /> View
                                 </button>
