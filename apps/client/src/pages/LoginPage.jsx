@@ -3,10 +3,11 @@ import { motion } from 'framer-motion';
 
 // Landlord <-> resident sign-in: the dark panel and the form slide past each other.
 const PANEL_SWAP = { layout: { duration: 0.6, ease: [0.77, 0, 0.175, 1] } };
-import { Building2, Eye, EyeOff, AlertCircle, Loader2, ArrowRight, Sun, Moon, CheckCircle2, Lock } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle, Loader2, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../context/AuthContext';
 import { authApi, landlordApi, tenantApi } from '../services/api';
+import { AuthBrandBar } from '../components/common/AuthBrandBar';
 
 export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
   const isTenantPortal = portal === 'tenant';
@@ -138,74 +139,37 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
   return (
     <div className={`min-h-screen w-full flex flex-col ${isTenantPortal ? 'md:flex-row-reverse' : 'md:flex-row'} bg-slate-50 dark:bg-surface-sunken text-slate-900 dark:text-slate-100 font-sans selection:bg-indigo-600/30 selection:text-indigo-300`}>
       
-      {/* LEFT PANEL: Split Screen Hero */}
-      <motion.div layout transition={PANEL_SWAP} className={`w-full md:w-[45%] lg:w-[42%] min-h-[340px] md:min-h-screen bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-950 dark:from-surface dark:via-surface dark:to-surface p-6 sm:p-10 md:p-12 flex flex-col justify-between relative overflow-hidden border-b md:border-b-0 ${isTenantPortal ? 'md:border-l' : 'md:border-r'} border-slate-200/10 dark:border-white/[0.08]`}>
-        
-        {/* Glow Ambient Layering */}
-        <div className="absolute -top-32 -left-32 w-[480px] h-[480px] bg-indigo-600/15 rounded-full blur-[100px] pointer-events-none" />
-        <div className="absolute -bottom-32 -right-32 w-[480px] h-[480px] bg-purple-600/15 rounded-full blur-[100px] pointer-events-none" />
+      {/* LEFT PANEL: brand panel (solid navy, same mark as the landing page) */}
+      <motion.div layout transition={PANEL_SWAP} className={`w-full md:w-[45%] lg:w-[42%] min-h-[300px] md:min-h-screen bg-[#0F172A] dark:bg-surface p-6 sm:p-10 md:p-12 flex flex-col justify-between border-b md:border-b-0 ${isTenantPortal ? 'md:border-l' : 'md:border-r'} border-white/10 dark:border-line`}>
+        <AuthBrandBar theme={theme} onToggleTheme={toggleTheme} onNavigate={onNavigate} />
 
-        {/* Top Logo Badge & Theme Toggle */}
-        <div className="relative z-10 flex items-center justify-between">
-          <a
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/');
-            }}
-            className="flex items-center gap-3 group focus:outline-none"
-          >
-            <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30 font-bold group-hover:scale-105 transition-transform duration-200 ease-out">
-              <Building2 className="w-5 h-5" />
-            </div>
-            <span className="font-grotesk font-extrabold text-xl tracking-tight text-white">
-              JPTL<span className="text-indigo-400">.SYSTEM</span>
-            </span>
-          </a>
-
-          {/* Theme Toggle Button */}
-          <button
-            onClick={toggleTheme}
-            aria-label="Toggle Light/Dark Theme"
-            className="p-2.5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 text-white border border-white/15 backdrop-blur-xl transition-all duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-indigo-400 shadow-sm"
-          >
-            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-200" />}
-          </button>
-        </div>
-
-        {/* Center Content */}
-        <div className="relative z-10 my-10 md:my-auto space-y-6">
-          <div className="w-14 h-14 rounded-2xl bg-white/[0.06] text-indigo-300 border border-white/10 flex items-center justify-center backdrop-blur-xl shadow-2xl">
-            <Lock className="w-7 h-7" />
-          </div>
-
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-grotesk text-white leading-[1.08] tracking-[-0.03em]">
-            Welcome Back.
-          </h1>
-
-          <p className="text-sm sm:text-base text-slate-300 max-w-md leading-relaxed font-sans font-normal">
-            {isTenantPortal
-              ? 'Sign in to view your lease, payments, documents, and maintenance requests.'
-              : 'For landlords, property managers and technicians. Residents sign in on the resident page.'}
+        <div className="my-10 md:my-auto max-w-md space-y-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-400">
+            {isTenantPortal ? 'Residents' : 'Landlords and staff'}
           </p>
-
-          {/* Statistics Cards */}
-          <div className="grid grid-cols-2 gap-4 pt-2">
-            <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08] backdrop-blur-xl shadow-xl">
-              <span className="text-2xl sm:text-3xl font-extrabold font-grotesk text-white block tracking-tight">2,480+</span>
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400">Managed Units</span>
-            </div>
-            <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08] backdrop-blur-xl shadow-xl">
-              <span className="text-2xl sm:text-3xl font-extrabold font-grotesk text-white block tracking-tight">98.4%</span>
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400">Occupancy Rate</span>
-            </div>
-          </div>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-white leading-[1.1] tracking-[-0.02em]">
+            {isTenantPortal ? 'Your home, rent and repairs in one place.' : 'Run your properties from one place.'}
+          </h1>
+          <ul className="space-y-2.5 text-sm text-slate-300">
+            {(isTenantPortal
+              ? ['Pay rent and upload receipts', 'Report repairs and follow the technician', 'Read and sign your lease documents']
+              : ['Rent roll, payments and income reports', 'Maintenance tickets and technician chat', 'Leases, documents and signatures']
+            ).map((item) => (
+              <li key={item} className="flex items-start gap-2.5">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {/* Bottom Footer Note */}
-        <div className="relative z-10 text-xs text-slate-400 font-mono tracking-wide">
-          JPTL Unified Portal &bull; Secure Authentication
-        </div>
+        <a
+          href="/"
+          onClick={(e) => { e.preventDefault(); onNavigate('/'); }}
+          className="text-sm text-slate-400 hover:text-white"
+        >
+          ← Back to home
+        </a>
       </motion.div>
 
       {/* RIGHT PANEL: Form Content */}
@@ -215,10 +179,10 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
           {/* Header Title */}
           <div className="mb-8">
             <h2 className="text-2xl sm:text-3xl font-bold font-grotesk text-slate-900 dark:text-white tracking-tight">
-              {isTenantPortal ? 'Tenant sign in' : 'Sign In to Your Account'}
+              {isTenantPortal ? 'Resident sign in' : 'Landlord and staff sign in'}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5 font-sans">
-              {isTenantPortal ? 'Use the account invitation from your landlord to sign in.' : 'Enter your credentials below to access your portal'}
+              {isTenantPortal ? 'Use the email your landlord invited you with.' : 'For landlords, property managers and technicians.'}
             </p>
           </div>
 
@@ -227,7 +191,7 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
             <div className="mb-6 p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-3 animate-in fade-in">
               <AlertCircle className="w-5 h-5 shrink-0 text-rose-500" />
               <div className="flex-1 font-sans">
-                <span className="font-bold block">Authentication Failed</span>
+                <span className="font-bold block">Couldn’t sign you in</span>
                 <span>{apiError}</span>
               </div>
             </div>

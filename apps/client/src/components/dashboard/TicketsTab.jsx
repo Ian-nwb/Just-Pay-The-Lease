@@ -4,6 +4,7 @@ import { ConfirmationModal } from '../common/ConfirmationModal';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import { landlordApi } from '../../services/api';
+import { shortRef } from '../../utils/ref';
 
 export const TicketsTab = ({
   tickets: initialTickets = [],
@@ -216,7 +217,7 @@ export const TicketsTab = ({
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                      {t.id}
+                      {shortRef(t.id)}
                     </span>
                     {getPriorityBadge(t.priority)}
                     <span className="text-xs font-mono text-slate-400 dark:text-slate-500">

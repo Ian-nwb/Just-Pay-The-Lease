@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Building2, Eye, EyeOff, AlertCircle, Loader2, ArrowRight, ShieldCheck, X, Sun, Moon, Check, Circle, Phone, ChevronDown } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle, Loader2, ArrowRight, X, Check, Circle, Phone, ChevronDown } from 'lucide-react';
 
 import { CountryCodeDropdown } from '../components/common/CountryCodeDropdown';
 import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../context/AuthContext';
 import { onlyPhoneDigits, handleNumericKeyDown } from '../utils/numberSanitizers';
+import { AuthBrandBar } from '../components/common/AuthBrandBar';
 
 export const RegisterPage = ({ onNavigate = () => {} }) => {
   const { theme, toggleTheme } = useTheme();
@@ -227,71 +228,29 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
     <div className="min-h-screen w-full flex flex-col md:flex-row bg-slate-50 dark:bg-surface-sunken text-slate-900 dark:text-slate-100 font-sans selection:bg-indigo-600/30 selection:text-indigo-300">
       
       {/* LEFT PANEL: Split Screen Hero (~45% width) - Designed with Emil Kowalski Craft */}
-      <div className="w-full md:w-[45%] lg:w-[42%] min-h-[340px] md:min-h-screen bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-950 dark:from-surface dark:via-surface dark:to-surface p-6 sm:p-10 md:p-12 flex flex-col justify-between relative overflow-hidden border-b md:border-b-0 md:border-r border-slate-200/10 dark:border-white/[0.08]">
-        
-        {/* Glow Ambient Layering */}
-        <div className="absolute -top-32 -left-32 w-[480px] h-[480px] bg-indigo-600/15 rounded-full blur-[100px] pointer-events-none" />
-        <div className="absolute -bottom-32 -right-32 w-[480px] h-[480px] bg-purple-600/15 rounded-full blur-[100px] pointer-events-none" />
+      <div className="w-full md:w-[45%] lg:w-[42%] min-h-[340px] md:min-h-screen bg-[#0F172A] dark:bg-surface p-6 sm:p-10 md:p-12 flex flex-col justify-between relative overflow-hidden border-b md:border-b-0 md:border-r border-white/10 dark:border-line">
 
         {/* Top Logo Badge & Theme Toggle */}
         <div className="relative z-10 flex items-center justify-between">
-          <a
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/');
-            }}
-            className="flex items-center gap-3 group focus:outline-none"
-          >
-            <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30 font-bold group-hover:scale-105 transition-transform duration-200 ease-out">
-              <Building2 className="w-5 h-5" />
-            </div>
-            <span className="font-grotesk font-extrabold text-xl tracking-tight text-white">
-              JPTL<span className="text-indigo-400">.SYSTEM</span>
-            </span>
-          </a>
-
-          {/* Theme Toggle Button with Press Feedback */}
-          <button
-            onClick={toggleTheme}
-            aria-label="Toggle Light/Dark Theme"
-            className="p-2.5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 text-white border border-white/15 backdrop-blur-xl transition-all duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-indigo-400 shadow-sm"
-          >
-            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-200" />}
-          </button>
+          <AuthBrandBar theme={theme} onToggleTheme={toggleTheme} onNavigate={onNavigate} />
         </div>
 
-        {/* Center Content */}
-        <div className="relative z-10 my-10 md:my-auto space-y-6">
-          <div className="w-14 h-14 rounded-2xl bg-white/[0.06] text-indigo-300 border border-white/10 flex items-center justify-center backdrop-blur-xl shadow-2xl">
-            <ShieldCheck className="w-7 h-7" />
-          </div>
-
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-grotesk text-white leading-[1.08] tracking-[-0.03em]">
-            Property Portal Setup
-          </h1>
-
-          <p className="text-sm sm:text-base text-slate-300 max-w-md leading-relaxed font-sans font-normal">
-            Centralized landlord controls for unit leasing, tenant directory management, and property operations.
-          </p>
-
-          {/* Glassmorphic Real Estate Statistics Cards */}
-          <div className="grid grid-cols-2 gap-4 pt-2">
-            <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08] backdrop-blur-xl shadow-xl hover:border-white/20 transition-all duration-200 ease-out">
-              <span className="text-2xl sm:text-3xl font-extrabold font-grotesk text-white block tracking-tight">2,480+</span>
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400">Managed Units</span>
-            </div>
-            <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08] backdrop-blur-xl shadow-xl hover:border-white/20 transition-all duration-200 ease-out">
-              <span className="text-2xl sm:text-3xl font-extrabold font-grotesk text-white block tracking-tight">98.4%</span>
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400">Occupancy Rate</span>
-            </div>
-          </div>
+        <div className="my-10 md:my-auto max-w-md space-y-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-400">Landlord sign up</p>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-white leading-[1.1] tracking-[-0.02em]">Set up your properties in a few minutes.</h1>
+          <ul className="space-y-2.5 text-sm text-slate-300">
+            {['Add buildings, units and residents', 'Collect rent with receipt review', 'Invite your property managers and technicians'].map((item) => (
+              <li key={item} className="flex items-start gap-2.5">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {/* Bottom Footer Note */}
-        <div className="relative z-10 text-xs text-slate-400 font-mono tracking-wide">
-          Landlord Self-Serve Portal &bull; Step 1 of Account Setup
-        </div>
+        <a href="/login" onClick={(e) => { e.preventDefault(); onNavigate('/login'); }} className="text-sm text-slate-400 hover:text-white">
+          Already have an account? Sign in
+        </a>
       </div>
 
       {/* RIGHT PANEL: Form Content (~55% width) */}

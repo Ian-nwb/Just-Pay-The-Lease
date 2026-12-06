@@ -1,5 +1,6 @@
 import React from 'react';
 import { X, Wrench, Phone, MessageSquare, ShieldCheck, Clock, CheckCircle2, MapPin, UserCheck } from 'lucide-react';
+import { shortRef } from '../../utils/ref';
 
 export const TechnicianDetailModal = ({
   isOpen,
@@ -46,7 +47,7 @@ export const TechnicianDetailModal = ({
           </div>
           <div>
             <h2 className="text-xl font-bold font-grotesk text-slate-900 dark:text-white">Assigned Technician</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Work Order Ref: {ticket.id}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Work order {shortRef(ticket.id)}</p>
           </div>
         </div>
 

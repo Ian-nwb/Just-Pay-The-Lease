@@ -166,6 +166,14 @@
 
 /* ── Base: page, browser surfaces, form controls ───────────────────────── */
 @layer base {
+  /* Browser autofill: keep our surface and ink instead of the yellow/olive UA fill. */
+  input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--ink-strong);
+    box-shadow: 0 0 0 1000px var(--surface) inset !important;
+    caret-color: var(--ink-strong);
+    transition: background-color 9999s ease-out 0s;
+  }
+  input:autofill { box-shadow: 0 0 0 1000px var(--surface) inset !important; color: var(--ink-strong); }
   html { background: var(--app); }
   body {
     background: var(--app);

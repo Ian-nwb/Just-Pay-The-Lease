@@ -49,7 +49,7 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
             Resident login
           </button>
           <button type="button" onClick={() => onNavigate('/login')} className="l-btn l-btn-ghost l-btn-sm">
-            Landlord login
+            Landlord &amp; staff login
           </button>
           <button type="button" onClick={() => onNavigate('/register')} className="l-btn l-btn-primary l-btn-sm ml-1.5">
             Landlord sign up
@@ -77,7 +77,7 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
           </nav>
           <div className="mt-4 grid grid-cols-2 gap-2">
             <button type="button" onClick={() => { onNavigate('/tenant-login'); setOpen(false); }} className="l-btn l-btn-secondary">Resident login</button>
-            <button type="button" onClick={() => { onNavigate('/login'); setOpen(false); }} className="l-btn l-btn-secondary">Landlord login</button>
+            <button type="button" onClick={() => { onNavigate('/login'); setOpen(false); }} className="l-btn l-btn-secondary">Landlord &amp; staff login</button>
             <button type="button" onClick={() => { onNavigate('/register'); setOpen(false); }} className="l-btn l-btn-primary col-span-2">Landlord sign up</button>
           </div>
         </div>
