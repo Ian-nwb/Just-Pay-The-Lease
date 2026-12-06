@@ -1,0 +1,96 @@
+# Render Blueprint: creates the API and both frontends from this repo.
+# Render dashboard → New → Blueprint → pick this repository.
+# Values marked `sync: false` are asked for once during setup (secrets stay out of git).
+
+services:
+  # ── REST API (Express + MongoDB) ───────────────────────────────────────────
+  - type: web
+    name: jptl-api
+    runtime: node
+    rootDir: apps/server
+    buildCommand: npm ci
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # One process per instance; Render scales instances, not in-process workers.
+      - key: ENABLE_CLUSTER
+        value: "false"
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      # Both frontend URLs, comma-separated, e.g.
+      # https://jptl-web.onrender.com,https://jptl-superadmin.onrender.com
+      - key: CLIENT_URL
+        sync: false
+      - key: APP_PUBLIC_URL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_SECURE
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false
+      # Generated once and kept: rotating JWT_SECRET later won't break saved 2FA.
+      - key: TWO_FACTOR_ENCRYPTION_KEY
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+
+  # ── Landlord, staff & resident web app (static) ───────────────────────────
+  - type: web
+    name: jptl-web
+    runtime: static
+    rootDir: apps/client
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      # Single-page app: every path serves index.html.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      # The API's public URL including /api, e.g. https://jptl-api.onrender.com/api
+      - key: VITE_API_URL
+        sync: false
+      - key: VITE_VAPID_PUBLIC_KEY
+        sync: false
+
+  # ── Superadmin console (static) ───────────────────────────────────────────
+  - type: web
+    name: jptl-superadmin
+    runtime: static
+    rootDir: apps/superadmin
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false
