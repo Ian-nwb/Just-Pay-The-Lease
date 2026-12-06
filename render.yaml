@@ -7,6 +7,8 @@ services:
   - type: web
     name: jptl-api
     runtime: node
+    # Without a plan, Blueprint web services default to the paid Starter instance.
+    plan: free
     rootDir: apps/server
     buildCommand: npm ci
     startCommand: node server.js
