@@ -495,6 +495,7 @@ export const tenantApi = {
   getTickets: () => api.get('/tenant/tickets'),
   createTicket: (data) => api.post('/tenant/tickets', data),
   deleteTicket: (id) => api.delete(`/tenant/tickets/${id}`),
+  updateTicketAccess: (id, data) => api.patch(`/tenant/tickets/${id}/access`, data),
   uploadPhotos: async (files) => {
     const formData = new FormData();
     files.forEach((f) => formData.append('photos', f));

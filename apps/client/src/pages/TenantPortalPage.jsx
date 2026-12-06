@@ -548,6 +548,7 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
                   unit={currentUnit}
                   onRequestRepairClick={() => setIsReportIssueOpen(true)}
                   onDeleteTicket={handleDeleteTicket}
+                  onTicketUpdated={(id, patch) => setTickets((list) => list.map((ticket) => (String(ticket.id || ticket._id) === String(id) ? { ...ticket, ...patch } : ticket)))}
                 />
               )}
 

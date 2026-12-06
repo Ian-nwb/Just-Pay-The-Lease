@@ -5,12 +5,94 @@ import { ConfirmationModal } from '../common/ConfirmationModal';
 import { useToast } from '../../context/ToastContext';
 import { shortRef, humanize } from '../../utils/ref';
 
+import { tenantApi } from '../../services/api';
+const ENTRY_OPTIONS = [
+  { value: 'must_be_present', label: 'Call first, I want to be there' },
+  { value: 'ok_if_not_home', label: 'Can enter if I’m away, after confirming with me' },
+  { value: 'custom', label: 'Follow my note' },
+];
+const ENTRY_SHORT = {
+  must_be_present: 'Call first, I want to be there',
+  ok_if_not_home: 'Can enter if I’m away (visit confirmed first)',
+  custom: 'Follow my note',
+};
+const CLOSED = ['resolved', 'closed', 'cancelled', 'rejected'];
+
+/** Shows how the technician may enter, and lets the resident change it while the request is open. */
+function EntryPermission({ ticket, onSaved }) {
+  const toast = useToast();
+  const id = ticket.id || ticket._id;
+  const current = ticket.entryPreference || 'must_be_present';
+  const [editing, setEditing] = useState(false);
+  const [choice, setChoice] = useState(current);
+  const [note, setNote] = useState(ticket.entryNote || '');
+  const [saving, setSaving] = useState(false);
+  const open = !CLOSED.includes(ticket.status);
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      const res = await tenantApi.updateTicketAccess(id, { entryPreference: choice, entryNote: choice === 'custom' ? note.trim() : '' });
+      onSaved(id, { entryPreference: res.data.entryPreference, entryNote: res.data.entryNote });
+      toast.success('Entry permission updated. Your landlord has been told.');
+      setEditing(false);
+    } catch (error) {
+      toast.error(error.message || 'Could not update entry permission');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!editing) {
+    return (
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <span className={`h-2 w-2 rounded-full ${current === 'ok_if_not_home' ? 'bg-emerald-500' : 'bg-amber-500'}`} aria-hidden="true" />
+        <span>Entry: <strong className="font-medium text-ink-strong">{ENTRY_SHORT[current] || ENTRY_SHORT.must_be_present}</strong></span>
+        {current === 'custom' && ticket.entryNote && <span className="text-ink-muted">“{ticket.entryNote}”</span>}
+        {open && (
+          <button type="button" onClick={() => { setChoice(current); setNote(ticket.entryNote || ''); setEditing(true); }} className="font-medium text-info-text hover:underline">
+            Change
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <fieldset className="w-full max-w-md space-y-2 rounded-lg border border-line p-3">
+      <legend className="px-1 text-xs font-medium text-ink-strong">How may the technician enter?</legend>
+      {ENTRY_OPTIONS.map((option) => (
+        <label key={option.value} className="flex cursor-pointer items-start gap-2 text-sm text-ink">
+          <input type="radio" name={`entry-${id}`} value={option.value} checked={choice === option.value} onChange={() => setChoice(option.value)} className="mt-1" />
+          {option.label}
+        </label>
+      ))}
+      {choice === 'custom' && (
+        <textarea
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          maxLength={500}
+          rows={2}
+          placeholder="e.g. Key is with the guard; text me 30 minutes before."
+          aria-label="Entry note"
+          className="w-full rounded-lg border px-3 py-2 text-sm"
+        />
+      )}
+      <div className="flex justify-end gap-2 pt-1">
+        <button type="button" onClick={() => setEditing(false)} className="btn btn-ghost btn-sm">Cancel</button>
+        <button type="button" disabled={saving || (choice === 'custom' && !note.trim())} onClick={save} className="btn btn-primary btn-sm">{saving ? 'Saving…' : 'Save'}</button>
+      </div>
+    </fieldset>
+  );
+}
+
 export const TenantMaintenanceTab = ({
   tickets = [],
   tenant,
   unit,
   onRequestRepairClick,
   onDeleteTicket,
+  onTicketUpdated = () => {},
 }) => {
   const toast = useToast();
   const [statusFilter, setStatusFilter] = useState('all');
@@ -241,11 +323,8 @@ export const TenantMaintenanceTab = ({
                 )}
 
                 {/* Event History & Attachments */}
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between text-xs font-mono text-slate-400">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                    <span>Permission to Enter: <strong className="text-slate-700 dark:text-slate-300">{t.permissionToEnter ? 'Granted' : 'Call First'}</strong></span>
-                  </div>
+                <div className="pt-3 border-t border-line flex flex-wrap items-start justify-between gap-3 text-xs text-ink-muted">
+                  <EntryPermission ticket={t} onSaved={onTicketUpdated} />
 
                   {t.attachments && t.attachments.length > 0 && (
                     <span className="flex items-center gap-1 text-indigo-400">

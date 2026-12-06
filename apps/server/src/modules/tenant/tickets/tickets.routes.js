@@ -24,6 +24,7 @@ router.get('/', tenantTicketController.getTickets);
 router.post('/', tenantTicketController.submitTicket);
 router.get('/:id', tenantTicketController.getTicketById);
 router.patch('/:id/cancel', tenantTicketController.cancelTicket);
+router.patch('/:id/access', tenantTicketController.updateTicketAccess);
 router.post('/:id/comments', tenantTicketController.addComment);
 router.delete('/:id', tenantTicketController.deleteTicket);
 
