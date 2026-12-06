@@ -90,7 +90,7 @@ export const AnnouncementsTab = ({
               key={a.id || a._id}
               className={`p-6 rounded-3xl apple-glass top-shade border transition-all space-y-3 ${
                 a.isPinned
-                  ? 'border-indigo-500/40 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-transparent'
+                  ? 'border-line-strong bg-surface-sunken'
                   : 'border-slate-200 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700'
               }`}
             >

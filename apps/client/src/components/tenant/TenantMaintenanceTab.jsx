@@ -6,6 +6,7 @@ import {
 import { TechnicianDetailModal } from './TechnicianDetailModal';
 import { ConfirmationModal } from '../common/ConfirmationModal';
 import { useToast } from '../../context/ToastContext';
+import { shortRef } from '../../utils/ref';
 
 export const TenantMaintenanceTab = ({
   tickets = [],
@@ -102,7 +103,7 @@ export const TenantMaintenanceTab = ({
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                        {t.id}
+                        {shortRef(t.id)}
                       </span>
                       <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold font-mono border ${
                         t.priority === 'high'
@@ -189,7 +190,7 @@ export const TenantMaintenanceTab = ({
 
                 {/* Live Technician Card (If Dispatched or In Progress) */}
                 {(t.status === 'in_progress' || t.assignedTechnician) && (
-                  <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-500/10 to-purple-500/5 border border-indigo-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="p-4 rounded-2xl bg-surface-sunken border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs font-grotesk shrink-0 uppercase">
                         {t.assignedTechnician?.name ? t.assignedTechnician.name.split(' ').map(n => n[0]).join('').slice(0, 2) : 'TC'}
@@ -199,11 +200,11 @@ export const TenantMaintenanceTab = ({
                           {t.assignedTechnician?.name || 'Technician Assigned'}
                           {t.assignedTechnician?.company ? ` — ${t.assignedTechnician.company}` : ''}
                         </strong>
-                        <span className="text-amber-500 font-mono flex items-center gap-1 mt-0.5">
+                        <span className="text-ink-soft flex items-center gap-1 mt-0.5">
                           <Clock className="w-3 h-3" /> ETA: {t.assignedTechnician?.eta || 'Pending dispatch confirmation'}
                         </span>
                         {t.assignedTechnician?.phone && (
-                          <span className="text-slate-500 dark:text-slate-400 font-mono text-xs block mt-0.5">
+                          <span className="text-ink-muted text-xs block mt-0.5">
                             Direct: {t.assignedTechnician.phone}
                           </span>
                         )}
@@ -213,10 +214,10 @@ export const TenantMaintenanceTab = ({
                     <button
                       type="button"
                       onClick={() => setSelectedTechTicket(t)}
-                      className="btn btn-brand text-xs font-grotesk flex items-center gap-1.5 shrink-0 self-start sm:self-auto"
+                      className="btn btn-secondary btn-sm shrink-0 self-start sm:self-auto"
                     >
                       <UserCheck className="w-4 h-4" />
-                      <span>Track Technician Details</span>
+                      <span>Technician details</span>
                     </button>
                   </div>
                 )}
@@ -226,7 +227,7 @@ export const TenantMaintenanceTab = ({
                   <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                     <div>
                       <strong className="text-emerald-700 dark:text-emerald-300 font-grotesk block text-sm">Rate Technician Service</strong>
-                      <span className="text-slate-500 dark:text-slate-400">How was your repair experience for {t.id}?</span>
+                      <span className="text-slate-500 dark:text-slate-400">How was the repair for “{t.title}”?</span>
                     </div>
 
                     <div className="flex items-center gap-1">

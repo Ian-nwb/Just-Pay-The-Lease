@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Building2, Layers, Users, Megaphone, Rocket, Check, ArrowRight, ArrowLeft, Plus, Trash2, Sun, Moon, Key, DollarSign } from 'lucide-react';
+import { Building2, Layers, Users, Megaphone, Rocket, Check, ArrowRight, ArrowLeft, Plus, Trash2, Key, DollarSign } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 import { MOCK_PROPERTIES, MOCK_UNITS } from '../data/mockData';
 import { AddPropertyOrUnitModal } from '../components/dashboard/AddPropertyOrUnitModal';
 import { landlordApi } from '../services/api';
 import { onlyDecimal, handleNumericKeyDown } from '../utils/numberSanitizers';
 import { useAuth } from '../context/AuthContext';
+import { AuthBrandBar } from '../components/common/AuthBrandBar';
 
 export const OnboardingPage = ({ onNavigate = () => {} }) => {
   const { theme, toggleTheme } = useTheme();
@@ -308,37 +309,11 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
     <div className="min-h-screen w-full flex flex-col md:flex-row bg-slate-50 dark:bg-surface-sunken text-slate-900 dark:text-slate-100 font-sans selection:bg-indigo-600/30 selection:text-indigo-300">
       
       {/* LEFT PANEL: Split Screen Hero & Live Preview (~45% width) */}
-      <div className="w-full md:w-[45%] lg:w-[42%] min-h-[360px] md:min-h-screen bg-gradient-to-br from-indigo-900 via-slate-900 to-indigo-950 dark:from-surface dark:via-surface dark:to-surface p-6 sm:p-10 md:p-12 flex flex-col justify-between relative overflow-hidden border-b md:border-b-0 md:border-r border-slate-800/80">
-        
-        {/* Ambient Glow */}
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="w-full md:w-[45%] lg:w-[42%] min-h-[360px] md:min-h-screen bg-[#0F172A] dark:bg-surface p-6 sm:p-10 md:p-12 flex flex-col justify-between relative overflow-hidden border-b md:border-b-0 md:border-r border-white/10 dark:border-line">
 
         {/* Top Logo & Theme Toggle */}
         <div className="relative z-10 flex items-center justify-between">
-          <a
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/');
-            }}
-            className="flex items-center gap-2.5 group focus:outline-none"
-          >
-            <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30 font-bold">
-              <Building2 className="w-5 h-5" />
-            </div>
-            <span className="font-grotesk font-extrabold text-xl tracking-tight text-white">
-              JPTL<span className="text-indigo-400">.SYSTEM</span>
-            </span>
-          </a>
-
-          <button
-            onClick={toggleTheme}
-            aria-label="Toggle Light/Dark Theme"
-            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-400"
-          >
-            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-200" />}
-          </button>
+          <AuthBrandBar theme={theme} onToggleTheme={toggleTheme} onNavigate={onNavigate} />
         </div>
 
         {/* Dynamic Left Panel Content & Live Previews */}
@@ -346,14 +321,14 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
           
           {/* Header Icon & Title */}
           <div>
-            <div className="w-12 h-12 rounded-2xl bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 flex items-center justify-center backdrop-blur-md shadow-xl mb-4">
+            <div className="w-10 h-10 rounded-md bg-white/10 text-emerald-400 flex items-center justify-center mb-4">
               {step === 1 && <Layers className="w-6 h-6" />}
               {step === 2 && <Users className="w-6 h-6" />}
               {step === 3 && <Megaphone className="w-6 h-6" />}
               {step === 4 && <Rocket className="w-6 h-6" />}
             </div>
 
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold font-grotesk text-white leading-tight tracking-tight mb-2">
+            <h1 className="text-2xl sm:text-3xl font-semibold text-white leading-tight tracking-[-0.02em] mb-2">
               {step === 1 && 'Select Portfolio Plan'}
               {step === 2 && 'Tenant & Lease Directory'}
               {step === 3 && 'Property Announcement'}

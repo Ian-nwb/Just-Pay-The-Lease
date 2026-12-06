@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Search, X, Building2, Home, Users, Wrench, ArrowRight } from 'lucide-react';
+import { shortRef } from '../../utils/ref';
 
 export const CommandPaletteModal = ({
   isOpen,
@@ -36,7 +37,7 @@ export const CommandPaletteModal = ({
 
   const ticketItems = tickets
     .filter((tk) => tk.title.toLowerCase().includes(query.toLowerCase()) || tk.id.toLowerCase().includes(query.toLowerCase()))
-    .map((tk) => ({ type: 'ticket', id: tk.id, title: `${tk.id}: ${tk.title}`, subtitle: `${tk.propertyName} (${tk.unitLabel}) • ${tk.status}`, icon: Wrench, raw: tk }));
+    .map((tk) => ({ type: 'ticket', id: tk.id, title: `${shortRef(tk.id)} · ${tk.title}`, subtitle: `${tk.propertyName} (${tk.unitLabel}) • ${tk.status}`, icon: Wrench, raw: tk }));
 
   const allResults = [...propertyItems, ...unitItems, ...tenantItems, ...ticketItems].slice(0, 10);
 

@@ -44,6 +44,7 @@ import { LayoutDashboard, FileCheck, Settings, CalendarClock, ShieldAlert } from
 import { useAuth } from '../context/AuthContext';
 import { landlordApi } from '../services/api';
 import { DashboardSkeleton } from '../components/ui/SkeletonLoader';
+import { shortRef } from '../utils/ref';
 
 const LANDLORD_VIEW_ROUTES = {
   overview: '/dashboard',
@@ -1066,7 +1067,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                           <div key={t.id} className="px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors">
                             <div className="space-y-0.5">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">{t.id}</span>
+                                <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">{shortRef(t.id)}</span>
                                 <span className="text-xs font-semibold text-slate-900 dark:text-white">{t.title}</span>
                               </div>
                               <p className="text-xs text-slate-500 dark:text-slate-400">{t.propertyName} &bull; {t.unitLabel}</p>

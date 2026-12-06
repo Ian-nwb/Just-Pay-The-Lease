@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Building2, Eye, EyeOff, AlertCircle, Loader2, ArrowRight,
-  Sun, Moon, CheckCircle2, KeyRound, Mail, ArrowLeft, ShieldCheck,
-} from 'lucide-react';
+import { Eye, EyeOff, AlertCircle, Loader2, ArrowRight, CheckCircle2, KeyRound, Mail, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 import { authApi } from '../services/api';
+import { AuthBrandBar } from '../components/common/AuthBrandBar';
 
 /* ──────────────────────────────────────────────
    Forgot Password View
@@ -393,32 +391,14 @@ export const ForgotPasswordPage = ({ onNavigate = () => {} }) => {
     <div className="min-h-screen w-full flex flex-col md:flex-row bg-slate-50 dark:bg-surface-sunken text-slate-900 dark:text-slate-100 font-sans selection:bg-indigo-600/30 selection:text-indigo-300">
 
       {/* LEFT PANEL */}
-      <div className="w-full md:w-[45%] lg:w-[42%] min-h-[280px] md:min-h-screen bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-950 dark:from-surface dark:via-surface dark:to-surface p-6 sm:p-10 md:p-12 flex flex-col justify-between relative overflow-hidden border-b md:border-b-0 md:border-r border-slate-200/10 dark:border-white/[0.08]">
-
-        <div className="absolute -top-32 -left-32 w-[480px] h-[480px] bg-indigo-600/15 rounded-full blur-[100px] pointer-events-none" />
-        <div className="absolute -bottom-32 -right-32 w-[480px] h-[480px] bg-purple-600/15 rounded-full blur-[100px] pointer-events-none" />
+      <div className="w-full md:w-[45%] lg:w-[42%] min-h-[280px] md:min-h-screen bg-[#0F172A] dark:bg-surface p-6 sm:p-10 md:p-12 flex flex-col justify-between relative overflow-hidden border-b md:border-b-0 md:border-r border-white/10 dark:border-line">
 
         <div className="relative z-10 flex items-center justify-between">
-          <a href="/" onClick={(e) => { e.preventDefault(); onNavigate('/'); }}
-            className="flex items-center gap-3 group focus:outline-none">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30 font-bold group-hover:scale-105 transition-transform duration-200 ease-out">
-              <Building2 className="w-5 h-5" />
-            </div>
-            <span className="font-grotesk font-extrabold text-xl tracking-tight text-white">
-              JPTL<span className="text-indigo-400">.SYSTEM</span>
-            </span>
-          </a>
-          <button onClick={toggleTheme} aria-label="Toggle Theme"
-            className="p-2.5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 text-white border border-white/15 backdrop-blur-xl transition-all duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-indigo-400 shadow-sm">
-            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-200" />}
-          </button>
+          <AuthBrandBar theme={theme} onToggleTheme={toggleTheme} onNavigate={onNavigate} />
         </div>
 
-        <div className="relative z-10 my-10 md:my-auto space-y-6">
-          <div className="w-14 h-14 rounded-2xl bg-white/[0.06] text-indigo-300 border border-white/10 flex items-center justify-center backdrop-blur-xl shadow-2xl">
-            {leftPanel.icon}
-          </div>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-grotesk text-white leading-[1.08] tracking-[-0.03em]">
+        <div className="my-10 md:my-auto max-w-md space-y-5">
+          <h1 className="text-3xl sm:text-4xl font-semibold text-white leading-[1.1] tracking-[-0.02em]">
             {leftPanel.title}
           </h1>
           <p className="text-sm sm:text-base text-slate-300 max-w-md leading-relaxed font-sans font-normal">
@@ -430,16 +410,16 @@ export const ForgotPasswordPage = ({ onNavigate = () => {} }) => {
               <div
                 key={s}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
-                  step === s ? 'w-8 bg-indigo-400' : 'w-3 bg-white/20'
+                  step === s ? 'w-8 bg-emerald-400' : 'w-3 bg-white/20'
                 }`}
               />
             ))}
           </div>
         </div>
 
-        <div className="relative z-10 text-xs text-slate-400 font-mono tracking-wide">
-          JPTL Unified Portal &bull; Secure Account Recovery
-        </div>
+        <a href="/login" onClick={(e) => { e.preventDefault(); onNavigate('/login'); }} className="text-sm text-slate-400 hover:text-white">
+          ← Back to sign in
+        </a>
       </div>
 
       {/* RIGHT PANEL */}

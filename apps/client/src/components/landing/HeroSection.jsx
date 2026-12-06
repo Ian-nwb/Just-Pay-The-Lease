@@ -103,7 +103,7 @@ export const HeroSection = ({ onGetStarted = () => {}, onResidentPortal = () => 
             Get started <ArrowRight className="h-4 w-4" />
           </button>
           <button type="button" onClick={onResidentPortal} className="l-btn l-btn-secondary">
-            Resident portal
+            Resident sign in
           </button>
         </div>
         <dl className="landing-rise mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-[var(--l-line)] pt-6" style={{ animationDelay: '240ms' }}>

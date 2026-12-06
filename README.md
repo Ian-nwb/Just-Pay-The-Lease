@@ -142,7 +142,7 @@ Both frontends proxy `/api` to the API. The reminder scheduler is off locally un
 ```bash
 cd apps/server
 node scripts/create-superadmin.js   # once, if you have no superadmin yet
-npm run seed:demo                   # refuses to run if landlord data already exists
+npm run seed:full                   # refuses to run if landlord data already exists
 ```
 
 To start over, back up first, preview, then reset (keeps superadmin accounts only):
@@ -151,17 +151,26 @@ To start over, back up first, preview, then reset (keeps superadmin accounts onl
 mongodump --uri="$MONGO_URI" --archive=../../database/backup-$(date +%Y%m%d-%H%M%S).archive.gz --gzip
 npm run reset:dry-run
 RESET_ALL_CONFIRM=1 node scripts/reset-except-superadmin.js --execute --confirm-database <db-name> --backup ../../database/<backup-file>
-npm run seed:demo
+npm run seed:full
 ```
 
 ---
 
 ## Demo accounts
 
-After `npm run seed:demo`, every account uses the password `Password123!`:
+`npm run seed:full` (in `apps/server`, on an empty database) creates a working demo: four condominium buildings, six months of rent history for the reports, overdue / partial / in-review invoices, a shared water bill, tickets, messages and announcements. Every account uses the password `Password123!`:
 
-| Role | Email | Sign in at |
-| --- | --- | --- |
+| Role | Name | Email | Sign in at |
+| --- | --- | --- | --- |
+| Landlord | Rafael Dizon | `landlord@jptl.dev` | `/login` |
+| Property managers | Kristine Bautista (Alta Vista, Bayview), Joaquin Villanueva (Lumina, Narra) | `pm@jptl.dev`, `pm2@jptl.dev` | `/login` |
+| Technicians | Ramil Tolentino, Arnel Pascual | `tech@jptl.dev`, `tech2@jptl.dev` | `/login` |
+| Residents | Andrea Reyes, Paolo Mendoza, Camille Garcia, Jerome Santos, Patricia Ramos, Miguel Aquino, Bea Castillo, Carlo Navarro, Jasmine Flores, Enrique Lopez, Danica Torres | `<first name>@jptl.dev`, e.g. `andrea@jptl.dev` | `/tenant-login` |
+| Superadmin | | `superadmin@jptl.sys`, password from `SUPERADMIN_PASSWORD` when you run `create-superadmin.js` | Superadmin app |
+
+`npm run seed:minimal` creates one account per role instead.
+
+--- | --- | --- |
 | Landlord | `landlord@jptl.dev` | `/login` |
 | Property manager | `pm@jptl.dev` | `/login` |
 | Technician | `tech@jptl.dev` | `/login` |
