@@ -34,6 +34,17 @@ export async function submitTicket(req, res) {
   }
 }
 
+export async function updateTicketAccess(req, res) {
+  try {
+    const tenantId = req.user._id || req.user.id;
+    const ipAddress = req.ip || req.connection?.remoteAddress || '';
+    const result = await tenantTicketService.updateTenantTicketAccess(tenantId, req.params.id, req.body || {}, ipAddress);
+    return res.status(200).json(result);
+  } catch (err) {
+    return res.status(err.statusCode || 400).json({ success: false, message: err.message });
+  }
+}
+
 export async function cancelTicket(req, res) {
   try {
     const tenantId = req.user._id || req.user.id;

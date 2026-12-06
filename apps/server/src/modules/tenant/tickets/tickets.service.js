@@ -201,6 +201,51 @@ export async function submitTenantTicket(tenantId, payload, ipAddress = '') {
   };
 }
 
+const ENTRY_PREFERENCES = ['ok_if_not_home', 'must_be_present', 'custom'];
+const ENTRY_LABELS = {
+  ok_if_not_home: 'can be away if the visit is confirmed',
+  must_be_present: 'wants to be present',
+  custom: 'left a visit note',
+};
+
+/**
+ * UPDATE entry permission on an open ticket (Tenant).
+ * Tells the landlord and the assigned staff member, since it changes how they may enter.
+ */
+export async function updateTenantTicketAccess(tenantId, ticketId, payload = {}, ipAddress = '') {
+  const ticket = await Ticket.findOne({ _id: ticketId, tenant: tenantId });
+  if (!ticket) throw new TenantTicketError('Ticket not found or access denied', 404);
+  if (['resolved', 'closed', 'cancelled', 'rejected'].includes(ticket.status)) {
+    throw new TenantTicketError('Entry permission can only be changed while the request is open.', 400);
+  }
+
+  const entryPreference = String(payload.entryPreference || '');
+  if (!ENTRY_PREFERENCES.includes(entryPreference)) throw new TenantTicketError('Choose a valid entry permission.', 400);
+  const entryNote = entryPreference === 'custom' ? String(payload.entryNote || '').trim() : '';
+  if (entryPreference === 'custom' && !entryNote) throw new TenantTicketError('Add a note telling the technician how to enter.', 400);
+  if (entryNote.length > 500) throw new TenantTicketError('The entry note must be 500 characters or fewer.', 400);
+
+  const beforeState = { entryPreference: ticket.entryPreference, entryNote: ticket.entryNote };
+  if (beforeState.entryPreference === entryPreference && (beforeState.entryNote || '') === entryNote) {
+    return { success: true, data: { id: ticket._id, entryPreference, entryNote } };
+  }
+  ticket.entryPreference = entryPreference;
+  ticket.entryNote = entryNote;
+  await ticket.save();
+
+  await logAction({ actorId: tenantId, action: 'TICKET_ENTRY_PERMISSION_UPDATED', entityId: ticket._id, beforeState, afterState: { entryPreference, entryNote }, ipAddress });
+
+  const unit = await Unit.findById(ticket.unit).select('label property').lean();
+  const property = unit?.property ? await Property.findById(unit.property).select('landlord').lean() : null;
+  const recipients = [property?.landlord, ticket.assignedStaff].filter(Boolean).map(String);
+  const body = `Resident ${ENTRY_LABELS[entryPreference]}${entryNote ? `: "${entryNote.slice(0, 120)}"` : '.'} (${ticket.title}${unit?.label ? `, ${unit.label}` : ''})`;
+  for (const userId of [...new Set(recipients)]) {
+    createNotification({ userId, title: 'Entry permission changed', body, type: 'maintenance', refModel: 'Ticket', refId: ticket._id }).catch(() => {});
+  }
+
+  return { success: true, data: { id: ticket._id, entryPreference, entryNote } };
+}
+
 /**
  * CANCEL ticket (Tenant)
  */
