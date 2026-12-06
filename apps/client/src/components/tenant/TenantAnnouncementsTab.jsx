@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Megaphone, Pin, Calendar, User, Search } from 'lucide-react';
+import { Pin, Calendar, User, Search } from 'lucide-react';
 
 export const TenantAnnouncementsTab = ({
   announcements = [],
@@ -21,12 +21,8 @@ export const TenantAnnouncementsTab = ({
     <div className="space-y-6">
       
       {/* Header */}
-      <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-mono font-medium">
-          <Megaphone className="w-3.5 h-3.5" />
-          <span>Resident Broadcasts</span>
-        </div>
-        <h1 className="text-2xl font-extrabold font-grotesk text-slate-900 dark:text-white mt-1">Community Notices & Alerts</h1>
+      <div className="">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink-strong">Community Notices & Alerts</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">Official property updates, amenity schedules, and maintenance notices from property management.</p>
       </div>
 

@@ -54,29 +54,22 @@ export const SuperadminLoginPage = ({ onLoginSuccess = () => {} }) => {
   };
 
   return (
-    <div className="min-h-screen bg-surface-sunken text-ink-strong font-sans flex items-center justify-center p-4 selection:bg-indigo-600/30 selection:text-info-text">
+    <div className="min-h-screen bg-surface-sunken text-ink-strong font-sans flex items-center justify-center p-4 ">
       
       {/* Background Cyber Grid Effects */}
-      <div className="fixed inset-0 bg-[radial-gradient(#1E293B_1px,transparent_1px)] [background-size:24px_24px] opacity-25 pointer-events-none" />
-      <div className="fixed top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-indigo-600/10 rounded-full blur-[140px] pointer-events-none" />
 
-      <div className="relative w-full max-w-md bg-surface/90 border border-line rounded-3xl p-8 shadow-2xl backdrop-blur-xl space-y-6">
+      <div className="card-pop relative w-full max-w-md p-8 space-y-6">
         
         {/* Header Branding */}
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 text-indigo-400 flex items-center justify-center mx-auto shadow-lg shadow-indigo-600/20">
-            <ShieldCheck className="w-6 h-6" />
+          <div className="w-10 h-10 rounded-md bg-brand text-brand-ink flex items-center justify-center mx-auto">
+            <ShieldCheck className="w-5 h-5" />
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] font-mono font-bold uppercase tracking-wider">
-            <span>Root System Access</span>
-          </div>
 
-          <h1 className="text-2xl font-extrabold font-grotesk tracking-tight text-ink-strong">
-            JPTL<span className="text-indigo-500">.SUPERADMIN</span>
-          </h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-strong">JPTL Superadmin</h1>
           <p className="text-xs text-ink-muted font-sans">
-            Platform Security & Infrastructure Command Gateway
+            Sign in with your administrator account and authenticator.
           </p>
         </div>
 
@@ -159,10 +152,6 @@ export const SuperadminLoginPage = ({ onLoginSuccess = () => {} }) => {
         </form>}
 
 
-        {/* Footer info */}
-        <div className="text-center text-[10px] font-mono text-ink-muted">
-          <span>JPTL System Infrastructure v4.2.0 &bull; TLS 1.3 Strict Access</span>
-        </div>
 
       </div>
     </div>

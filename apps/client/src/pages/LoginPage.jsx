@@ -144,9 +144,6 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
         <AuthBrandBar theme={theme} onToggleTheme={toggleTheme} onNavigate={onNavigate} />
 
         <div className="my-10 md:my-auto max-w-md space-y-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-400">
-            {isTenantPortal ? 'Residents' : 'Landlords and staff'}
-          </p>
           <h1 className="text-3xl sm:text-4xl font-semibold text-white leading-[1.1] tracking-[-0.02em]">
             {isTenantPortal ? 'Your home, rent and repairs in one place.' : 'Run your properties from one place.'}
           </h1>

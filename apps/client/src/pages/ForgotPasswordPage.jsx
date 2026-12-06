@@ -131,7 +131,7 @@ function EmailSentView({ email, onNavigate }) {
         </p>
       </div>
       <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-600 dark:text-amber-400 font-mono text-left">
-        💡 Don't see it? Check your spam or junk folder.
+        Don’t see it? Check your spam or junk folder.
       </div>
       <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800/80 text-center">
         <button

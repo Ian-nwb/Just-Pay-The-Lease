@@ -4,7 +4,7 @@ import { ConfirmationModal } from '../common/ConfirmationModal';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import { landlordApi } from '../../services/api';
-import { shortRef } from '../../utils/ref';
+import { shortRef, humanize } from '../../utils/ref';
 
 export const TicketsTab = ({
   tickets: initialTickets = [],
@@ -335,7 +335,7 @@ export const TicketsTab = ({
                       return (
                         <div key={i} className="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between gap-2">
                           <span>
-                            <strong className="text-slate-700 dark:text-slate-300">{displayName}</strong> updated status to <span className="font-mono text-indigo-500 font-semibold">{h.status}</span> {h.note ? `— "${h.note}"` : ''}
+                            <strong className="text-slate-700 dark:text-slate-300">{displayName}</strong> updated status to <span className="font-medium text-ink-strong">{humanize(h.status)}</span> {h.note ? `— "${h.note}"` : ''}
                           </span>
                           <span className="font-mono text-xs text-slate-400 shrink-0">
                             {new Date(h.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

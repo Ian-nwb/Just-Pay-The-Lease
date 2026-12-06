@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Building2, Layers, Users, Megaphone, Rocket, Check, ArrowRight, ArrowLeft, Plus, Trash2, Key, DollarSign } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
-import { MOCK_PROPERTIES, MOCK_UNITS } from '../data/mockData';
+
 import { AddPropertyOrUnitModal } from '../components/dashboard/AddPropertyOrUnitModal';
 import { landlordApi } from '../services/api';
 import { onlyDecimal, handleNumericKeyDown } from '../utils/numberSanitizers';
@@ -81,7 +81,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
   const [tenantMembers, setTenantMembers] = useState([]);
 
   // Step 3: Announcement draft
-  const [announcementSubject, setAnnouncementSubject] = useState('Welcome to our new Property Portal! 🚀');
+  const [announcementSubject, setAnnouncementSubject] = useState('Welcome to our new resident portal');
   const [announcementBody, setAnnouncementBody] = useState(
     'We are thrilled to launch our new tenant and property management system. Please explore your dashboard and let us know if you have any questions.'
   );
@@ -478,7 +478,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-6">Start managing your first properties with up to 3 properties & tenant portal.</p>
                 </div>
                 <div className={`py-2 px-3 rounded-xl text-xs font-semibold text-center transition-all ${selectedTier === 'starter' ? 'bg-brand text-brand-ink shadow-md' : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400'}`}>
-                  {selectedTier === 'starter' ? '✓ Selected' : 'Select Starter'}
+                  {selectedTier === 'starter' ? 'Selected' : 'Select Starter'}
                 </div>
               </div>
 
@@ -504,7 +504,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-6">Up to 10 properties and 20 units total, with rent payment tracking and review.</p>
                 </div>
                 <div className={`py-2 px-3 rounded-xl text-xs font-semibold text-center transition-all ${selectedTier === 'pro' ? 'bg-brand text-brand-ink shadow-md' : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400'}`}>
-                  {selectedTier === 'pro' ? '✓ Selected' : 'Select Pro'}
+                  {selectedTier === 'pro' ? 'Selected' : 'Select Pro'}
                 </div>
               </div>
 
@@ -723,7 +723,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
               </div>
 
               <p className="text-xs text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5 font-medium">
-                <span>📣 Will be pinned to your workspace announcement feed immediately.</span>
+                <span>This will be pinned to your announcements as soon as you finish.</span>
               </p>
             </div>
           </div>

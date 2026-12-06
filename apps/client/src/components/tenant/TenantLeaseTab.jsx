@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FileText, Download, ShieldCheck, Home, Calendar, CheckCircle2, Clock, Plus, AlertCircle, Loader2 } from 'lucide-react';
+import { Download, ShieldCheck, Home, Clock, Plus, AlertCircle, Loader2 } from 'lucide-react';
 import { LeaseRenewalModal } from './LeaseRenewalModal';
 import { formatPhp } from '../../utils/currency';
 
@@ -9,6 +9,7 @@ export const TenantLeaseTab = ({
   property,
   lease,
   onExtensionRequested = () => {},
+  onOpenDocuments,
 }) => {
   const [isRenewalOpen, setIsRenewalOpen] = useState(false);
   const [renewalStatus, setRenewalStatus] = useState(null);
@@ -103,12 +104,8 @@ export const TenantLeaseTab = ({
     return (
       <div className="space-y-6">
         {/* Header */}
-        <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-mono font-medium">
-            <FileText className="w-3.5 h-3.5" />
-            <span>Digital Lease Agreement</span>
-          </div>
-          <h1 className="text-2xl font-extrabold font-grotesk text-slate-900 dark:text-white mt-1">My Lease & Documents</h1>
+        <div className="">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-strong">My Lease & Documents</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">View official tenancy contracts, building rules, and renewal terms.</p>
         </div>
 
@@ -136,13 +133,9 @@ export const TenantLeaseTab = ({
     <div className="space-y-6">
       
       {/* Header */}
-      <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-mono font-medium">
-            <FileText className="w-3.5 h-3.5" />
-            <span>Digital Lease Agreement</span>
-          </div>
-          <h1 className="text-2xl font-extrabold font-grotesk text-slate-900 dark:text-white mt-1">My Lease & Documents</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-strong">My Lease & Documents</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">View official tenancy contracts, building rules, and renewal terms.</p>
         </div>
 
@@ -261,30 +254,15 @@ export const TenantLeaseTab = ({
           </div>
         </div>
 
-        {/* Building Rules & Bylaws */}
-        <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-4">
-          <h2 className="text-base font-bold font-grotesk text-slate-900 dark:text-white flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-500" /> Building Rules & Policies
+        {/* Building rules live in the policies the landlord publishes (Documents). */}
+        <div className="card p-6 space-y-3">
+          <h2 className="text-base font-semibold text-ink-strong flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-ink-muted" /> Building rules
           </h2>
-
-          <ul className="space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
-              <span><strong>Quiet Hours:</strong> 10:00 PM – 7:00 AM daily for residential floors.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
-              <span><strong>Trash Disposal:</strong> Trash chutes on each floor (7:00 AM - 10:00 PM). Recyclables on B1.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
-              <span><strong>Guest Policy:</strong> Visitors must register at concierge lobby for visits exceeding 48 hours.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
-              <span><strong>Package Concierge:</strong> Deliveries are placed in automated smart lockers in the lobby.</span>
-            </li>
-          </ul>
+          <p className="text-sm text-ink-muted">House rules, parking and move-out guides published by your landlord are in Documents, under Building policies.</p>
+          {onOpenDocuments && (
+            <button type="button" onClick={onOpenDocuments} className="btn btn-secondary btn-sm">Open building policies</button>
+          )}
         </div>
 
       </div>

@@ -118,7 +118,7 @@ export const DeletePropertyModal = ({
 
         {errorMessage && (
           <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-mono mb-4">
-            ⚠️ {errorMessage}
+            {errorMessage}
           </div>
         )}
 

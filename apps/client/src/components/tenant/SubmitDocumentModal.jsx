@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
-import { 
-  X, UploadCloud, FileText, CheckCircle2, AlertCircle, ShieldCheck, 
-  FileCheck, Paperclip, File, Sparkles, Loader2 
-} from 'lucide-react';
+import { X, UploadCloud, ShieldCheck, FileCheck, File, Loader2 } from 'lucide-react';
 
 export const SubmitDocumentModal = ({
   isOpen,

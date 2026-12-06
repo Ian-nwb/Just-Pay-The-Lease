@@ -1,112 +1,66 @@
 import React from 'react';
-import { X, Wrench, Phone, MessageSquare, ShieldCheck, Clock, CheckCircle2, MapPin, UserCheck } from 'lucide-react';
+import { X, Phone, Clock, Building2 } from 'lucide-react';
 import { shortRef } from '../../utils/ref';
 
-export const TechnicianDetailModal = ({
-  isOpen,
-  onClose,
-  ticket,
-}) => {
+const initials = (name = '') => name.split(' ').filter(Boolean).map((part) => part[0]).join('').slice(0, 2).toUpperCase() || '—';
+
+/** The technician the landlord assigned to this ticket, from the ticket itself. */
+export const TechnicianDetailModal = ({ isOpen, onClose, ticket }) => {
   if (!isOpen || !ticket) return null;
 
-  const tech = {
-    name: 'Marcus Sterling',
-    title: 'Master HVAC & Plumbing Specialist',
-    company: 'JPTL Dispatch Maintenance Group',
-    phone: '+1 (800) 555-0199 ext. 42',
-    rating: '4.9 ★ (128 reviews)',
-    badge: 'Certified & Background Checked',
-    eta: 'Today between 2:00 PM – 4:00 PM',
-    photo: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&auto=format&fit=crop&q=80',
-  };
+  const tech = ticket.assignedTechnician || {};
+  const name = tech.name || 'Not assigned yet';
+  const phone = tech.phone || '';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity animate-in fade-in duration-200"
-        onClick={onClose}
-      />
-
-      {/* Modal Card */}
-      <div className="relative w-full max-w-lg bg-white dark:bg-surface border border-slate-200 dark:border-slate-800/90 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 my-8 top-shade modal-enter modal-enter-active apple-glass">
-        
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center border border-slate-200 dark:border-slate-800 btn-press"
-          aria-label="Close dialog"
-        >
-          <X className="w-4 h-4" />
-        </button>
-
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-2xl bg-indigo-500/10 text-indigo-500 border border-indigo-500/20 flex items-center justify-center">
-            <UserCheck className="w-5 h-5" />
-          </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="technician-dialog-title"
+        onClick={(e) => e.stopPropagation()}
+        className="card-pop w-full max-w-md p-6"
+      >
+        <header className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold font-grotesk text-slate-900 dark:text-white">Assigned Technician</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Work order {shortRef(ticket.id)}</p>
+            <h2 id="technician-dialog-title" className="text-lg font-semibold text-ink-strong">Assigned technician</h2>
+            <p className="mt-0.5 text-sm text-ink-muted">{ticket.title} · {shortRef(ticket.id)}</p>
           </div>
-        </div>
+          <button type="button" onClick={onClose} className="btn btn-ghost btn-icon" aria-label="Close">
+            <X className="h-4 w-4" />
+          </button>
+        </header>
 
-        {/* Technician Profile Card */}
-        <div className="p-5 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800/60 space-y-4">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center font-bold text-lg font-grotesk shrink-0 border border-indigo-500/30">
-              MS
-            </div>
-
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold font-grotesk text-slate-900 dark:text-white">{tech.name}</h3>
-                <span className="badge badge-success font-mono">
-                  {tech.rating}
-                </span>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400">{tech.title}</p>
-              <p className="text-xs font-mono text-slate-400">{tech.company}</p>
-            </div>
-          </div>
-
-          <div className="pt-3 border-t border-slate-200 dark:border-slate-800/60 grid grid-cols-2 gap-2 text-xs font-mono">
-            <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/60">
-              <span className="text-slate-400 text-xs block uppercase">Estimated Arrival</span>
-              <strong className="text-amber-500 flex items-center gap-1 mt-0.5">
-                <Clock className="w-3 h-3" /> {tech.eta}
-              </strong>
-            </div>
-
-            <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/60">
-              <span className="text-slate-400 text-xs block uppercase">Verification Badge</span>
-              <strong className="text-emerald-500 flex items-center gap-1 mt-0.5">
-                <ShieldCheck className="w-3 h-3" /> Background Cleared
-              </strong>
-            </div>
-          </div>
-        </div>
-
-        {/* Technician Contact Details Card */}
-        <div className="mt-6 p-4 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800/60 space-y-2 text-xs font-mono">
-          <span className="text-xs uppercase font-bold text-slate-400 block tracking-wider">
-            Direct Technician Contact Info
+        <div className="mt-5 flex items-center gap-4">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line bg-surface-hover text-sm font-semibold text-ink-strong">
+            {initials(tech.name)}
           </span>
-          <div className="flex justify-between items-center">
-            <span className="text-slate-500">Phone Hotline:</span>
-            <strong className="text-indigo-600 dark:text-indigo-400 text-sm font-bold">{tech.phone}</strong>
-          </div>
-          <div className="flex justify-between items-center">
-            <span className="text-slate-500">Direct Email:</span>
-            <span className="text-slate-900 dark:text-white font-semibold">m.sterling@jptldispatch.com</span>
-          </div>
-          <div className="flex justify-between items-center">
-            <span className="text-slate-500">Badge ID:</span>
-            <span className="text-slate-700 dark:text-slate-300">TECH-LIC-#99201</span>
+          <div className="min-w-0">
+            <p className="font-semibold text-ink-strong">{name}</p>
+            {tech.company && <p className="text-sm text-ink-muted">{tech.company}</p>}
           </div>
         </div>
 
-      </div>
+        <dl className="mt-5 divide-y divide-line rounded-lg border border-line text-sm">
+          <div className="flex items-center justify-between gap-4 px-4 py-3">
+            <dt className="flex items-center gap-2 text-ink-muted"><Clock className="h-4 w-4" /> Arrival</dt>
+            <dd className="text-right font-medium text-ink-strong">{tech.eta || 'Your landlord will confirm a time'}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-4 px-4 py-3">
+            <dt className="flex items-center gap-2 text-ink-muted"><Building2 className="h-4 w-4" /> Unit</dt>
+            <dd className="text-right font-medium text-ink-strong">{[ticket.propertyName, ticket.unitLabel].filter(Boolean).join(' · ') || '—'}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-4 px-4 py-3">
+            <dt className="flex items-center gap-2 text-ink-muted"><Phone className="h-4 w-4" /> Phone</dt>
+            <dd className="text-right font-medium text-ink-strong">{phone || '—'}</dd>
+          </div>
+        </dl>
+
+        <div className="mt-6 flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="btn btn-secondary">Close</button>
+          {phone && <a href={`tel:${phone.replace(/\s+/g, '')}`} className="btn btn-primary"><Phone className="h-4 w-4" /> Call</a>}
+        </div>
+      </section>
     </div>
   );
 };

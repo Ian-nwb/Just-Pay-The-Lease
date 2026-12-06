@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Printer, Download, CheckCircle2, ShieldCheck, Building2, FileText } from 'lucide-react';
+import { X, Printer, CheckCircle2, ShieldCheck, Building2, FileText } from 'lucide-react';
 import { formatPhp } from '../../utils/currency';
 
 export const TenantReceiptModal = ({

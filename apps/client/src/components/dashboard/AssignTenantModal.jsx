@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Key, Building2, Home, Calendar, DollarSign, Clock, AlertCircle, CheckCircle2, Loader2, Sparkles, Car } from 'lucide-react';
+import { X, Key, Building2, Home, Calendar, DollarSign, Clock, AlertCircle, CheckCircle2, Loader2, Car } from 'lucide-react';
 import { landlordApi } from '../../services/api';
 import { onlyDecimal, handleNumericKeyDown } from '../../utils/numberSanitizers';
 import { useToast } from '../../context/ToastContext';

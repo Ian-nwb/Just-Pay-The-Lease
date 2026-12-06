@@ -1,11 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  X, UserPlus, Mail, User, Building2, Key, Copy, Check, AlertCircle, 
-  Loader2, Calendar, DollarSign, AlertTriangle, Clock, Users, CheckCircle2, Home, Sparkles, Car 
-} from 'lucide-react';
+import { X, UserPlus, Mail, Building2, Copy, Check, AlertCircle, Loader2, Calendar, DollarSign, Clock, Users, CheckCircle2, Home, Sparkles, Car } from 'lucide-react';
 import { landlordApi } from '../../services/api';
 import { CountryCodeDropdown } from '../common/CountryCodeDropdown';
-import { onlyDecimal, onlyDigits, onlyPhoneDigits, handleNumericKeyDown } from '../../utils/numberSanitizers';
+import { onlyDecimal, onlyPhoneDigits, handleNumericKeyDown } from '../../utils/numberSanitizers';
 import { useToast } from '../../context/ToastContext';
 
 export const AddTenantModal = ({
