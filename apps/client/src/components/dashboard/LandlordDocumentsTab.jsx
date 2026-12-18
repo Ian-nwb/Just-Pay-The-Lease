@@ -146,8 +146,8 @@ export const LandlordDocumentsTab = ({
     <div className="space-y-6">
       
       {/* Header & Title */}
-      <div className="card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+      <div className="card p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="min-w-0">
           <h1 className="title-page">
             Documents & Verification Workspace
           </h1>
@@ -156,7 +156,7 @@ export const LandlordDocumentsTab = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 lg:shrink-0 lg:flex-nowrap">
           <button type="button" onClick={() => setLeaseUploadOpen(true)} className="btn btn-secondary shrink-0">
             <Upload className="w-4 h-4" /> Upload lease PDF
           </button>
