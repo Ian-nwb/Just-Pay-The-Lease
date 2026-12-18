@@ -11,7 +11,7 @@ const auditLogSchema = new mongoose.Schema(
     action: { type: String, required: true }, // e.g. "TICKET_STATUS_UPDATE"
     entityKind: {
       type: String,
-      enum: ['Ticket', 'Payment', 'Document', 'Unit', 'Property', 'User', 'Announcement', 'Onboarding', 'Lease', 'EvictionNotice', 'PaymentOption', 'PropertyPolicy', 'UtilityBill', 'InventoryItem', 'MessageThread', 'PaymentIou', 'LandSite', 'LandParcel', 'BusinessTenant', 'LandLease', 'LandBill', 'LandPermit', 'LandInquiry', 'LandDocument', 'System'],
+      enum: ['Ticket', 'Payment', 'Document', 'Unit', 'Property', 'User', 'Announcement', 'Onboarding', 'Lease', 'EvictionNotice', 'PaymentOption', 'PropertyPolicy', 'UtilityBill', 'InventoryItem', 'MessageThread', 'PaymentIou', 'LandSite', 'LandParcel', 'BusinessTenant', 'LandLease', 'LandBill', 'LandPermit', 'LandInquiry', 'LandDocument', 'HomeInquiry', 'System'],
       required: true,
     },
     entityId: { type: mongoose.Schema.Types.ObjectId, default: null },

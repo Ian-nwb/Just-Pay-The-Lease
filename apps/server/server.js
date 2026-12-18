@@ -28,6 +28,12 @@ if (isClusterEnabled && cluster.isPrimary) {
     console.log(`  └─ [Worker Thread PID ${worker.process.pid}] Online and accepting HTTP traffic.`);
   });
 
+  // Chat events start in one worker, but the people they are for may be connected to another.
+  cluster.on('message', (_worker, message) => {
+    if (!message?.live) return;
+    for (const worker of Object.values(cluster.workers)) if (worker.isConnected()) worker.send(message);
+  });
+
   cluster.on('exit', (worker, code, signal) => {
     console.warn(`⚠️ [Worker Thread PID ${worker.process.pid}] terminated (code: ${code}, signal: ${signal}). Spawning replacement...`);
     cluster.fork();

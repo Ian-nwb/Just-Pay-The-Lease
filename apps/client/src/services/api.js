@@ -133,40 +133,52 @@ export const api = {
   delete: (endpoint, options) => request(endpoint, { ...options, method: 'DELETE' }),
 };
 
+/** Keeps an event stream open until it drops or is aborted. onEvent(name, data) runs for each event. */
+async function readStream(endpoint, { signal, onOpen, onEvent }) {
+  const token = tokenStorage.getToken();
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    headers: { Accept: 'text/event-stream', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    credentials: 'include',
+    signal,
+  });
+  if (!response.ok || !response.body) throw new Error('Could not connect to live updates.');
+  onOpen?.();
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  while (!signal?.aborted) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
+    const blocks = buffer.split('\n\n');
+    buffer = blocks.pop() || '';
+    for (const block of blocks) {
+      const field = (name) => block.split('\n').find((line) => line.startsWith(`${name}:`))?.slice(name.length + 1).trim();
+      const data = field('data');
+      if (!data) continue;
+      try { onEvent(field('event') || 'message', JSON.parse(data)); } catch { /* Ignore malformed stream events. */ }
+    }
+  }
+}
+
 export const workspaceMessagesApi = {
+  stream: ({ onEvent, ...options }) => readStream('/workspace/messages/stream', { ...options, onEvent: (_name, data) => onEvent(data) }),
   getContacts: () => api.get('/workspace/messages/contacts'),
   getThreads: () => api.get('/workspace/messages/threads'),
   createThread: (data) => api.post('/workspace/messages/threads', data),
-  getThread: (id) => api.get(`/workspace/messages/threads/${id}`),
+  getThread: (id, before) => api.get(`/workspace/messages/threads/${id}${before ? `?before=${encodeURIComponent(before)}` : ''}`),
   sendMessage: (id, formData) => api.post(`/workspace/messages/threads/${id}/messages`, formData),
+  getInquiries: () => api.get('/workspace/messages/inquiries'),
+  getInquiry: (id) => api.get(`/workspace/messages/inquiries/${id}`),
+  replyToInquiry: (id, body) => api.post(`/workspace/messages/inquiries/${id}/messages`, { body }),
+  setInquiryClosed: (id, closed) => api.patch(`/workspace/messages/inquiries/${id}`, { closed }),
+  deleteInquiry: (id) => api.delete(`/workspace/messages/inquiries/${id}`),
 };
 
 const complianceStreamApi = {
-  async streamComplianceReminders({ signal, onReminder }) {
-    const token = tokenStorage.getToken();
-    const response = await fetch(`${API_BASE_URL}/notifications/stream`, {
-      headers: token ? { Authorization: `Bearer ${token}`, Accept: 'text/event-stream' } : { Accept: 'text/event-stream' },
-      credentials: 'include',
-      signal,
-    });
-    if (!response.ok || !response.body) throw new Error('Could not connect to compliance reminders.');
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = '';
-    while (!signal?.aborted) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
-      const blocks = buffer.split('\n\n');
-      buffer = blocks.pop() || '';
-      for (const block of blocks) {
-        if (!block.includes('event: compliance-expiration-reminder')) continue;
-        const data = block.split('\n').find((line) => line.startsWith('data:'))?.slice(5).trim();
-        if (!data) continue;
-        try { onReminder?.(JSON.parse(data)); } catch { /* Ignore malformed stream events. */ }
-      }
-    }
-  },
+  streamComplianceReminders: ({ signal, onReminder }) => readStream('/notifications/stream', {
+    signal, onEvent: (name, data) => { if (name === 'compliance-expiration-reminder') onReminder?.(data); },
+  }),
 };
 
 /* -------------------------------------------------------------
@@ -319,8 +331,31 @@ export const companyApi = {
 };
 
 /** Land that owners advertise publicly. Needs no sign-in. */
+const query = (filters) => new URLSearchParams(Object.entries(filters).filter(([, value]) => value !== '' && value != null));
+
+/** Homes for rent, and the renter's side of a conversation. `key` is the private part of their link. */
+export const homeApi = {
+  search: (filters = {}) => api.get(`/homes?${query(filters)}`),
+  get: (id) => api.get(`/homes/${encodeURIComponent(id)}`),
+  inquire: (id, data) => api.post(`/homes/${encodeURIComponent(id)}/inquiries`, data),
+  getConversation: (key) => api.get(`/homes/inquiries/${encodeURIComponent(key)}`),
+  sendMessage: (key, body) => api.post(`/homes/inquiries/${encodeURIComponent(key)}/messages`, { body }),
+};
+
+/** The landlord's advert for one unit. */
+export const homeListingApi = {
+  get: (unitId) => api.get(`/landlord/properties/units/${unitId}/listing`),
+  save: (unitId, data) => api.put(`/landlord/properties/units/${unitId}/listing`, data),
+  addPhoto: (unitId, file) => {
+    const body = new FormData();
+    body.append('photo', file);
+    return api.post(`/landlord/properties/units/${unitId}/photos`, body);
+  },
+  removePhoto: (unitId, photoId) => api.delete(`/landlord/properties/units/${unitId}/photos/${photoId}`),
+};
+
 export const listingApi = {
-  search: (filters = {}) => api.get(`/listings?${new URLSearchParams(Object.entries(filters).filter(([, value]) => value !== '' && value != null))}`),
+  search: (filters = {}) => api.get(`/listings?${query(filters)}`),
   get: (id) => api.get(`/listings/${encodeURIComponent(id)}`),
   inquire: (id, data) => api.post(`/listings/${encodeURIComponent(id)}/inquiries`, data),
 };

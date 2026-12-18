@@ -23,6 +23,8 @@ import Announcement from '../src/shared/models/announcements.model.js';
 import UtilityBill from '../src/shared/models/utilityBill.model.js';
 import PaymentOption from '../src/shared/models/paymentOption.model.js';
 import IOU from '../src/shared/models/iou.model.js';
+import { sendHomeInquiry } from '../src/modules/homes/homeInquiries.service.js';
+import { saveHomeListing } from '../src/modules/homes/homes.service.js';
 import MessageThread from '../src/shared/models/messageThread.model.js';
 import WorkspaceMessage from '../src/shared/models/workspaceMessage.model.js';
 import Notification from '../src/shared/models/notification.model.js';
@@ -252,6 +254,13 @@ try {
     { title: 'Holiday office hours', content: 'The admin office will be closed on 24–25 December and 31 December–1 January. Rent can still be paid online and receipts uploaded in the portal.', category: 'General', author: landlord._id, property: null },
     { title: 'Typhoon preparedness reminder', content: 'Keep balcony doors closed and bring in plants and furniture when a storm signal is raised. Report any leaks through Maintenance right away.', category: 'Policy', author: landlord._id, property: bayview._id },
   ]);
+
+  // ── Public home listings and one inquiry ──────────────────────────────────
+  const advertise = (key, body) => saveHomeListing(landlord._id, String(units[key]._id), { published: true, ...body });
+  await advertise('lum0408', { homeType: 'studio', areaSqm: 24, headline: 'Quiet studio, ready to move in', description: 'Own bathroom and kitchen counter. Water is shared between the units on the floor.' });
+  await advertise('bay2112', { homeType: 'condo', areaSqm: 63, headline: 'Two-bedroom condo with a bay view', description: 'High floor, good for a small family.' });
+  await advertise('nar0902', { homeType: 'apartment', areaSqm: 50, headline: 'One-bedroom apartment near offices', description: 'Walking distance to shops and transport.' });
+  await sendHomeInquiry(String(units.lum0408._id), { name: 'Rina Cruz', email: 'rina@renter.example', phone: '09170000021', message: 'Hi, is this still available? Can I visit this weekend?' });
 
   // ── Messages ──────────────────────────────────────────────────────────────
   const thread = async (a, b, property, unit, lines) => {

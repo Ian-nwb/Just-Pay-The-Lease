@@ -144,6 +144,35 @@ export async function sendLandInquiryEmail({ to, name, parcelLabel, companyName,
   }
 }
 
+const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+
+async function sendHomeEmail({ to, subject, html }) {
+  if (process.env.NODE_ENV !== 'test' && (!process.env.SMTP_USER || !process.env.SMTP_PASS)) return { success: false, error: 'Email delivery is not configured.' };
+  try {
+    await getTransporter().sendMail({
+      from: process.env.SMTP_FROM || '"JPTL Property Management" <noreply@jptl.com>', to, subject,
+      html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1e293b;line-height:1.6">${html}</div>`,
+    });
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+}
+const siteUrl = () => ((process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0]).replace(/\/$/, '');
+const quote = (message) => `<div style="padding:16px;background:#f1f5f9;border-radius:10px">${escapeHtml(message).replace(/\n/g, '<br>')}</div>`;
+
+/** Tell a landlord that someone asked about a home they listed. They answer in Messages. */
+export const sendHomeInquiryEmail = ({ to, name, unitName, renter, phone, message }) => sendHomeEmail({
+  to, subject: 'New inquiry for your home',
+  html: `<h2>New inquiry for ${escapeHtml(unitName)}</h2><p>Hello <strong>${escapeHtml(name)}</strong>, ${escapeHtml(renter)}${phone ? ` (${escapeHtml(phone)})` : ''} wrote:</p>${quote(message)}<p><a href="${siteUrl()}/dashboard-messages">Answer in JPTL Messages</a>. JPTL has not checked who they are.</p>`,
+});
+
+/** Send a landlord's answer to someone without an account. The link opens their conversation. */
+export const sendHomeReplyEmail = ({ to, name, headline, from, message, key }) => sendHomeEmail({
+  to, subject: 'You have a reply about a home',
+  html: `<h2>${escapeHtml(headline)}</h2><p>Hello <strong>${escapeHtml(name)}</strong>, ${escapeHtml(from)} replied:</p>${quote(message)}<p><a href="${siteUrl()}/inquiry/${key}">Open the conversation and reply</a>. The link is private, so don’t share it.</p><p>If you didn’t ask about this home, you can ignore this email.</p>`,
+});
+
 /** Invite someone at a company that leases land. `password` is null when they already have an account. */
 export async function sendBusinessInviteEmail({ email, name, companyName, landlordName, password = null }) {
   const clientUrl = ((process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0]).replace(/\/$/, '');

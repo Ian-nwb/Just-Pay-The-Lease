@@ -472,6 +472,8 @@ router.get('/audit-logs/export', async (req, res) => {
 router.get('/overview', handle(() => platform.getOverview()));
 router.get('/land', handle(() => platform.getLand()));
 router.patch('/land/:id/listing', handle((actor, req) => platform.blockListing(actor, req.params.id, req.body, req.ip)));
+router.get('/homes', handle(() => platform.getHomes()));
+router.patch('/homes/:id/listing', handle((actor, req) => platform.blockHome(actor, req.params.id, req.body, req.ip)));
 router.post('/notices', handle((actor, req) => platform.sendNotice(actor, req.body, req.ip), 201));
 
 // ─── DATA EXPORT AND IMPORT ───

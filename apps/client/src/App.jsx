@@ -13,6 +13,9 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage').then(m => ({ de
 const StaffPortalPage = lazy(() => import('./pages/StaffPortalPage').then(m => ({ default: m.StaffPortalPage })));
 const ListingsPage = lazy(() => import('./pages/ListingsPage').then(m => ({ default: m.ListingsPage })));
 const ListingPage = lazy(() => import('./pages/ListingPage').then(m => ({ default: m.ListingPage })));
+const HomesPage = lazy(() => import('./pages/HomesPage').then(m => ({ default: m.HomesPage })));
+const HomePage = lazy(() => import('./pages/HomePage').then(m => ({ default: m.HomePage })));
+const InquiryPage = lazy(() => import('./pages/InquiryPage').then(m => ({ default: m.InquiryPage })));
 const LegalPage = lazy(() => import('./pages/LegalPage').then(m => ({ default: m.LegalPage })));
 const CompanyPortalPage = lazy(() => import('./pages/CompanyPortalPage').then(m => ({ default: m.CompanyPortalPage })));
 const TenantPortalPage = lazy(() => import('./pages/TenantPortalPage').then(m => ({ default: m.TenantPortalPage })));
@@ -141,7 +144,7 @@ export const isLandlordRoute = (path) => {
 export const isStaffRoute = (path) => Boolean(path && path.toLowerCase().split('?')[0].replace(/\/$/, '') === '/staff');
 
 /** Open to everyone, signed in or not. */
-const isOpenPage = (path) => /^\/(land|privacy|terms)(\/|$)/.test(path);
+const isOpenPage = (path) => /^\/(land|homes|inquiry|privacy|terms)(\/|$)/.test(path);
 
 const HOME = { tenant: '/tenant', staff: '/staff', business: '/company' };
 const homeFor = (role) => HOME[role] || '/dashboard';
@@ -343,6 +346,9 @@ function AppRouter() {
         if (DevPreviewPage && currentPath === '/preview') return <DevPreviewPage onNavigate={navigate} />;
         if (currentPath === '/land' || currentPath === '/land/') return <ListingsPage onNavigate={navigate} />;
         if (currentPath.startsWith('/land/')) return <ListingPage id={currentPath.split('/')[2]} onNavigate={navigate} />;
+        if (currentPath === '/homes' || currentPath === '/homes/') return <HomesPage onNavigate={navigate} />;
+        if (currentPath.startsWith('/homes/')) return <HomePage id={currentPath.split('/')[2]} onNavigate={navigate} />;
+        if (currentPath.startsWith('/inquiry/')) return <InquiryPage inquiryKey={currentPath.split('/')[2]} onNavigate={navigate} />;
         if (currentPath === '/privacy' || currentPath === '/terms') return <LegalPage path={currentPath} onNavigate={navigate} />;
         if (currentPath === '/register') return <RegisterPage onNavigate={navigate} />;
         if (currentPath === '/onboarding' || currentPath.startsWith('/onboarding')) return <OnboardingPage onNavigate={navigate} />;

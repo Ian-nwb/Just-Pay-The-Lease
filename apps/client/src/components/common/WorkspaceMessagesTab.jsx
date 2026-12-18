@@ -1,38 +1,187 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { MessageCircle, Paperclip, Send } from 'lucide-react';
-import { workspaceMessagesApi } from '../../services/api';
-import { useToast } from '../../context/ToastContext';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ArrowLeft, MessageCircle, SquarePen, Trash2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
+import { workspaceMessagesApi } from '../../services/api';
+import { ROLE_LABEL, onInboxEvent, refreshInbox, useInbox } from '../../services/inbox';
+import { day } from '../land/landFormat';
+import { ChatView } from '../messages/ChatView';
+import { useChat } from '../messages/useChat';
+import { ConfirmationModal } from './ConfirmationModal';
+import { UnreadCount } from './UnreadCount';
 
-const ROLE_LABEL = { landlord: 'Landlord', property_manager: 'Property manager', technician: 'Technician', tenant: 'Resident' };
+const initials = (name) => name.split(' ').map((word) => word[0]).slice(0, 2).join('').toUpperCase();
+const Avatar = ({ name }) => <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-hover text-xs font-semibold text-ink-soft">{initials(name)}</span>;
+const when = (value) => {
+  const date = new Date(value);
+  const today = new Date().toDateString() === date.toDateString();
+  return date.toLocaleString('en-PH', today ? { hour: 'numeric', minute: '2-digit' } : { month: 'short', day: 'numeric' });
+};
+const matches = (term, ...values) => values.some((value) => value?.toLowerCase().includes(term));
+
+const loaders = {
+  thread: (me) => async (id, before) => {
+    const { data } = await workspaceMessagesApi.getThread(id, before);
+    return {
+      hasMore: data.hasMore,
+      closed: !data.canReply,
+      closedNote: data.canReply ? '' : 'You can read this conversation, but you’re not part of it.',
+      messages: data.messages.map((message) => {
+        const mine = String(message.sender?._id) === me;
+        return { id: message._id, mine, sender: mine ? null : [message.sender?.firstName, message.sender?.lastName].filter(Boolean).join(' '), body: message.body, files: message.attachments, createdAt: message.createdAt };
+      }),
+    };
+  },
+  inquiry: () => async (id) => {
+    const { data } = await workspaceMessagesApi.getInquiry(id);
+    return { ...data, closedNote: data.closed ? 'This conversation is closed. Reopen it to reply.' : '' };
+  },
+};
+
+const Conversation = ({ item, user, onBack, onDeleted }) => {
+  const toast = useToast();
+  const { kind, id } = item;
+  const me = String(user?.id || user?._id || '');
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback((before) => loaders[kind](me)(id, before), [kind, id, me]);
+  const post = useCallback(async (body, file) => {
+    if (kind === 'inquiry') return (await workspaceMessagesApi.replyToInquiry(id, body)).data;
+    const form = new FormData();
+    form.append('body', body);
+    if (file) form.append('attachment', file);
+    await workspaceMessagesApi.sendMessage(id, form);
+    return null;
+  }, [kind, id]);
+  const state = useChat({ load, send: post });
+  const { chat, sync } = state;
+  useEffect(() => onInboxEvent((event) => { if (event.kind === 'all' || event.id === id) sync(); }), [id, sync]);
+
+  const send = async (body, file) => {
+    const result = await state.send(body, file);
+    if (result?.delivery === 'not_emailed') toast.error(`${item.title} isn’t online and the email couldn’t be sent. They’ll see your message when they open their link.`);
+  };
+  const run = async (action) => {
+    setBusy(true);
+    try { await action(); } catch (err) { toast.error(err.message || 'Something went wrong'); } finally { setBusy(false); }
+  };
+  return (
+    <>
+      <header className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3">
+        <button type="button" onClick={onBack} aria-label="Back to conversations" className="btn btn-ghost btn-sm btn-icon md:hidden"><ArrowLeft className="h-4 w-4" /></button>
+        <Avatar name={item.title} />
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-sm font-semibold text-ink-strong">{item.title}</h2>
+          <p className="truncate text-xs text-ink-muted">{[item.tag, item.place].filter(Boolean).join(' · ')}</p>
+        </div>
+        {kind === 'inquiry' && chat && (
+          <div className="flex items-center gap-1">
+            <button type="button" disabled={busy} onClick={() => run(async () => { await workspaceMessagesApi.setInquiryClosed(id, !chat.closed); await state.reload(); })} className="btn btn-ghost btn-sm">{chat.closed ? 'Reopen' : 'Close'}</button>
+            {user?.role === 'landlord' && <button type="button" onClick={() => setConfirming(true)} aria-label="Delete conversation" className="btn btn-ghost btn-sm btn-icon"><Trash2 className="h-4 w-4" /></button>}
+          </div>
+        )}
+      </header>
+      {kind === 'inquiry' && chat && (
+        <p className="flex flex-wrap gap-x-4 gap-y-1 border-b border-line bg-surface-sunken px-4 py-2 text-xs text-ink-muted">
+          <a href={`mailto:${chat.email}`} className="underline">{chat.email}</a>
+          {chat.phone && <a href={`tel:${chat.phone}`} className="underline">{chat.phone}</a>}
+          {chat.moveIn && <span>Wants to move in {day(chat.moveIn)}</span>}
+          <span>JPTL hasn’t checked who they are.</span>
+        </p>
+      )}
+      <ChatView state={state} onSend={send} allowFiles={kind === 'thread'} maxLength={kind === 'thread' ? 5000 : 2000} closedNote={chat?.closedNote} />
+      <ConfirmationModal
+        isOpen={confirming} onClose={() => setConfirming(false)} loading={busy} variant="danger" icon={Trash2}
+        title="Delete this conversation?" description={`This removes ${item.title}’s details and every message for good. Their link will stop working.`} confirmText="Delete" cancelText="Cancel"
+        onConfirm={() => run(async () => { await workspaceMessagesApi.deleteInquiry(id); await refreshInbox(); onDeleted(); })}
+      />
+    </>
+  );
+};
+
+/** Everyone this person may write to. */
+const People = ({ term, onPick }) => {
+  const [people, setPeople] = useState(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let current = true;
+    workspaceMessagesApi.getContacts().then(({ data }) => { if (current) setPeople(data); }).catch((err) => { if (current) setError(err.message || 'Could not load people.'); });
+    return () => { current = false; };
+  }, []);
+  if (!people) return <p role={error ? 'alert' : 'status'} className="p-4 text-sm text-ink-muted">{error || 'Loading…'}</p>;
+  const shown = people.filter((person) => matches(term, person.name, ROLE_LABEL[person.role], person.propertyName, person.unitLabel));
+  if (!shown.length) return <p className="p-4 text-sm text-ink-muted">{people.length ? 'Nobody matches.' : 'Nobody to message yet. People appear here once they share a property with you.'}</p>;
+  return (
+    <ul>{shown.map((person) => (
+      <li key={`${person.id}:${person.propertyId}:${person.unitId || ''}`}>
+        <button type="button" onClick={() => onPick(person)} className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-surface-hover">
+          <Avatar name={person.name} />
+          <span className="min-w-0"><span className="block truncate text-sm font-medium text-ink-strong">{person.name}</span><span className="block truncate text-xs text-ink-muted">{[ROLE_LABEL[person.role] || person.role, person.propertyName, person.unitLabel].filter(Boolean).join(' · ')}</span></span>
+        </button>
+      </li>
+    ))}</ul>
+  );
+};
 
 export function WorkspaceMessagesTab() {
-  const [contacts, setContacts] = useState([]); const [threads, setThreads] = useState([]);
-  const [selectedId, setSelectedId] = useState(''); const [conversation, setConversation] = useState(null);
-  const [contactKey, setContactKey] = useState(''); const [body, setBody] = useState(''); const [attachment, setAttachment] = useState(null); const [busy, setBusy] = useState(false);
-  const toast = useToast();
   const { user } = useAuth();
-  const selectedContact = useMemo(() => contacts.find((contact) => `${contact.id}:${contact.propertyId}:${contact.unitId || ''}` === contactKey), [contacts, contactKey]);
-  const refresh = async () => { const [contactResult, threadResult] = await Promise.all([workspaceMessagesApi.getContacts(), workspaceMessagesApi.getThreads()]); setContacts(contactResult.data || []); setThreads(threadResult.data || []); };
-  useEffect(() => { refresh().catch((error) => toast.error(error.message || 'Could not load conversations')); }, []);
-  const openThread = async (id) => { setSelectedId(id); try { const result = await workspaceMessagesApi.getThread(id); setConversation(result.data); } catch (error) { toast.error(error.message); } };
-  const startConversation = async () => {
-    if (!selectedContact) return;
-    setBusy(true);
-    try { const result = await workspaceMessagesApi.createThread({ participantId: selectedContact.id, propertyId: selectedContact.propertyId, ...(selectedContact.unitId ? { unitId: selectedContact.unitId } : {}) }); await refresh(); await openThread(result.data._id); }
-    catch (error) { toast.error(error.message || 'Could not start conversation'); } finally { setBusy(false); }
+  const toast = useToast();
+  const { items, error } = useInbox(user);
+  const [openKey, setOpenKey] = useState('');
+  const [picking, setPicking] = useState(false);
+  const [search, setSearch] = useState('');
+  const term = search.trim().toLowerCase();
+  const open = items?.find((item) => item.key === openKey);
+  const shown = (items || []).filter((item) => matches(term, item.title, item.tag, item.place, item.preview));
+
+  const switchList = (toPeople) => { setPicking(toPeople); setSearch(''); };
+  const startWith = async (person) => {
+    try {
+      const { data } = await workspaceMessagesApi.createThread({ participantId: person.id, propertyId: person.propertyId, ...(person.unitId ? { unitId: person.unitId } : {}) });
+      await refreshInbox();
+      switchList(false);
+      setOpenKey(`thread:${data._id}`);
+    } catch (err) {
+      toast.error(err.message || 'Could not start the conversation');
+    }
   };
-  const send = async (event) => {
-    event.preventDefault(); if (!conversation) return; setBusy(true);
-    try { const form = new FormData(); form.append('body', body); if (attachment) form.append('attachment', attachment); await workspaceMessagesApi.sendMessage(conversation._id, form); setBody(''); setAttachment(null); await openThread(conversation._id); await refresh(); }
-    catch (error) { toast.error(error.message || 'Could not send message'); } finally { setBusy(false); }
-  };
-  const contactName = (thread) => { const currentUserId = String(user?.id || user?._id || ''); const partner = thread.participants?.find((participant) => String(participant._id) !== currentUserId); return partner ? `${partner.firstName || ''} ${partner.lastName || ''}`.trim() || partner.role : 'Conversation'; };
-  return <section className="space-y-4">
-    <header><h1 className="title-page">Messages</h1><p className="mt-1 text-sm text-slate-500">Private conversations with people assigned to your property workspace.</p></header>
-    <div className="card grid min-h-[540px] overflow-hidden md:grid-cols-[280px_1fr]">
-      <aside className="border-b border-slate-200 p-3 dark:border-slate-800 md:border-b-0 md:border-r"><label className="label">Start a conversation<select value={contactKey} onChange={(event) => setContactKey(event.target.value)} className="input mt-2 w-full"><option value="">Choose who to message</option>{contacts.map((contact) => <option key={`${contact.id}:${contact.propertyId}:${contact.unitId || ''}`} value={`${contact.id}:${contact.propertyId}:${contact.unitId || ''}`}>{contact.name} — {ROLE_LABEL[contact.role] || contact.role} · {contact.propertyName}{contact.unitLabel ? ` · ${contact.unitLabel}` : ''}</option>)}</select></label><button disabled={!selectedContact || busy} onClick={startConversation} className="btn btn-brand mt-2 w-full">Open conversation</button><div className="mt-4 space-y-1">{threads.map((thread) => <button key={thread._id} onClick={() => openThread(thread._id)} className={`nav-item w-full flex-col items-stretch gap-0 ${selectedId === thread._id ? 'is-active' : ''}`}><span className="block truncate text-sm font-semibold">{contactName(thread)}</span><span className="mt-1 block truncate text-xs text-slate-500">{thread.property?.name}{thread.unit?.label ? ` · ${thread.unit.label}` : ''}</span></button>)}{!threads.length && <p className="p-3 text-xs text-slate-500">Your conversations will appear here.</p>}</div></aside>
-      <div className="flex min-h-[500px] flex-col"><div className="border-b border-slate-200 p-4 font-semibold dark:border-slate-800">{conversation ? `${conversation.property?.name || 'Property'}${conversation.unit?.label ? ` · ${conversation.unit.label}` : ''}` : 'Select a conversation'}</div><div className="flex-1 space-y-3 overflow-y-auto p-4">{(conversation?.messages || []).map((message) => <article key={message._id} className="max-w-[85%] rounded-2xl bg-slate-100 p-3 dark:bg-slate-900"><p className="text-[11px] font-semibold text-indigo-600">{message.sender?.firstName} {message.sender?.lastName} · {message.sender?.role}</p>{message.body && <p className="mt-1 whitespace-pre-wrap text-sm">{message.body}</p>}{message.attachments?.map((file) => <a key={file.publicId} href={file.url} target="_blank" rel="noreferrer" className="btn-link text-xs mt-2">Attachment: {file.name}</a>)}<time className="mt-1 block text-[10px] text-slate-500">{new Date(message.createdAt).toLocaleString()}</time></article>)}{conversation && !conversation.messages?.length && <p className="py-12 text-center text-sm text-slate-500">This conversation is ready. Send the first message.</p>}{!conversation && <div className="grid h-full place-content-center text-center text-slate-500"><MessageCircle className="mx-auto mb-2"/><p className="text-sm">Choose a thread or start a conversation.</p></div>}</div><form onSubmit={send} className="flex items-end gap-2 border-t border-slate-200 p-3 dark:border-slate-800"><label className="btn btn-secondary shrink-0"><Paperclip size={15}/><input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" onChange={(event) => setAttachment(event.target.files?.[0] || null)} className="sr-only"/>{attachment ? '1 file' : 'Attach'}</label><textarea value={body} onChange={(event) => setBody(event.target.value)} maxLength={5000} disabled={!conversation} placeholder="Write a message…" className="input min-h-11 flex-1 resize-y" rows={1}/><button disabled={!conversation || (!body.trim() && !attachment) || busy} aria-label="Send message" className="btn btn-brand btn-icon shrink-0"><Send size={17}/></button></form></div>
-    </div>
-  </section>;
+  return (
+    <section className="space-y-4">
+      <h1 className="title-page">Messages</h1>
+      <div className="card grid h-[calc(100dvh-14rem)] min-h-[26rem] grid-rows-[minmax(0,1fr)] overflow-hidden md:grid-cols-[19rem_minmax(0,1fr)]">
+        <aside className={`min-h-0 flex-col border-line md:flex md:border-r ${open ? 'hidden' : 'flex'}`}>
+          <div className="flex items-center gap-2 border-b border-line p-3">
+            {picking && <button type="button" onClick={() => switchList(false)} aria-label="Back to conversations" className="btn btn-ghost btn-sm btn-icon"><ArrowLeft className="h-4 w-4" /></button>}
+            <input key={picking} type="search" autoFocus={picking} value={search} onChange={(event) => setSearch(event.target.value)} aria-label={picking ? 'Search people' : 'Search conversations'} placeholder={picking ? 'Name, role or unit' : 'Search'} className="input min-w-0 flex-1" />
+            {!picking && <button type="button" onClick={() => switchList(true)} aria-label="New message" title="New message" className="btn btn-brand btn-icon shrink-0"><SquarePen className="h-4 w-4" /></button>}
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {picking ? <People term={term} onPick={startWith} /> : (
+              <>
+                {error && <p role="alert" className="p-4 text-sm text-danger-ink">{error}</p>}
+                {!items && !error && <p role="status" className="p-4 text-sm text-ink-muted">Loading…</p>}
+                {items && !shown.length && <p className="p-4 text-sm text-ink-muted">{items.length ? 'Nothing matches.' : 'No conversations yet.'}</p>}
+                <ul>{shown.map((item) => (
+                  <li key={item.key}>
+                    <button type="button" aria-current={item.key === openKey || undefined} onClick={() => setOpenKey(item.key)} className={`flex w-full items-start gap-3 px-3 py-3 text-left ${item.key === openKey ? 'bg-surface-hover' : 'hover:bg-surface-hover'}`}>
+                      <Avatar name={item.title} />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline justify-between gap-2"><span className={`truncate text-sm text-ink-strong ${item.unread ? 'font-semibold' : 'font-medium'}`}>{item.title}</span><span className="shrink-0 text-[11px] text-ink-muted">{when(item.at)}</span></span>
+                        <span className="block truncate text-xs text-ink-muted">{[item.tag, item.place].filter(Boolean).join(' · ')}</span>
+                        <span className="mt-0.5 flex items-center justify-between gap-2"><span className={`truncate text-xs ${item.unread ? 'font-medium text-ink-strong' : 'text-ink-muted'}`}>{item.preview}</span><UnreadCount count={item.unread} /></span>
+                      </span>
+                    </button>
+                  </li>
+                ))}</ul>
+              </>
+            )}
+          </div>
+        </aside>
+        <div className={`min-h-0 min-w-0 flex-col md:flex ${open ? 'flex' : 'hidden'}`}>
+          {open ? <Conversation key={open.key} item={open} user={user} onBack={() => setOpenKey('')} onDeleted={() => setOpenKey('')} />
+            : <div className="grid flex-1 place-content-center gap-2 p-6 text-center text-sm text-ink-muted"><MessageCircle className="mx-auto h-6 w-6" /><p>Choose a conversation, or start a new one.</p></div>}
+        </div>
+      </div>
+    </section>
+  );
 }

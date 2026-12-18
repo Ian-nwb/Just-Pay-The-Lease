@@ -21,6 +21,7 @@ import Document from '../src/shared/models/document.model.js';
 import EvictionNotice from '../src/shared/models/evictionNotice.model.js';
 import PaymentOption from '../src/shared/models/paymentOption.model.js';
 import Notification from '../src/shared/models/notification.model.js';
+import HomeInquiry from '../src/shared/models/homeInquiry.model.js';
 import { BusinessAccess, BusinessTenant, CompanyLease, LandBill, LandDocument, LandInquiry, LandLease, LandParcel, LandPaymentProof, LandPermit, LandSite } from '../src/shared/models/land.model.js';
 import PushSubscription from '../src/shared/models/pushSubscription.model.js';
 import SessionLog from '../src/shared/models/sessionLog.model.js';
@@ -93,6 +94,7 @@ try {
       ['Land parcels', LandParcel.deleteMany({ owner: landlord._id })],
       ['Land sites', LandSite.deleteMany({ owner: landlord._id })],
       ['Business tenants', BusinessTenant.deleteMany({ owner: landlord._id })],
+      ['Home inquiries', HomeInquiry.deleteMany({ owner: landlord._id })],
       ['Units', Unit.deleteMany({ _id: { $in: unitIds } })],
       ['Properties', Property.deleteMany({ _id: { $in: propertyIds } })],
       ['Demo users', User.deleteMany({ _id: { $in: userIds } })],

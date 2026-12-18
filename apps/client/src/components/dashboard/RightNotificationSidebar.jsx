@@ -97,7 +97,9 @@ export const RightNotificationSidebar = ({
       markSingleRead(n.id);
     }
     // Navigate user directly to related section
-    if (n.refModel?.startsWith('Land')) {
+    if (n.refModel === 'HomeInquiry' || n.refModel === 'MessageThread') {
+      navigateTo(isTenant ? '/tenant-messages' : '/dashboard-messages');
+    } else if (n.refModel?.startsWith('Land')) {
       navigateTo(user?.role === 'business' ? '/company' : '/dashboard-land');
     } else if (n.type === 'announcement') {
       navigateTo(isTenant ? '/tenant-announcements' : '/dashboard-announcements');

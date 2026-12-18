@@ -292,6 +292,11 @@ export const landApi = {
   setListing: (id, body) => data(request(`/superadmin/land/${id}/listing`, { method: 'PATCH', body: JSON.stringify(body) })),
 };
 
+export const homesApi = {
+  list: () => data(request('/superadmin/homes')),
+  setListing: (id, body) => data(request(`/superadmin/homes/${id}/listing`, { method: 'PATCH', body: JSON.stringify(body) })),
+};
+
 export const dataApi = {
   tables: () => data(request('/superadmin/data')),
   csv: (name) => download(`/superadmin/data/${name}.csv`, `jptl-${name}-${new Date().toISOString().slice(0, 10)}.csv`),

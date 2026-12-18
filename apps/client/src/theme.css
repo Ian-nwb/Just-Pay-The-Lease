@@ -154,6 +154,7 @@
   --color-brand-ink: var(--brand-ink);
   --color-cta: var(--cta);
   --color-cta-fill: var(--cta-fill);
+  --color-cta-ink: #FFFFFF;
   --color-info: var(--info);
   --color-info-text: var(--info-text);
   --color-ink: var(--ink);

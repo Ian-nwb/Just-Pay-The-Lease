@@ -1,6 +1,7 @@
 import React from 'react';
 import { LayoutDashboard, Building2, Users, Wrench, DollarSign, Settings, LogOut, ChevronLeft, ChevronRight, Megaphone, CalendarClock, FileCheck, ShieldAlert, ClipboardList, MessageCircle, FileSpreadsheet, LandPlot } from 'lucide-react';
 import { AppBrand } from '../common/AppBrand';
+import { UnreadCount } from '../common/UnreadCount';
 
 const NAV_ITEMS = [
   { key: 'overview', label: 'Dashboard', icon: LayoutDashboard },
@@ -31,6 +32,7 @@ export const DashboardSidebar = ({
   onLogout,
   onNavigate,
   pendingDocCount = 0,
+  unreadMessages = 0,
 }) => {
   return (
     <aside
@@ -77,6 +79,7 @@ export const DashboardSidebar = ({
               {!collapsed && (
                 <span className="whitespace-nowrap">{item.label}</span>
               )}
+              {item.key === 'messages' && <UnreadCount count={unreadMessages} className={collapsed ? 'absolute right-0 top-0' : 'ml-auto'} />}
             </button>
           );
         })}

@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { DataTab } from '../components/DataTab';
-import { LandTab } from '../components/LandTab';
+import { HomesTab, LandTab } from '../components/LandTab';
 import { NoticesTab } from '../components/NoticesTab';
 import { OverviewTab } from '../components/OverviewTab';
 import { SecurityTab } from '../components/SecurityTab';
 import {
   ShieldCheck, Activity, Users, Building2, Layers,
-  AlertTriangle, RefreshCw, HardDrive, LogOut, ExternalLink, Sliders, Power, ClipboardList, Sun, Moon, Database, LandPlot, Megaphone
+  AlertTriangle, RefreshCw, HardDrive, LogOut, ExternalLink, Sliders, Power, ClipboardList, Sun, Moon, Database, House, LandPlot, Megaphone
 } from 'lucide-react';
 import { UserManagementTab } from '../components/UserManagementTab';
 import { PropertiesTab } from '../components/PropertiesTab';
@@ -122,6 +122,7 @@ export const SuperadminPortalPage = ({ onLogout = () => {}, theme = 'light', onT
         {[
           { key: 'overview', label: 'Overview', icon: HardDrive },
           { key: 'land', label: 'Land', icon: LandPlot },
+          { key: 'homes', label: 'Homes', icon: House },
           { key: 'properties', label: 'Properties Registry', icon: Building2 },
           { key: 'units', label: 'Units Inventory', icon: Layers },
           { key: 'live-monitor', label: 'Live Login Monitor', icon: Activity },
@@ -166,6 +167,7 @@ export const SuperadminPortalPage = ({ onLogout = () => {}, theme = 'light', onT
 
         {activeTab === 'security' && <SecurityTab />}
         {activeTab === 'land' && <LandTab />}
+        {activeTab === 'homes' && <HomesTab />}
         {activeTab === 'notices' && <NoticesTab />}
         {activeTab === 'data' && <DataTab />}
 

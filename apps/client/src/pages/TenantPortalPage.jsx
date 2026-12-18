@@ -16,6 +16,7 @@ import { TenantDocumentsTab } from '../components/tenant/TenantDocumentsTab';
 import { TenantNoticesTab } from '../components/tenant/TenantNoticesTab';
 import { TenantInventoryTab } from '../components/tenant/TenantInventoryTab';
 import { WorkspaceMessagesTab } from '../components/common/WorkspaceMessagesTab';
+import { useInbox } from '../services/inbox';
 import { PayRentModal } from '../components/tenant/PayRentModal';
 import { AdvancePaymentModal } from '../components/tenant/AdvancePaymentModal';
 import { ReportIssueModal } from '../components/tenant/ReportIssueModal';
@@ -98,6 +99,7 @@ function getCachedTenantSnapshot(userId) {
 export const TenantPortalPage = ({ currentPath = window.location.pathname, onNavigate = () => {} }) => {
   const { theme, toggleTheme } = useTheme();
   const { user, logout } = useAuth();
+  const { unread: unreadMessages } = useInbox(user);
   const toast = useToast();
   const userId = user?.id || user?._id;
   const initialCache = getCachedTenantSnapshot(userId);
@@ -432,6 +434,7 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((p) => !p)}
         onLogout={handleLogout}
+        unreadMessages={unreadMessages}
         tenant={{ ...currentTenant, unitLabel: currentUnit?.label || 'Unassigned', propertyName: currentProperty?.name || 'Property' }}
       />
 
@@ -676,7 +679,7 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
           { key: 'maintenance', label: 'Repairs', icon: Wrench, badge: tickets.filter((t) => t.status !== 'resolved').length || undefined },
           { key: 'lease', label: 'My Lease', icon: FileText },
           { key: 'inventory', label: 'Inventory', icon: FileCheck },
-          { key: 'messages', label: 'Messages', icon: MessageCircle },
+          { key: 'messages', label: 'Messages', icon: MessageCircle, badge: unreadMessages || undefined },
         ]}
         activeKey={activeTab}
         onSelect={handleTabChange}
@@ -699,7 +702,7 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
           { key: 'documents', label: 'Documents & Verification', icon: FileCheck },
           { key: 'notices', label: 'Notices', icon: FileWarning },
           { key: 'inventory', label: 'Unit Inventory', icon: FileCheck },
-          { key: 'messages', label: 'Messages', icon: MessageCircle },
+          { key: 'messages', label: 'Messages', icon: MessageCircle, badge: unreadMessages || undefined },
           { key: 'settings', label: 'Account & Settings', icon: Settings },
         ]}
         activeKey={activeTab}

@@ -14,6 +14,7 @@ import landlordRentRollRoutes from './src/modules/landlord/rentroll/rentroll.rou
 import landlordPaymentOptionsRoutes from './src/modules/landlord/paymentOptions/paymentOptions.routes.js';
 import landlordPropertyRoutes from './src/modules/landlord/properties/properties.routes.js';
 import listingRoutes from './src/modules/listings/listings.routes.js';
+import homeRoutes from './src/modules/homes/homes.routes.js';
 import businessRoutes from './src/modules/business/business.routes.js';
 import landlordLandRoutes from './src/modules/landlord/land/land.routes.js';
 import landlordTicketRoutes from './src/modules/landlord/tickets/tickets.routes.js';
@@ -142,6 +143,7 @@ app.use('/api/tenant/inventory', tenantInventoryRoutes);
 // Limited staff portal data. All write actions remain under the scoped landlord modules.
 app.use('/api/business', businessRoutes);
 app.use('/api/listings', listingRoutes);
+app.use('/api/homes', homeRoutes);
 app.use('/api/staff', staffRoutes);
 app.use('/api/workspace/messages', workspaceMessageRoutes);
 

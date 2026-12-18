@@ -24,12 +24,14 @@ import { EvictionNoticesTab } from '../components/dashboard/EvictionNoticesTab';
 import { StaffManagementTab } from '../components/dashboard/StaffManagementTab';
 import { InventoryTab } from '../components/dashboard/InventoryTab';
 import { WorkspaceMessagesTab } from '../components/common/WorkspaceMessagesTab';
+import { HomeListingForm } from '../components/homes/HomeListingForm';
+import { useInbox } from '../services/inbox';
 import { DeletePropertyModal } from '../components/dashboard/DeletePropertyModal';
 import { AddPropertyOrUnitModal } from '../components/dashboard/AddPropertyOrUnitModal';
 import { MobileNavBar } from '../components/common/MobileNavBar';
 import { MobileNavDrawer } from '../components/common/MobileNavDrawer';
 import { ConfirmationModal } from '../components/common/ConfirmationModal';
-import { LayoutDashboard, FileCheck, Settings, CalendarClock, ShieldAlert, LandPlot } from 'lucide-react';
+import { LayoutDashboard, FileCheck, Settings, CalendarClock, ShieldAlert, LandPlot, Globe, MessageCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { landlordApi } from '../services/api';
 import { DashboardSkeleton } from '../components/ui/SkeletonLoader';
@@ -181,6 +183,8 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
 
   // Property / Unit Sub-Tab & Delete Property State
+  const { unread: unreadMessages } = useInbox(user);
+  const [listingUnit, setListingUnit] = useState(null); // the unit whose public advert is open
   const [propSubTab, setPropSubTab] = useState('properties'); // 'properties' | 'units'
   const [selectedPropertyForDelete, setSelectedPropertyForDelete] = useState(null);
   const [viewingPropertyId, setViewingPropertyId] = useState(null);
@@ -897,6 +901,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
         onLogout={handleLogout}
         onNavigate={onNavigate}
         pendingDocCount={documents.filter((d) => d.status === 'Pending Review').length}
+        unreadMessages={unreadMessages}
       />
 
       {/* ─── MAIN CENTER CONTENT AREA ─── */}
@@ -1347,6 +1352,11 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                                 </button>
                               )}
                             </div>
+                            {isVacant && (
+                              <button onClick={() => setListingUnit(u)} className="btn btn-secondary btn-sm">
+                                <Globe className="w-3.5 h-3.5" /> {u.listing?.published ? 'Listed publicly. Edit' : 'List publicly'}
+                              </button>
+                            )}
                           </div>
                         );
                       })}
@@ -1596,6 +1606,16 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
         onTenantAssigned={handleTenantAssigned}
       />
       <UnitDetailModal isOpen={Boolean(selectedUnitForDetail)} unit={selectedUnitForDetail} property={properties.find((p) => p.id === selectedUnitForDetail?.propertyId)} onClose={() => setSelectedUnitForDetail(null)} onAddTenant={handleOpenAddTenant} />
+      {listingUnit && (
+        <HomeListingForm
+          unit={listingUnit} onClose={() => setListingUnit(null)}
+          onSaved={(listing) => {
+            setUnits((list) => list.map((unit) => (unit.id === listingUnit.id ? { ...unit, listing } : unit)));
+            setToastNotification(listing.published ? 'Your home is listed.' : 'Saved. This home is not public.');
+            setListingUnit(null);
+          }}
+        />
+      )}
       <NewTicketModal isOpen={isNewTicketOpen} onClose={() => setIsNewTicketOpen(false)} properties={properties} units={units} onTicketCreated={handleTicketCreated} />
       <NewAnnouncementModal isOpen={isNewAnnouncementOpen} onClose={() => setIsNewAnnouncementOpen(false)} onAnnouncementCreated={handleAnnouncementCreated} />
 
@@ -1685,6 +1705,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
           { key: 'tenants', label: 'Tenants Directory', icon: Users },
           { key: 'payments', label: 'Rent Roll & Financials', icon: DollarSign },
           { key: 'reports', label: 'Reports & Exports', icon: FileCheck },
+          { key: 'messages', label: 'Messages', icon: MessageCircle, badge: unreadMessages || undefined },
           { key: 'tickets', label: 'Maintenance Pipeline', icon: Wrench, badge: pendingTickets || undefined },
           { key: 'announcements', label: 'Announcements Broadcast', icon: Megaphone },
           { key: 'documents', label: 'Documents & Verification', icon: FileCheck, badge: documents.filter((d) => d.status === 'Pending Review').length || undefined },

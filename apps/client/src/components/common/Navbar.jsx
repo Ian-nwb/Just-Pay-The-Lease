@@ -38,8 +38,9 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
           <span className="font-grotesk text-lg font-semibold tracking-tight text-[var(--l-ink)]">JPTL</span>
         </button>
 
-        <nav className="hidden flex-1 items-center gap-1 md:flex" aria-label="Main">
+        <nav className="hidden flex-1 items-center gap-1 lg:flex" aria-label="Main">
           <PublicLink href="/land" onNavigate={onNavigate} className="btn btn-ghost btn-sm">Find land</PublicLink>
+          <PublicLink href="/homes" onNavigate={onNavigate} className="btn btn-ghost btn-sm">Find a home</PublicLink>
           {links.map(([id, label]) => (
             <button key={id} type="button" onClick={() => go(id)} className="btn btn-ghost btn-sm">
               {label}
@@ -47,7 +48,7 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-1.5 md:flex">
+        <div className="hidden items-center gap-1.5 lg:flex">
           <button type="button" onClick={onToggleTheme} aria-label={themeLabel} title={themeLabel} className="btn btn-ghost btn-sm btn-icon">
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
@@ -55,12 +56,12 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
             <>
               <button type="button" onClick={() => onNavigate('/tenant-login')} className="btn btn-ghost btn-sm">Resident sign in</button>
               <button type="button" onClick={() => onNavigate('/login')} className="btn btn-ghost btn-sm">Sign in</button>
-              <button type="button" onClick={() => onNavigate('/register')} className="btn btn-brand btn-sm ml-1.5">List your land</button>
+              <button type="button" onClick={() => onNavigate('/register')} className="btn btn-brand btn-sm ml-1.5">List your property</button>
             </>
           )}
         </div>
 
-        <div className="flex items-center gap-1 md:hidden">
+        <div className="flex items-center gap-1 lg:hidden">
           <button type="button" onClick={onToggleTheme} aria-label={themeLabel} className="btn btn-ghost btn-sm btn-icon">
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
@@ -71,9 +72,10 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
       </div>
 
       {open && (
-        <div className="border-t border-[var(--l-line)] bg-[var(--l-bg)] px-4 pb-4 pt-2 md:hidden">
+        <div className="border-t border-[var(--l-line)] bg-[var(--l-bg)] px-4 pb-4 pt-2 lg:hidden">
           <nav className="flex flex-col" aria-label="Mobile">
             <PublicLink href="/land" onNavigate={(path) => { setOpen(false); onNavigate(path); }} className="border-b border-[var(--l-line)] py-3 text-left text-[15px] text-[var(--l-ink-soft)]">Find land</PublicLink>
+            <PublicLink href="/homes" onNavigate={(path) => { setOpen(false); onNavigate(path); }} className="border-b border-[var(--l-line)] py-3 text-left text-[15px] text-[var(--l-ink-soft)]">Find a home</PublicLink>
             {links.map(([id, label]) => (
               <button key={id} type="button" onClick={() => go(id)} className="py-3 text-left text-[15px] text-[var(--l-ink-soft)] border-b border-[var(--l-line)]">
                 {label}
@@ -85,7 +87,7 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
               <>
                 <button type="button" onClick={() => onNavigate('/tenant-login')} className="btn btn-secondary">Resident sign in</button>
                 <button type="button" onClick={() => onNavigate('/login')} className="btn btn-secondary">Sign in</button>
-                <button type="button" onClick={() => onNavigate('/register')} className="btn btn-brand col-span-2">List your land</button>
+                <button type="button" onClick={() => onNavigate('/register')} className="btn btn-brand col-span-2">List your property</button>
               </>
             )}
           </div>

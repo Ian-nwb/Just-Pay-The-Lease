@@ -7,6 +7,7 @@ import Ticket from '../models/ticket.model.js';
 import MessageThread from '../models/messageThread.model.js';
 import WorkspaceMessage from '../models/workspaceMessage.model.js';
 import AuditLog from '../models/auditLog.model.js';
+import { notifyLive } from './liveEvents.js';
 import { createNotification } from './notification.service.js';
 import { uploadPaymentAssetToCloudinary, getPrivatePaymentAssetUrl } from '../config/cloudinary.js';
 
@@ -73,11 +74,28 @@ export async function listThreads(user) {
     // Non-landlords see only threads for properties they can still access. Removed
     // staff and former tenants lose access; the history stays for the landlord.
     : { participants: id, property: { $in: await permittedPropertyIds(user) } };
-  return MessageThread.find(filter)
+  const threads = await MessageThread.find(filter)
     .populate('property', 'name')
     .populate('unit', 'label')
     .populate('participants', 'firstName lastName role staffType')
     .sort({ lastMessageAt: -1 }).lean();
+  // Last message and unread count of every thread in one query.
+  const reader = new mongoose.Types.ObjectId(id);
+  const summaries = await WorkspaceMessage.aggregate([
+    { $match: { thread: { $in: threads.map((thread) => thread._id) } } },
+    { $sort: { thread: 1, createdAt: 1 } },
+    { $group: { _id: '$thread', body: { $last: '$body' }, sender: { $last: '$sender' }, files: { $last: { $size: { $ifNull: ['$attachments', []] } } }, unread: { $sum: { $cond: [{ $in: [reader, { $ifNull: ['$readBy', []] }] }, 0, 1] } } } },
+  ]);
+  const byThread = new Map(summaries.map((summary) => [String(summary._id), summary]));
+  return threads.map((thread) => {
+    const last = byThread.get(String(thread._id));
+    const takesPart = thread.participants.some((participant) => String(participant._id) === id);
+    return {
+      ...thread,
+      lastMessage: last ? { body: last.body, mine: String(last.sender) === id, hasFile: last.files > 0 } : null,
+      unread: takesPart ? last?.unread || 0 : 0,
+    };
+  });
 }
 
 export async function listContacts(user) {
@@ -91,6 +109,9 @@ export async function listContacts(user) {
     { role: 'staff', landlord: { $in: properties.map((p) => p.landlord) } },
   ] }).select('firstName lastName email role staffType landlord propertyAssignments').lean();
   const assignedTickets = user.role === 'staff' && user.staffType === 'technician' ? await Ticket.find({ assignedStaff: idOf(user) }).select('unit').lean() : [];
+  // Every ticket assignment at once; asking per person and unit made this list slow.
+  const technicianTickets = await Ticket.find({ unit: { $in: units.map((unit) => unit._id) }, assignedStaff: { $in: accounts.filter((account) => account.staffType === 'technician').map((account) => account._id) } }).select('unit assignedStaff').lean();
+  const worksOn = new Set(technicianTickets.map((ticket) => `${ticket.assignedStaff}:${ticket.unit}`));
   const assignedUnitIds = new Set(assignedTickets.map((ticket) => String(ticket.unit)));
   const contacts = [];
   for (const unit of units) {
@@ -106,7 +127,7 @@ export async function listContacts(user) {
     for (const account of accounts) {
       if (String(account._id) === idOf(user)) continue;
       if (account.role === 'staff' && !account.propertyAssignments?.some((id) => String(id) === propertyId)) continue;
-      if (account.role === 'staff' && account.staffType === 'technician' && !await Ticket.exists({ assignedStaff: account._id, unit: unit._id })) continue;
+      if (account.role === 'staff' && account.staffType === 'technician' && !worksOn.has(`${account._id}:${unit._id}`)) continue;
       if (String(account._id) !== String(property?.landlord) && account.role !== 'staff') continue;
       const needsTicketUnit = user.role === 'tenant' || account.staffType === 'technician';
       contacts.push({ id: account._id, name: `${account.firstName || ''} ${account.lastName || ''}`.trim() || account.email, role: account.role === 'staff' ? account.staffType : account.role, propertyId, propertyName: property?.name, unitId: needsTicketUnit ? unit._id : null, unitLabel: needsTicketUnit ? unit.label : null });
@@ -145,7 +166,10 @@ export async function createThread(user, body = {}) {
   return thread.toObject();
 }
 
-export async function getThread(user, threadId) {
+const PAGE = 100;
+
+/** The newest messages, or the ones before `before`. Opening a thread marks it read. */
+export async function getThread(user, threadId, { before } = {}) {
   if (!mongoose.Types.ObjectId.isValid(threadId)) throw new MessagingError('Invalid conversation ID', 400);
   const thread = await MessageThread.findById(threadId).populate('property', 'name landlord').populate('unit', 'label').populate('participants', 'firstName lastName role staffType').lean();
   if (!thread) throw new MessagingError('Conversation not found or access denied', 404);
@@ -155,11 +179,18 @@ export async function getThread(user, threadId) {
   if (!isOwningLandlord && !(await permittedPropertyIds(user)).includes(String(thread.property?._id || thread.property))) {
     throw new MessagingError('Conversation not found or access denied', 404);
   }
-  const messages = await WorkspaceMessage.find({ thread: thread._id }).populate('sender', 'firstName lastName role staffType').sort({ createdAt: 1 }).lean();
+  const cutoff = before ? new Date(String(before)) : null;
+  if (cutoff && Number.isNaN(cutoff.getTime())) throw new MessagingError('Invalid date', 400);
+  const newest = await WorkspaceMessage.find({ thread: thread._id, ...(cutoff && { createdAt: { $lt: cutoff } }) }).populate('sender', 'firstName lastName role staffType').sort({ createdAt: -1 }).limit(PAGE + 1).lean();
+  const messages = newest.slice(0, PAGE).reverse();
+  if (isParticipant) {
+    const read = await WorkspaceMessage.updateMany({ thread: thread._id, readBy: { $ne: idOf(user) } }, { $addToSet: { readBy: idOf(user) } }, { timestamps: false });
+    if (read.modifiedCount) notifyLive(thread.participants.map((participant) => participant._id), { kind: 'thread', id: String(thread._id) });
+  }
   for (const message of messages) for (const attachment of message.attachments || []) {
     attachment.url = await getPrivatePaymentAssetUrl(attachment.publicId, attachment.format, attachment.format === 'pdf' ? 'raw' : 'image');
   }
-  return { ...thread, messages };
+  return { ...thread, messages, hasMore: newest.length > PAGE, canReply: isParticipant && !thread.closedAt };
 }
 
 function validAttachment(file) {
@@ -190,7 +221,8 @@ export async function sendMessage(user, threadId, body = {}, file = null) {
   const message = await WorkspaceMessage.create({ thread: thread._id, sender: idOf(user), body: messageText, attachments, readBy: [idOf(user)] });
   thread.lastMessageAt = message.createdAt;
   await thread.save();
+  notifyLive(thread.participants, { kind: 'thread', id: String(thread._id) });
   const recipient = thread.participants.find((participant) => String(participant) !== idOf(user));
-  if (recipient) await createNotification({ userId: recipient, title: 'New workspace message', body: messageText.slice(0, 140), type: 'system', refModel: null });
+  if (recipient) await createNotification({ userId: recipient, title: 'New message', body: messageText.slice(0, 140) || 'Sent a file', type: 'system', refModel: 'MessageThread', refId: thread._id });
   return message.toObject();
 }

@@ -98,6 +98,46 @@ export async function blockListing(actor, parcelId, body = {}, ip) {
   return { id: String(parcel._id), published: parcel.listing.published, blockedReason: parcel.listing.blockedReason };
 }
 
+const formatHome = (unit) => ({
+  id: String(unit._id),
+  label: unit.label,
+  site: unit.property.name,
+  city: unit.property.city,
+  monthlyRent: unit.monthlyRent,
+  owner: unit.property.landlord ? { name: `${unit.property.landlord.firstName} ${unit.property.landlord.lastName}`.trim(), email: unit.property.landlord.email } : null,
+  headline: unit.listing.headline,
+  published: unit.listing.published,
+  blockedReason: unit.listing.blockedReason || '',
+});
+
+/** Homes that are advertised now, or that were taken down. */
+export async function getHomes() {
+  const units = await Unit.find({ $or: [{ 'listing.published': true }, { 'listing.blockedReason': { $gt: '' } }] })
+    .populate({ path: 'property', select: 'name city landlord', populate: { path: 'landlord', select: 'firstName lastName email' } })
+    .sort({ 'listing.publishedAt': -1 }).lean();
+  return units.filter((unit) => unit.property).map(formatHome);
+}
+
+export async function blockHome(actor, unitId, body = {}, ip) {
+  const blocked = body.blocked === true;
+  const reason = text(body.reason, 'Reason', { required: blocked, max: 250 });
+  const unit = await Unit.findOneAndUpdate(
+    { _id: requireId(unitId, 'Home') },
+    { $set: { 'listing.blockedReason': blocked ? reason : '', ...(blocked && { 'listing.published': false }) } },
+    { returnDocument: 'after' },
+  ).populate('property', 'landlord').lean();
+  if (!unit) throw new RequestError('Home not found.', 404);
+  await auditSystem(actor, blocked ? 'HOME_LISTING_BLOCKED' : 'HOME_LISTING_ALLOWED', reason || unit.label, ip, 'Unit', unit._id);
+  if (unit.property) {
+    await createNotification({
+      userId: unit.property.landlord,
+      title: blocked ? 'Listing taken down' : 'Listing allowed again',
+      body: blocked ? `JPTL took down the listing for ${unit.label}. Reason: ${reason}` : `You can publish the listing for ${unit.label} again.`,
+    });
+  }
+  return { id: String(unit._id), published: unit.listing.published, blockedReason: unit.listing.blockedReason };
+}
+
 const AUDIENCES = ['all', 'landlord', 'staff', 'tenant', 'business'];
 
 /** An in-app notice to every active user, or to one role. */

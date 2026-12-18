@@ -3,21 +3,21 @@ import { ArrowRight, CalendarClock } from 'lucide-react';
 
 /* Example figures for the preview only. */
 const KPIS = [
-  { label: 'Monthly rent', value: '₱612,000', note: '4 active leases', tone: 'positive' },
-  { label: 'Leased area', value: '78%', note: '18,700 of 24,000 sqm', tone: 'positive' },
+  { label: 'Monthly rent', value: '₱612,000', note: '14 active leases', tone: 'positive' },
+  { label: 'Occupied', value: '78%', note: '14 of 18 spaces', tone: 'positive' },
   { label: 'Inquiries', value: '3 new', note: '1 visit this week', tone: 'attention' },
 ];
 
 const SITES = [
   { name: 'Highway lot', leased: 100 },
-  { name: 'Logistics yard', leased: 85 },
+  { name: 'Apartment block', leased: 80 },
   { name: 'Corner lots', leased: 50 },
 ];
 
 const UPCOMING = [
   { title: 'Rent increases to ₱126,000', who: 'Restaurant, Parcel B', status: 'Jan 10', tone: 'positive' },
-  { title: 'Renewal notice due', who: 'Fuel station, Parcel A', status: 'Jan 28', tone: 'attention' },
-  { title: 'Site visit', who: 'Grocery, Lot 2', status: 'Friday', tone: 'neutral' },
+  { title: 'Renewal notice due', who: 'Apartment, Unit 2B', status: 'Jan 28', tone: 'attention' },
+  { title: 'Viewing', who: 'Studio, Unit 4A', status: 'Friday', tone: 'neutral' },
 ];
 
 const pill = {
@@ -27,12 +27,12 @@ const pill = {
 };
 
 const DashboardPreview = () => (
-  <div className="relative rounded-xl border border-[var(--l-line)] bg-[var(--l-card)] [box-shadow:var(--l-shadow)] overflow-hidden" aria-label="Example of a landowner’s overview in JPTL" role="img">
+  <div className="relative rounded-xl border border-[var(--l-line)] bg-[var(--l-card)] [box-shadow:var(--l-shadow)] overflow-hidden" aria-label="Example of an owner’s overview in JPTL" role="img">
     {/* Workspace header */}
     <div className="flex items-center justify-between gap-3 border-b border-[var(--l-line)] px-5 py-3.5">
       <div className="min-w-0">
-        <p className="text-[13px] font-semibold text-[var(--l-ink)] truncate">Your land</p>
-        <p className="text-xs text-[var(--l-faint)]">Example · 3 sites in Luzon</p>
+        <p className="text-[13px] font-semibold text-[var(--l-ink)] truncate">Your properties</p>
+        <p className="text-xs text-[var(--l-faint)]">Example · 3 properties in Luzon</p>
       </div>
     </div>
 
@@ -47,9 +47,9 @@ const DashboardPreview = () => (
       ))}
     </div>
 
-    {/* Leased share of each site */}
+    {/* Occupied share of each property */}
     <div className="border-b border-[var(--l-line)] px-5 py-4">
-      <p className="text-xs font-medium text-[var(--l-ink-soft)]">Leased area by site</p>
+      <p className="text-xs font-medium text-[var(--l-ink-soft)]">Occupied by property</p>
       <div className="mt-3 space-y-2.5">
         {SITES.map((p) => (
           <div key={p.name} className="grid grid-cols-[7rem_1fr_2.5rem] items-center gap-3 text-xs sm:grid-cols-[8.5rem_1fr_2.5rem]">
@@ -84,28 +84,31 @@ const DashboardPreview = () => (
   </div>
 );
 
-export const HeroSection = ({ onListLand = () => {}, onFindLand = () => {} }) => (
+export const HeroSection = ({ onListLand = () => {}, onFindLand = () => {}, onFindHome = () => {} }) => (
   <section className="relative overflow-hidden border-b border-[var(--l-line)]">
     <div className="landing-grid pointer-events-none absolute inset-0" aria-hidden="true" />
     <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 pt-16 pb-20 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:px-8 lg:pt-24 lg:pb-28">
       {/* Copy & actions */}
       <div className="max-w-xl">
         <h1 className="landing-rise font-grotesk text-[clamp(2.5rem,5.2vw,4.25rem)] font-semibold leading-[1.04] tracking-tight text-[var(--l-ink)] [text-wrap:balance]">
-          Lease your land to businesses.
+          Put your property to work.
         </h1>
         <p className="landing-rise mt-6 max-w-[34rem] text-lg leading-relaxed text-[var(--l-muted)]" style={{ animationDelay: '80ms' }}>
-          List your lots, answer companies that want them, and manage rent, taxes and renewals for the whole lease.
+          Got a lot, an apartment or a house sitting empty? Find someone to rent it, sign the lease and keep track of the rent, all in JPTL.
         </p>
         <div className="landing-rise mt-9 flex flex-wrap items-center gap-3" style={{ animationDelay: '160ms' }}>
           <button type="button" onClick={onListLand} className="btn btn-brand btn-lg">
-            List your land <ArrowRight className="h-4 w-4" />
+            List your property <ArrowRight className="h-4 w-4" />
           </button>
           <button type="button" onClick={onFindLand} className="btn btn-secondary btn-lg">
             Find land
           </button>
+          <button type="button" onClick={onFindHome} className="btn btn-secondary btn-lg">
+            Find a home
+          </button>
         </div>
         <dl className="landing-rise mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-[var(--l-line)] pt-6" style={{ animationDelay: '240ms' }}>
-          {[['List', 'A public page for every free parcel'], ['Lease', 'Offers, rent increases & key dates'], ['Collect', 'Bills, VAT & withholding tax']].map(([term, desc]) => (
+          {[['List', 'A public page for every free lot or home'], ['Lease', 'Offers, signing & key dates'], ['Collect', 'Rent, bills & receipts']].map(([term, desc]) => (
             <div key={term}>
               <dt className="text-sm font-semibold text-[var(--l-ink)]">{term}</dt>
               <dd className="mt-1 text-xs leading-relaxed text-[var(--l-faint)]">{desc}</dd>

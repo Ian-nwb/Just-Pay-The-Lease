@@ -1,5 +1,8 @@
 import mongoose from 'mongoose';
 
+/** Kinds of home a vacant unit can be advertised as. */
+export const HOME_TYPES = { apartment: 'Apartment', condo: 'Condo', house: 'House', townhouse: 'Townhouse', studio: 'Studio', room: 'Room' };
+
 const unitSchema = new mongoose.Schema(
   {
     label: { type: String, required: true, trim: true }, // e.g. "Unit 14B"
@@ -39,11 +42,29 @@ const unitSchema = new mongoose.Schema(
     leaseStart: { type: Date, default: null },
     leaseType: { type: String, enum: ['fixed_term', 'indefinite'], default: 'fixed_term' },
     leaseEnd: { type: Date, default: null },
+    // The public advert. Only a vacant unit is ever shown.
+    listing: {
+      published: { type: Boolean, default: false },
+      blockedReason: { type: String, default: '' }, // set when a superadmin takes the listing down
+      publishedAt: { type: Date, default: null },
+      headline: { type: String, default: '' },
+      description: { type: String, default: '' },
+      homeType: { type: String, enum: Object.keys(HOME_TYPES), default: 'apartment' },
+      areaSqm: { type: Number, default: null }, // asked again here because `sqft` holds either unit in practice
+      showAddress: { type: Boolean, default: false },
+      photos: [{ url: { type: String, required: true }, publicId: { type: String, required: true } }],
+    },
   },
   { timestamps: true }
 );
 
 unitSchema.index({ property: 1 });
 unitSchema.index({ tenant: 1 });
+unitSchema.index({ 'listing.published': 1, 'listing.publishedAt': -1 });
+
+// Moving a tenant in takes the advert down for good, so it doesn't come back by itself when they leave.
+unitSchema.pre('save', function unlistWhenTaken() {
+  if (this.listing?.published && (this.tenant || this.status !== 'vacant')) this.listing.published = false;
+});
 
 export default mongoose.model('Unit', unitSchema);

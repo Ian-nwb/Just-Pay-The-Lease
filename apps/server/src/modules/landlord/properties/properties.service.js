@@ -4,7 +4,7 @@ import AuditLog from '../../../shared/models/auditLog.model.js';
 import Lease from '../../../shared/models/lease.model.js';
 import User from '../../../shared/models/user.model.js';
 import { assertCanAddToLandlordPlan } from '../../../shared/services/planEntitlements.service.js';
-import { getCloudinaryClient } from '../../../shared/config/cloudinary.js';
+import { deleteListingPhotos, getCloudinaryClient } from '../../../shared/config/cloudinary.js';
 
 export class PropertyError extends Error {
   constructor(message, statusCode = 400) {
@@ -419,6 +419,7 @@ export async function deleteUnit(landlordId, propertyId, unitId, ipAddress = '')
 
   const beforeState = unit.toObject();
   await Unit.findByIdAndDelete(unitId);
+  await deleteListingPhotos((beforeState.listing?.photos || []).map((photo) => photo.publicId));
   await updatePropertyMetrics(propertyId);
 
   await logAction({

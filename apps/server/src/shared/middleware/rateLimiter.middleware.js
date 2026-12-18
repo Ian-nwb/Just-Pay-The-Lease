@@ -16,6 +16,8 @@ const safeKeyGenerator = (req) => {
   );
 };
 
+const CHAT_PATHS = /^\/(workspace\/messages|homes\/inquiries)\//;
+
 /**
  * Standard / General API Limiter (applied to all /api routes)
  * 300 requests per 15 minutes per IP
@@ -27,7 +29,7 @@ export const generalLimiter = rateLimit({
   legacyHeaders: false,
   keyGenerator: safeKeyGenerator,
   validate: { ip: false, default: false },
-  skip: shouldSkip,
+  skip: (req) => shouldSkip() || CHAT_PATHS.test(req.path), // chats have their own limit
   message: {
     success: false,
     message: 'Too many requests from this IP address, please try again in 15 minutes.',
@@ -51,6 +53,18 @@ export const authLimiter = rateLimit({
     success: false,
     message: 'Too many authentication attempts from this IP. Please try again after 15 minutes.',
   },
+});
+
+/** Chats make many small requests: 1500 per 15 minutes per IP, counted apart from everything else. */
+export const chatLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 1500,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: safeKeyGenerator,
+  validate: { ip: false, default: false },
+  skip: shouldSkip,
+  message: { success: false, message: 'Too many messages at once. Please wait a few minutes.' },
 });
 
 /** Public inquiry form: 10 messages an hour per IP. */

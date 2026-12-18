@@ -6,7 +6,7 @@ export const CONTACT_EMAIL = 'inquiry@jptl.system';
 
 const COLUMNS = [
   ['Land', [['/land', 'Find land'], ['/register', 'List your land'], ['/login', 'Company sign in']]],
-  ['Homes', [['/login', 'Landlord and staff sign in'], ['/tenant-login', 'Resident sign in']]],
+  ['Homes', [['/homes', 'Find a home'], ['/login', 'Landlord and staff sign in'], ['/tenant-login', 'Resident sign in']]],
   ['JPTL', [['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Service'], [`mailto:${CONTACT_EMAIL}`, 'Contact us']]],
 ];
 const linkClass = 'text-[var(--l-muted)] hover:text-[var(--l-ink)] hover:underline';
@@ -19,7 +19,7 @@ export const Footer = ({ onNavigate = () => {} }) => (
           <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[var(--l-primary)] text-[var(--l-primary-ink)]"><Building2 className="h-4 w-4" /></span>
           <span className="font-grotesk text-lg font-semibold tracking-tight text-[var(--l-ink)]">JPTL</span>
         </div>
-        <p className="max-w-sm leading-relaxed text-[var(--l-muted)]">Lease land to businesses, and manage rental homes, from one place.</p>
+        <p className="max-w-sm leading-relaxed text-[var(--l-muted)]">For people who own property in the Philippines, and the people and businesses looking for it.</p>
         <p className="text-xs text-[var(--l-faint)]">&copy; {new Date().getFullYear()} JPTL</p>
       </div>
       <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3">

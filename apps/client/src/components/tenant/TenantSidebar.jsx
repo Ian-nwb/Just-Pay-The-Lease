@@ -1,6 +1,7 @@
 import React from 'react';
 import { LayoutDashboard, CreditCard, Wrench, FileText, Megaphone, Settings, LogOut, ChevronLeft, ChevronRight, FileCheck, FileWarning, ClipboardList, MessageCircle } from 'lucide-react';
 import { AppBrand } from '../common/AppBrand';
+import { UnreadCount } from '../common/UnreadCount';
 
 const NAV_ITEMS = [
   { key: 'overview', label: 'Home', icon: LayoutDashboard },
@@ -25,6 +26,7 @@ export const TenantSidebar = ({
   onToggleCollapse,
   onLogout,
   tenant,
+  unreadMessages = 0,
 }) => {
   return (
     <aside
@@ -71,6 +73,7 @@ export const TenantSidebar = ({
               {!collapsed && (
                 <span className="whitespace-nowrap">{item.label}</span>
               )}
+              {item.key === 'messages' && <UnreadCount count={unreadMessages} className={collapsed ? 'absolute right-0 top-0' : 'ml-auto'} />}
             </button>
           );
         })}

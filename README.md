@@ -38,10 +38,13 @@
 - Leases with property-timezone date rules, renewal windows, early-termination requests and move-out.
 - Document upload and review; building policies published per property.
 - **Signatures for both sides:** drag signature boxes onto any PDF; landlord and resident draw or upload their signature; a signed copy is generated with the signatures stamped in, and the original is kept.
+- **Public home listings:** landlords advertise a vacant unit at `/homes` with photos, rent, rooms and size. The unit number, building name and contact details are never shown, and the listing comes down when a tenant is added. Superadmins can take one down with a reason.
+- **Inquiries without an account:** a renter's question arrives in the landlord's Messages (and in the messages of that building's property managers). The renter reads the answer and replies through a private link. Replies are also emailed when SMTP is set up; without it, the renter has to open their link.
+- **Messages:** one inbox for residents, staff and inquiries, with search, unread counts and live updates.
 
 **Land leased to businesses** (landlords only)
 
-> This is a land lease, not a rental lease: it covers the land only, not a house, apartment or building. The rental features above are separate.
+> This part is for the land only. If there's a house or building on the lot, it isn't included. Homes are handled by the rental features above.
 
 - Record titled lots, split them into parcels, keep company details, and lease each parcel with fixed or per-sqm rent, scheduled increases, rent-free months and renewal options.
 - Bills are created 14 days before they are due, with VAT and withholding tax set per lease. Record part or full payments, track BIR Form 2307, print a billing statement and download everything as CSV. Statements are not BIR invoices and can't be used to claim input VAT: owners issue their own registered invoice and note its number on the bill.
