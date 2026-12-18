@@ -1,5 +1,5 @@
 import { csvRow } from '../../shared/utils/csv.js';
-import { BusinessAccess, LandSite } from '../../shared/models/land.model.js';
+import { BusinessAccess, CompanyLease, LandSite } from '../../shared/models/land.model.js';
 import Property from '../../shared/models/property.model.js';
 import Unit from '../../shared/models/unit.model.js';
 import User from '../../shared/models/user.model.js';
@@ -515,7 +515,7 @@ export async function deleteUser(id, actorId, ipAddress = '') {
 
   await AuditLog.create({ actor: actorId, actorRole: 'superadmin', action: 'USER_DELETED', entityKind: 'User', entityId: user._id, ipAddress });
   await SessionLog.updateMany({ userId: id }, { isActive: false, logoutAt: new Date() });
-  await BusinessAccess.deleteMany({ user: id });
+  await Promise.all([BusinessAccess.deleteMany({ user: id }), CompanyLease.deleteMany({ user: id })]);
   await user.deleteOne();
   return { message: 'User deleted successfully' };
 }

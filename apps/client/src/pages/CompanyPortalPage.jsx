@@ -4,6 +4,7 @@ import { AppBrand } from '../components/common/AppBrand';
 import { RightNotificationSidebar } from '../components/dashboard/RightNotificationSidebar';
 import { BillBadge, BillSheet, PaidFields } from '../components/land/BillSheet';
 import { Field, FormFooter, LandDialog, useLandForm } from '../components/land/LandDialog';
+import { CompanyLeases } from '../components/land/CompanyLeases';
 import { LeaseBadge, LeaseFacts } from '../components/land/LeaseFacts';
 import { FileButton } from '../components/land/FileButton';
 import { DocumentRow, SignDialog, toSign } from '../components/land/LandDocuments';
@@ -48,11 +49,49 @@ const PasswordForm = () => {
     toast.success('Password changed.');
   });
   return (
-    <form onSubmit={form.submit} className="card max-w-md space-y-4 p-5">
+    <form onSubmit={form.submit} className="card space-y-4 p-5">
       <h2 className="title-card">Change password</h2>
       <Field label="Current password" type="password" required autoComplete="current-password" {...form.bind('currentPassword')} />
       <Field label="New password" type="password" required minLength={8} autoComplete="new-password" hint="At least 8 characters, with a number" {...form.bind('newPassword')} />
       <FormFooter {...form} label="Change password" />
+    </form>
+  );
+};
+
+const CompanyForm = ({ business, lessorName, onSaved }) => {
+  const form = useLandForm(business, async (values) => {
+    await companyApi.updateCompany(business.id, values);
+    await onSaved('Company details saved.');
+  });
+  return (
+    <form onSubmit={form.submit} className="card space-y-4 p-5">
+      <div><h2 className="title-card">{business.legalName}</h2><p className="text-sm text-ink-muted">{[business.tin && `TIN ${business.tin}`, business.registrationNumber && `SEC, DTI or CDA ${business.registrationNumber}`].filter(Boolean).join(' · ')}</p></div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Trade or brand name" maxLength={200} {...form.bind('tradeName')} />
+        <Field label="Industry" maxLength={120} {...form.bind('industry')} />
+        <Field label="Contact person" required maxLength={120} {...form.bind('contactName')} />
+        <Field label="Contact phone" type="tel" maxLength={40} {...form.bind('contactPhone')} />
+        <Field label="Contact email" type="email" maxLength={254} {...form.bind('contactEmail')} />
+        <Field label="Business address" maxLength={300} {...form.bind('address')} />
+      </div>
+      <p className="text-xs text-ink-muted">{lessorName} is told when you change these. To correct the registered name, TIN or registration number, ask {lessorName}, because they appear on your bills and contract.</p>
+      <FormFooter {...form} label="Save company" />
+    </form>
+  );
+};
+
+const ProfileForm = ({ user, onSaved }) => {
+  const form = useLandForm({ firstName: user.firstName, lastName: user.lastName, phone: user.phone }, async (values) => {
+    await authApi.updateProfile(values);
+    await onSaved('Your details were saved.', values);
+  });
+  return (
+    <form onSubmit={form.submit} className="card space-y-4 p-5">
+      <div><h2 className="title-card">Your details</h2><p className="text-sm text-ink-muted">Signed in as {user.email}</p></div>
+      <Field label="First name" required maxLength={80} autoComplete="given-name" {...form.bind('firstName')} />
+      <Field label="Last name" required maxLength={80} autoComplete="family-name" {...form.bind('lastName')} />
+      <Field label="Phone" type="tel" maxLength={40} autoComplete="tel" {...form.bind('phone')} />
+      <FormFooter {...form} label="Save your details" />
     </form>
   );
 };
@@ -77,7 +116,7 @@ const PaymentOptions = ({ lessor }) => (
 
 /** What a company that leases land sees: its bills, leases and permits, from every owner it leases from. */
 export const CompanyPortalPage = ({ onNavigate = () => {} }) => {
-  const { user, logout } = useAuth();
+  const { user, logout, updateUser } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const toast = useToast();
   const [data, setData] = useState(null);
@@ -85,6 +124,7 @@ export const CompanyPortalPage = ({ onNavigate = () => {} }) => {
   const [view, setView] = useState('bills');
   const [open, setOpen] = useState(null); // { bill: id } or { lease: id }
   const [signing, setSigning] = useState(null);
+  const [saves, setSaves] = useState(0); // a new number gives the saved form fresh values
   const [showNotifications, setShowNotifications] = useState(false);
 
   const load = useCallback(async () => {
@@ -97,6 +137,7 @@ export const CompanyPortalPage = ({ onNavigate = () => {} }) => {
   }, []);
   useEffect(() => { load(); }, [load]);
 
+  const saved = async (message) => { await load(); setSaves((count) => count + 1); toast.success(message); };
   const signOut = async () => { await logout(); onNavigate('/login'); };
   const bill = data?.bills.find((item) => item.id === open?.bill);
   const lease = data?.leases.find((item) => item.id === (bill?.leaseId || open?.lease));
@@ -154,7 +195,7 @@ export const CompanyPortalPage = ({ onNavigate = () => {} }) => {
               </ul>
             ))}
 
-            {view === 'leases' && (data.leases.length === 0 ? <Note>You don’t have any leases yet.</Note> : (
+            {view === 'leases' && data.leases.length > 0 && (
               <ul className="grid gap-4 md:grid-cols-2">
                 {data.leases.map((item) => (
                   <li key={item.id} className="card space-y-3 p-5 text-sm">
@@ -169,10 +210,16 @@ export const CompanyPortalPage = ({ onNavigate = () => {} }) => {
                   </li>
                 ))}
               </ul>
-            ))}
+            )}
+            {view === 'leases' && <CompanyLeases leases={data.ownLeases} onSaved={saved} />}
 
-            {view === 'pay' && (data.lessors.length === 0 ? <Note>You don’t have any leases yet.</Note> : data.lessors.map((lessor) => <PaymentOptions key={lessor.id} lessor={lessor} />))}
-            {view === 'account' && <div className="space-y-3"><p className="text-sm text-ink-muted">Signed in as {user?.email}</p><PasswordForm /></div>}
+            {view === 'pay' && (data.lessors.length === 0 ? <Note>No landowner on JPTL has leased land to you yet.</Note> : data.lessors.map((lessor) => <PaymentOptions key={lessor.id} lessor={lessor} />))}
+            {view === 'account' && (
+              <div className="space-y-4">
+                {data.businesses.map((business) => <CompanyForm key={`${business.id}-${saves}`} business={business} lessorName={data.lessors.find((lessor) => lessor.id === business.lessorId)?.name || 'your landowner'} onSaved={saved} />)}
+                <div className="grid items-start gap-4 md:grid-cols-2">{user && <ProfileForm key={`user-${saves}`} user={user} onSaved={async (message, values) => { updateUser(values); await saved(message); }} />}<PasswordForm /></div>
+              </div>
+            )}
           </>
         )}
       </main>

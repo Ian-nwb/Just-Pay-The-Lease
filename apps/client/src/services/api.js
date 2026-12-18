@@ -308,6 +308,10 @@ async function fetchFile(endpoint) {
 /** The portal for companies that lease land. */
 export const companyApi = {
   getPortal: () => api.get('/business'),
+  addLease: (data) => api.post('/business/leases', data),
+  updateLease: (id, data) => api.put(`/business/leases/${id}`, data),
+  removeLease: (id) => api.delete(`/business/leases/${id}`),
+  updateCompany: (id, data) => api.put(`/business/companies/${id}`, data),
   getDocumentFile: async (id, signed) => (await fetchFile(`/business/documents/${id}/file${signed ? '?signed=1' : ''}`)).blob(),
   signDocument: (id, data) => api.post(`/business/documents/${id}/sign`, data),
   sendProof: (billId, formData) => api.post(`/business/bills/${billId}/proofs`, formData),

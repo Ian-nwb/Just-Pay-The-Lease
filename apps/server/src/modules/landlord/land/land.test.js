@@ -364,6 +364,39 @@ describe('Company logins', () => {
     expect([left.leases.length, left.businesses.map((b) => b.legalName)]).toEqual([0, ['Second Co.']]);
   });
 
+  it('lets a company change its contact details, but not its legal identity or another company', async () => {
+    const { business } = await leased();
+    const other = (await owner.post('/businesses', companyBody({ legalName: 'Rival Corp.' }))).body.data;
+    const details = { tradeName: 'Foodie', contactName: 'Bea Lim', contactEmail: 'BEA@foods.example', contactPhone: '0917', address: 'New address', industry: 'Food', legalName: 'Hacked', tin: '123456789', registrationNumber: 'X', owner: String(stranger.id) };
+    expect((await company('put', `/companies/${business.id}`, details)).status).toBe(200);
+    const saved = (await owner.get('/')).body.data.businesses.find(({ id }) => id === business.id);
+    expect(saved).toMatchObject({ legalName: 'Sample Foods Inc.', tin: '', registrationNumber: '', tradeName: 'Foodie', contactName: 'Bea Lim', contactEmail: 'bea@foods.example', address: 'New address' });
+    expect((await company('get')).body.data.businesses).toMatchObject([{ tradeName: 'Foodie', contactPhone: '0917' }]);
+    for (const bad of [{ contactName: '' }, { contactEmail: 'nope' }]) expect((await company('put', `/companies/${business.id}`, { ...details, ...bad })).status).toBe(400);
+    expect((await company('put', `/companies/${other.id}`, details)).status).toBe(404);
+    expect((await company('put', '/companies/nope', details)).status).toBe(404);
+  });
+
+  it('lets a company record its own leases, private to that login', async () => {
+    const { login } = await leased();
+    const lease = { location: 'Lot 5, Tagaytay', landowner: 'Mr. Reyes', startDate: day(-10), endDate: day(300), monthlyRent: 25000, user: String(owner.id) };
+    const saved = await company('post', '/leases', lease);
+    expect([saved.status, saved.body.data.status]).toEqual([201, 'active']);
+    const path = `/leases/${saved.body.data.id}`;
+    for (const bad of [{ location: '' }, { landowner: '' }, { endDate: day(-10) }, { monthlyRent: -1 }]) expect((await company('post', '/leases', { ...lease, ...bad })).status).toBe(400);
+    const { businesses: [own] } = (await owner.get('/')).body.data;
+    await owner.post(`/businesses/${own.id}/logins`, person({ email: 'bo@foods.example' }));
+    const colleague = portal('bo@foods.example');
+    expect((await colleague('get')).body.data.ownLeases).toEqual([]);
+    expect((await colleague('put', path, lease)).status).toBe(404);
+    expect((await colleague('delete', path)).status).toBe(404);
+    expect((await owner.get('/')).text).not.toMatch(/Tagaytay/);
+    await owner.delete(`/logins/${login.id}`); // losing the landowner's access keeps the company's own records
+    expect((await company('put', path, { ...lease, location: 'Lot 6' })).body.data.location).toBe('Lot 6');
+    expect((await company('get')).body.data).toMatchObject({ leases: [], ownLeases: [{ location: 'Lot 6' }], summary: { toPay: 0 } });
+    expect((await company('delete', path)).status).toBe(200);
+  });
+
   it('counts a payment only after the owner accepts it', async () => {
     const { bill, login } = await leased();
     const send = (over = {}) => company('post', `/bills/${bill.id}/proofs`, { amount: 10000, paidOn: propertyToday(), method: 'check', reference: 'CHK-1', ...over });

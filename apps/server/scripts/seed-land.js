@@ -9,7 +9,7 @@
 import { pathToFileURL } from 'node:url';
 import mongoose from 'mongoose';
 import User from '../src/shared/models/user.model.js';
-import { BusinessAccess, BusinessTenant, LandBill, LandDocument, LandInquiry, LandLease, LandParcel, LandPaymentProof, LandPermit, LandSite } from '../src/shared/models/land.model.js';
+import { BusinessAccess, BusinessTenant, CompanyLease, LandBill, LandDocument, LandInquiry, LandLease, LandParcel, LandPaymentProof, LandPermit, LandSite } from '../src/shared/models/land.model.js';
 import * as land from '../src/modules/landlord/land/land.service.js';
 import * as billing from '../src/modules/landlord/land/landBilling.service.js';
 import { submitProof, reviewProof } from '../src/modules/landlord/land/landProofs.service.js';
@@ -152,6 +152,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     if (!landlord) throw new Error(`No landlord account for ${email}.`);
     if (process.argv.includes('--replace')) {
       if (email !== DEMO_EMAIL) throw new Error(`--replace only works for ${DEMO_EMAIL}.`);
+      const companyUsers = await User.distinct('_id', { email: { $in: COMPANY_EMAILS }, role: 'business', landlord: landlord._id });
+      await CompanyLease.deleteMany({ user: { $in: companyUsers } });
       await User.deleteMany({ email: { $in: COMPANY_EMAILS }, role: 'business', landlord: landlord._id });
       for (const Model of [LandDocument, LandInquiry, LandPaymentProof, BusinessAccess, LandBill, LandPermit, LandLease, LandParcel, LandSite, BusinessTenant]) await Model.deleteMany({ owner: landlord._id });
     }
