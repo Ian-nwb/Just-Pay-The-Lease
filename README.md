@@ -1,6 +1,3 @@
-Before we Start we will add new features to make this handle business leasing and business property administration 
-Franchise leasing
-
 # JPTL
 
 **Rental property operations for landlords, their staff and their residents.** JPTL brings rent collection, leases, documents, maintenance and messaging into one system, with a separate console for platform administrators.
