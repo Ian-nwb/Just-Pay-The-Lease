@@ -23,6 +23,25 @@ JPTL already covers listing land, inquiries, leases, signing and billing. These 
 - [ ] **Broker accounts** with commission tracking.
 - [ ] **Electronic notarization** through an accredited provider.
 
+## Pinned: business property and franchise leasing
+
+On hold until we pick it up again. Leasing land to businesses is done; these two parts aren't.
+
+**Business property (offices, shops, warehouses, stalls)**
+
+- [ ] **Buildings and spaces** next to land, using the same leases, VAT, rent increases, deposits, signing, permits and listings.
+- [ ] **Shared charges on bills:** common-area fees, electricity and water. Existing land bills must keep the same totals.
+- [ ] **Repairs:** a company reports a problem, and the owner tracks it until it's fixed.
+- [ ] **Correct labels:** "land lease, not a rental lease" only on land; "commercial space lease" on buildings.
+
+**Franchise leasing**
+
+- [ ] **Brand account** that sees all its branches, rent due, lease end dates and permits, even across different owners.
+- [ ] **Branches** run by the brand or a franchisee. A franchisee sees only its own, and its leases reach the brand only if it agrees.
+- [ ] **Site requests:** extend "Looking for land" to buildings and spaces.
+
+Build buildings first, then franchise. Still to decide: which type of space comes first, and whether common-area fees are per sqm, fixed or both.
+
 ## Later
 
 - [ ] **Google sign-in**
