@@ -5,6 +5,7 @@ import Property from '../../../shared/models/property.model.js';
 import Ticket from '../../../shared/models/ticket.model.js';
 import Payment from '../../../shared/models/payment.model.js';
 import Announcement from '../../../shared/models/announcements.model.js';
+import { residentAnnouncementFilter } from '../../../shared/utils/announcementScope.js';
 import { UNPAID_STATUSES, getOutstandingBalance, getPaidAmount, isPaymentOverdue, isUnpaid } from '../../../shared/utils/paymentDueState.js';
 
 class TenantDashError extends Error {
@@ -61,6 +62,8 @@ async function getTenantDashboard(tenantId) {
   const unitId = profile?.unit?._id ?? null;
   const landlordId = tenantUser.landlord || profile?.property?.landlord || null;
 
+  const announcementFilter = residentAnnouncementFilter({ landlordId, propertyId: profile?.property?._id });
+
   // 2 & 3. Run all secondary queries concurrently in parallel
   const [landlordUser, tickets, payments, announcements] = await Promise.all([
     landlordId
@@ -73,8 +76,8 @@ async function getTenantDashboard(tenantId) {
     Payment.find({ tenant: tenantId })
       .sort({ dueDate: 1 })
       .lean(),
-    landlordId
-      ? Announcement.find({ author: landlordId })
+    announcementFilter
+      ? Announcement.find(announcementFilter)
           .sort({ isPinned: -1, createdAt: -1 })
           .limit(10)
           .lean()
