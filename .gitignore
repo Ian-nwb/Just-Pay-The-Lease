@@ -47,3 +47,6 @@ archive/
 
 # Local editor/agent hook config
 .github/hooks/
+
+# Database backups hold personal data
+database/*.gz

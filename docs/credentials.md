@@ -50,4 +50,4 @@ SEED_DEMO_CONFIRM=1 node scripts/seed-demo.js --execute
 mongorestore --uri="$MONGO_URI" --archive=../../database/<backup-file> --gzip --drop
 ```
 
-The previous data (83 users, 34 properties, and so on) is in `database/jptl-backup-20261121-221003.archive.gz`.
+The previous data (83 users, 34 properties, and so on) is in a private backup kept outside this repo. Backups hold personal data, so never commit them.
