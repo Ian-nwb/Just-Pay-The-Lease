@@ -292,17 +292,17 @@ export const AssignTenantModal = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
         onClick={onClose}
       />
 
       {/* Modal Card */}
-      <div className="relative w-full max-w-lg bg-white dark:bg-surface border border-slate-200 dark:border-slate-800/90 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 my-8">
+      <div className="card-pop relative w-full max-w-lg p-6 sm:p-8 z-10 my-8">
         
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center border border-slate-200 dark:border-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="btn btn-ghost btn-icon absolute top-4 right-4"
         >
           <X className="w-4 h-4" />
         </button>
@@ -313,7 +313,7 @@ export const AssignTenantModal = ({
             <Key className="w-5 h-5 text-indigo-500" />
           </div>
           <div>
-            <h2 className="text-xl font-bold font-grotesk text-slate-900 dark:text-white">
+            <h2 className="title-section">
               Assign Unit & Property
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -333,7 +333,7 @@ export const AssignTenantModal = ({
           
           {/* Property Dropdown */}
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+            <label className="label">
               Select Property *
             </label>
             <div className="relative">
@@ -341,7 +341,7 @@ export const AssignTenantModal = ({
               <select
                 value={selectedPropertyId}
                 onChange={(e) => handlePropertyChange(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl pl-10 pr-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="input w-full pl-10 pr-3"
               >
                 {properties.filter((p) => p.status !== 'inactive').map((p) => {
                   const pId = p.id || p._id;
@@ -357,7 +357,7 @@ export const AssignTenantModal = ({
 
           {/* Unit Dropdown */}
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+            <label className="label">
               Select Vacant Unit *
             </label>
             <div className="relative">
@@ -365,7 +365,7 @@ export const AssignTenantModal = ({
               <select
                 value={selectedUnitId}
                 onChange={(e) => handleUnitChange(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl pl-10 pr-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="input w-full pl-10 pr-3"
               >
                 <option value="">-- Choose a unit --</option>
                 {availableUnits.map((u) => {
@@ -388,7 +388,7 @@ export const AssignTenantModal = ({
 
           {/* Monthly Rent */}
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+            <label className="label">
               Agreed Monthly Rent (₱) *
             </label>
             <div className="relative">
@@ -400,7 +400,7 @@ export const AssignTenantModal = ({
                 onKeyDown={(e) => handleNumericKeyDown(e, true)}
                 onChange={(e) => setMonthlyRent(onlyDecimal(e.target.value))}
                 placeholder="e.g. 2400"
-                className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="input w-full pl-9 pr-3"
               />
             </div>
           </div>
@@ -410,7 +410,7 @@ export const AssignTenantModal = ({
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Lease Type *</span>
             <div className="grid grid-cols-2 gap-2">
               {[['fixed_term', 'Fixed term'], ['indefinite', 'Indefinite']].map(([type, label]) => (
-                <button key={type} type="button" onClick={() => handleLeaseTypeChange(type)} aria-pressed={leaseType === type} className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors ${leaseType === type ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'}`}>
+                <button key={type} type="button" onClick={() => handleLeaseTypeChange(type)} aria-pressed={leaseType === type} className={`option ${leaseType === type ? 'is-active' : ''}`}>
                   {label}
                 </button>
               ))}
@@ -439,11 +439,7 @@ export const AssignTenantModal = ({
                   key={preset.months}
                   type="button"
                   onClick={() => handleDurationPreset(preset.months)}
-                  className={`py-2 px-2 text-center rounded-xl text-xs font-semibold transition-all border ${
-                    durationMonths === preset.months
-                      ? 'bg-brand text-brand-ink border-brand shadow-sm'
-                      : 'bg-slate-50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
+                  className={`option ${durationMonths === preset.months ? 'is-active' : ''}`}
                 >
                   {preset.label}
                 </button>
@@ -454,7 +450,7 @@ export const AssignTenantModal = ({
           {/* Lease Dates */}
           <div className={leaseType === 'fixed_term' ? 'grid grid-cols-2 gap-3' : ''}>
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+              <label className="label">
                 Lease Start Date *
               </label>
               <div className="relative">
@@ -463,12 +459,12 @@ export const AssignTenantModal = ({
                   type="date"
                   value={leaseStart}
                   onChange={(e) => handleStartDateChange(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="input w-full pl-9 pr-3"
                 />
               </div>
             </div>
             {leaseType === 'fixed_term' && <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+              <label className="label">
                 Lease Expiration Date *
               </label>
               <div className="relative">
@@ -477,7 +473,7 @@ export const AssignTenantModal = ({
                   type="date"
                   value={leaseEnd}
                   onChange={(e) => handleEndDateChange(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="input w-full pl-9 pr-3"
                 />
               </div>
             </div>}
@@ -516,14 +512,14 @@ export const AssignTenantModal = ({
           )}
 
           {/* Tenant Vehicle Section */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div className="card-inset p-3.5 space-y-3">
             <label className="flex items-center justify-between cursor-pointer">
               <div className="flex items-center gap-2">
                 <input
                   type="checkbox"
                   checked={hasVehicle}
                   onChange={(e) => setHasVehicle(e.target.checked)}
-                  className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-700 cursor-pointer"
+                  className="checkbox"
                 />
                 <span className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
                   <Car className="w-3.5 h-3.5 text-indigo-500" />
@@ -539,23 +535,23 @@ export const AssignTenantModal = ({
             {hasVehicle && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-200 dark:border-slate-800">
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">Vehicle Make & Model</label>
+                  <label className="label">Vehicle Make & Model</label>
                   <input
                     type="text"
                     value={vehicleMake}
                     onChange={(e) => setVehicleMake(e.target.value)}
                     placeholder="e.g. Toyota Corolla (Silver)"
-                    className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="input w-full"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">License Plate #</label>
+                  <label className="label">License Plate #</label>
                   <input
                     type="text"
                     value={vehiclePlate}
                     onChange={(e) => setVehiclePlate(e.target.value)}
                     placeholder="e.g. 7XYZ890"
-                    className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+                    className="input w-full"
                   />
                 </div>
               </div>
@@ -563,14 +559,14 @@ export const AssignTenantModal = ({
           </div>
 
           {/* Assigned Parking Section */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div className="card-inset p-3.5 space-y-3">
             <label className="flex items-center justify-between cursor-pointer">
               <div className="flex items-center gap-2">
                 <input
                   type="checkbox"
                   checked={hasParking}
                   onChange={(e) => setHasParking(e.target.checked)}
-                  className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-700 cursor-pointer"
+                  className="checkbox"
                 />
                 <span className="text-xs font-semibold text-slate-900 dark:text-white">
                   Assign Parking Space (+ Monthly Fee)
@@ -586,7 +582,7 @@ export const AssignTenantModal = ({
             {hasParking && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-200 dark:border-slate-800">
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">
+                  <label className="label">
                     Parking Bay / Slot
                   </label>
                   <input
@@ -594,11 +590,11 @@ export const AssignTenantModal = ({
                     value={parkingSpot}
                     onChange={(e) => setParkingSpot(e.target.value)}
                     placeholder="e.g. Bay #14B (L2)"
-                    className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="input w-full"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">
+                  <label className="label">
                     Monthly Parking Fee (₱)
                   </label>
                   <input
@@ -608,7 +604,7 @@ export const AssignTenantModal = ({
                     onKeyDown={(e) => handleNumericKeyDown(e, true)}
                     onChange={(e) => setParkingFee(onlyDecimal(e.target.value))}
                     placeholder="150"
-                    className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="input w-full"
                   />
                 </div>
               </div>
@@ -620,14 +616,14 @@ export const AssignTenantModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="btn btn-secondary text-xs border"
+              className="btn btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting || !selectedUnitId}
-              className="btn btn-brand btn-icon px-5 py-2.5 text-xs font-grotesk flex items-center gap-1.5 active:scale-95"
+              className="btn btn-brand"
             >
               {isSubmitting ? (
                 <>

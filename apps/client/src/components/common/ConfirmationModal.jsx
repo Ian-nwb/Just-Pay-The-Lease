@@ -69,7 +69,7 @@ export const ConfirmationModal = ({
             </div>
 
             <div className="space-y-1.5 flex-1 pr-6">
-              <h3 className="text-base sm:text-lg font-bold font-grotesk text-slate-900 dark:text-white leading-snug">
+              <h3 className="title-card">
                 {title}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed font-sans">
@@ -81,7 +81,7 @@ export const ConfirmationModal = ({
               type="button"
               disabled={loading}
               onClick={onClose}
-              className="absolute top-5 right-5 p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition btn-press cursor-pointer"
+              className="btn btn-ghost btn-icon absolute top-4 right-4"
             >
               <X className="w-4 h-4" />
             </button>
@@ -92,7 +92,7 @@ export const ConfirmationModal = ({
               type="button"
               disabled={loading}
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 text-xs font-semibold font-grotesk transition btn-press cursor-pointer"
+              className="btn btn-secondary"
             >
               {cancelText}
             </button>
@@ -101,13 +101,7 @@ export const ConfirmationModal = ({
               type="button"
               disabled={loading}
               onClick={onConfirm}
-              className={`px-5 py-2.5 rounded-xl text-white text-xs font-bold font-grotesk transition shadow-md btn-press cursor-pointer flex items-center gap-2 ${
-                variant === 'danger'
-                  ? 'bg-rose-600 hover:bg-rose-500 shadow-rose-600/20'
-                  : variant === 'warning'
-                  ? 'bg-amber-600 hover:bg-amber-500 shadow-amber-600/20'
-                  : 'bg-indigo-600 hover:bg-indigo-500 shadow-indigo-600/20'
-              }`}
+              className={`btn ${variant === 'danger' ? 'btn-danger' : 'btn-primary'}`}
             >
               {loading ? (
                 <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />

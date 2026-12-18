@@ -13,7 +13,7 @@ export const KpiMetricsSection = ({ units = [], tickets = [], onAddTenant, onNav
   const openTickets = tickets.filter((ticket) => ticket.status !== 'resolved').length;
 
   return (
-    <section aria-label="Portfolio overview" className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface">
+    <section aria-label="Portfolio overview" className="card">
       <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-slate-800">
         <div className="p-4 sm:p-5">
           <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Scheduled monthly rent</p>
@@ -43,10 +43,10 @@ export const KpiMetricsSection = ({ units = [], tickets = [], onAddTenant, onNav
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{vacantUnits} vacant {vacantUnits === 1 ? 'unit' : 'units'} · {openTickets} open {openTickets === 1 ? 'request' : 'requests'}</p>
           </div>
           <div className="flex flex-col items-end gap-2">
-            {vacantUnits > 0 && <button type="button" onClick={onAddTenant} className="btn btn-primary min-h-10 inline-flex items-center gap-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0B0E10]">
+            {vacantUnits > 0 && <button type="button" onClick={onAddTenant} className="btn btn-primary btn-sm min-h-10">
               Assign tenant <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>}
-            {openTickets > 0 && <button type="button" onClick={onNavigateTickets} className="min-h-10 px-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded">
+            {openTickets > 0 && <button type="button" onClick={onNavigateTickets} className="btn-link text-xs min-h-10">
               Review requests
             </button>}
           </div>

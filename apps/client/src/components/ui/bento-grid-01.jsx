@@ -202,7 +202,7 @@ export function BentoGrid01() {
               <TypeTester />
             </div>
             <div className="mt-4">
-              <h3 className="font-grotesk text-lg sm:text-xl text-slate-900 dark:text-white font-bold flex items-center gap-2">
+              <h3 className="title-section flex items-center gap-2">
                 <Wrench className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />
                 Repairs that track themselves
               </h3>
@@ -223,7 +223,7 @@ export function BentoGrid01() {
               <LayoutAnimation />
             </div>
             <div className="mt-1">
-              <h3 className="font-grotesk text-lg sm:text-xl text-slate-900 dark:text-white font-bold flex items-center gap-2">
+              <h3 className="title-section flex items-center gap-2">
                 <Building2 className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0" />
                 The right access for every role
               </h3>
@@ -246,7 +246,7 @@ export function BentoGrid01() {
               </div>
             </div>
             <div className="mt-auto relative z-20 bg-slate-50 dark:bg-zinc-950/80 backdrop-blur-sm rounded-xl p-3 sm:p-3.5 border border-slate-200 dark:border-white/10">
-              <h3 className="font-grotesk text-base sm:text-xl text-slate-900 dark:text-white flex items-center gap-2 font-bold">
+              <h3 className="title-card flex items-center gap-2">
                 <Globe className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 dark:text-blue-400 shrink-0" />
                 Notifications that arrive
               </h3>
@@ -267,7 +267,7 @@ export function BentoGrid01() {
               <SpeedIndicator />
             </div>
             <div className="mt-2 sm:mt-4">
-              <h3 className="font-grotesk text-lg sm:text-xl text-slate-900 dark:text-white font-bold flex items-center gap-2">
+              <h3 className="title-section flex items-center gap-2">
                 <Zap className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 Nothing falls through
               </h3>
@@ -288,7 +288,7 @@ export function BentoGrid01() {
               <SecurityBadge />
             </div>
             <div className="mt-2 sm:mt-4">
-              <h3 className="font-grotesk text-lg sm:text-xl text-slate-900 dark:text-white flex items-center gap-2 font-bold">
+              <h3 className="title-section flex items-center gap-2">
                 <Lock className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
                 Persistent Audit Trail
               </h3>
@@ -311,7 +311,7 @@ export function BentoGrid01() {
               </div>
             </div>
             <div className="mt-2 sm:mt-4">
-              <h3 className="font-grotesk text-lg sm:text-xl text-slate-900 dark:text-white font-bold flex items-center gap-2">
+              <h3 className="title-section flex items-center gap-2">
                 <Home className="w-5 h-5 text-amber-500 dark:text-amber-400 shrink-0 md:hidden" />
                 Multi-Unit Property Management
               </h3>

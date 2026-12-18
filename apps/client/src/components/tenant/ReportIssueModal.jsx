@@ -87,17 +87,17 @@ export const ReportIssueModal = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
         onClick={onClose}
       />
 
       {/* Modal Card */}
-      <div className="relative w-full max-w-lg bg-white dark:bg-surface border border-slate-200 dark:border-slate-800/90 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 my-8 top-shade modal-enter modal-enter-active apple-glass">
+      <div className="card-pop modal-enter modal-enter-active relative w-full max-w-lg p-6 sm:p-8 z-10 my-8">
         
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center border border-slate-200 dark:border-slate-800 btn-press"
+          className="btn btn-ghost btn-icon absolute top-4 right-4"
           aria-label="Close dialog"
         >
           <X className="w-4 h-4" />
@@ -109,7 +109,7 @@ export const ReportIssueModal = ({
             <Wrench className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-xl font-bold font-grotesk text-slate-900 dark:text-white">Request Maintenance</h2>
+            <h2 className="title-section">Request Maintenance</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">{unit?.label || 'Unit 14B'} &bull; Certified Technician Dispatch</p>
           </div>
         </div>
@@ -118,18 +118,14 @@ export const ReportIssueModal = ({
           
           {/* Category Chips */}
           <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-2">Category</label>
+            <label className="label">Category</label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {ISSUE_CATEGORIES.map((cat) => (
                 <button
                   type="button"
                   key={cat.key}
                   onClick={() => setCategory(cat.key)}
-                  className={`p-2.5 rounded-xl border text-xs font-semibold btn-press text-center transition-all ${
-                    category === cat.key
-                      ? 'border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-400'
-                  }`}
+                  className={`option ${category === cat.key ? 'is-active' : ''}`}
                 >
                   {cat.label}
                 </button>
@@ -139,7 +135,7 @@ export const ReportIssueModal = ({
 
           {/* Urgency Level */}
           <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Urgency Level</label>
+            <label className="label">Urgency Level</label>
             <div className="grid grid-cols-3 gap-2">
               {[
                 { key: 'low', label: 'Low (Within 72h)' },
@@ -150,11 +146,7 @@ export const ReportIssueModal = ({
                   type="button"
                   key={p.key}
                   onClick={() => setPriority(p.key)}
-                  className={`p-2 rounded-xl border text-xs font-semibold btn-press transition-all ${
-                    priority === p.key
-                      ? 'border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-400'
-                  }`}
+                  className={`option ${priority === p.key ? 'is-active' : ''}`}
                 >
                   {p.label}
                 </button>
@@ -164,33 +156,33 @@ export const ReportIssueModal = ({
 
           {/* Issue Summary */}
           <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Issue Summary</label>
+            <label className="label">Issue Summary</label>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Master bathroom faucet dripping continuously"
-              className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="input w-full"
             />
           </div>
 
           {/* Detailed Description */}
           <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Details & Location in Unit</label>
+            <label className="label">Details & Location in Unit</label>
             <textarea
               rows={3}
               required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Please describe when this started and any specific instructions for the technician..."
-              className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="input w-full"
             />
           </div>
 
           {/* Photo & Video Attachment Dropzone */}
           <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Photos / Video Evidence</label>
+            <label className="label">Photos / Video Evidence</label>
             <input
               type="file"
               ref={fileInputRef}
@@ -218,7 +210,7 @@ export const ReportIssueModal = ({
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }}
-                className="px-3 py-1 rounded-lg bg-indigo-500/10 text-indigo-500 hover:bg-indigo-500/20 font-mono text-xs btn-press inline-flex items-center gap-1"
+                className="btn btn-secondary btn-sm"
               >
                 <Upload className="w-3 h-3" /> Select Images
               </button>
@@ -242,7 +234,7 @@ export const ReportIssueModal = ({
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); handleRemoveFile(idx); }}
-                        className="p-1 rounded-md bg-rose-500/80 hover:bg-rose-600 text-white"
+                        className="btn btn-danger btn-sm btn-icon"
                         title="Remove photo"
                       >
                         <Trash2 className="w-3 h-3" />
@@ -254,7 +246,7 @@ export const ReportIssueModal = ({
             )}
           </div>
 
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-surface p-3 text-xs text-slate-600 dark:text-slate-300">
+          <div className="card-inset p-3 text-xs text-slate-600 dark:text-slate-300">
             <strong className="block text-slate-800 dark:text-slate-100">Your saved entry preference</strong>
             <span>{maintenancePreferences?.accessPreference === 'ok_if_not_home' ? 'You can be away if the visit is confirmed with you.' : maintenancePreferences?.accessPreference === 'custom' ? 'You left a visit note.' : 'You want to be present for entry.'}</span>
             {maintenancePreferences?.accessPreference === 'custom' && maintenancePreferences?.accessNote && <span className="mt-1 block">{maintenancePreferences.accessNote}</span>}
@@ -282,14 +274,14 @@ export const ReportIssueModal = ({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="btn btn-secondary border"
+              className="btn btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold font-grotesk btn-press shadow-md shadow-amber-600/20 flex items-center gap-2 disabled:opacity-50"
+              className="btn btn-primary"
             >
               {isSubmitting ? (
                 <>

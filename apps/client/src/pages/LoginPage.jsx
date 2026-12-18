@@ -175,7 +175,7 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
         <div>
           {/* Header Title */}
           <div className="mb-8">
-            <h2 className="text-2xl sm:text-3xl font-bold font-grotesk text-slate-900 dark:text-white tracking-tight">
+            <h2 className="title-page">
               {isTenantPortal ? 'Resident sign in' : 'Landlord and staff sign in'}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5 font-sans">
@@ -208,7 +208,7 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
           {challengeToken && (
             <form onSubmit={handleTwoFactorSubmit} className="space-y-4">
               <div>
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">Enter your verification code</h2>
+                <h2 className="title-card">Enter your verification code</h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">{twoFactorMethod === 'email' ? `We emailed a 6-digit code to ${email}. It expires in 10 minutes.` : 'Open your authenticator app and enter the 6-digit code for JPTL.'} You can also use one of your recovery codes.</p>
               </div>
               {apiError && <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{apiError}</p>}
@@ -220,14 +220,14 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
                 maxLength={11}
                 value={twoFactorCode}
                 onChange={(e) => setTwoFactorCode(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-surface px-4 py-3 text-center font-mono text-lg tracking-[0.3em]"
+                className="input w-full tracking-[0.3em] text-center"
                 placeholder="123456"
                 aria-label="Verification code"
               />
-              <button disabled={isSubmitting || !twoFactorCode.trim()} className="btn btn-primary w-full text-sm">{isSubmitting ? 'Verifying…' : 'Verify and sign in'}</button>
-              {twoFactorMethod === 'email' && <button type="button" onClick={async () => { try { await authApi.resendTwoFactorCode(challengeToken); setResendNote('A new code was sent.'); } catch (err) { setResendNote(err.message || 'Could not send a new code.'); } }} className="w-full text-xs text-indigo-600 dark:text-indigo-400 underline">Send a new code</button>}
+              <button disabled={isSubmitting || !twoFactorCode.trim()} className="btn btn-primary w-full">{isSubmitting ? 'Verifying…' : 'Verify and sign in'}</button>
+              {twoFactorMethod === 'email' && <button type="button" onClick={async () => { try { await authApi.resendTwoFactorCode(challengeToken); setResendNote('A new code was sent.'); } catch (err) { setResendNote(err.message || 'Could not send a new code.'); } }} className="btn-link text-xs w-full">Send a new code</button>}
               {resendNote && <p className="text-center text-xs text-slate-500">{resendNote}</p>}
-              <button type="button" onClick={() => { setChallengeToken(''); setTwoFactorCode(''); setApiError(null); }} className="w-full text-xs text-slate-500 underline">Use a different account</button>
+              <button type="button" onClick={() => { setChallengeToken(''); setTwoFactorCode(''); setApiError(null); }} className="btn-link btn-link-muted text-xs w-full">Use a different account</button>
             </form>
           )}
 
@@ -236,7 +236,7 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
             
             {/* Email Address */}
             <div>
-              <label htmlFor="login-email" className="text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5 block">
+              <label htmlFor="login-email" className="label">
                 Email address
               </label>
               <input
@@ -248,11 +248,8 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
                 onChange={(e) => handleChange('email', e.target.value)}
                 onBlur={() => handleBlur('email')}
                 placeholder="name@example.com"
-                className={`w-full bg-white dark:bg-surface border ${
-                  touched.email && errors.email
-                    ? 'border-rose-500 focus:ring-rose-500'
-                    : 'border-slate-300 dark:border-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15'
-                } rounded-2xl px-4 py-3 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none shadow-sm`}
+                aria-invalid={Boolean(touched.email && errors.email)}
+                  className="input w-full"
               />
               {touched.email && errors.email && (
                 <p className="text-xs text-rose-500 mt-1.5 flex items-center gap-1 font-medium">
@@ -265,13 +262,13 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
             {/* Password */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label htmlFor="login-password" className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                <label htmlFor="login-password" className="label mb-0">
                   Password
                 </label>
                 <button
                   type="button"
                   onClick={() => onNavigate('/forgot-password')}
-                  className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-medium focus:outline-none"
+                  className="btn-link text-xs"
                 >
                   Forgot password?
                 </button>
@@ -286,16 +283,13 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
                   onChange={(e) => handleChange('password', e.target.value)}
                   onBlur={() => handleBlur('password')}
                   placeholder="Enter your password"
-                  className={`w-full bg-white dark:bg-surface border ${
-                    touched.password && errors.password
-                      ? 'border-rose-500 focus:ring-rose-500'
-                      : 'border-slate-300 dark:border-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15'
-                  } rounded-2xl pl-4 pr-11 py-3 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none shadow-sm`}
+                  aria-invalid={Boolean(touched.password && errors.password)}
+                  className="input w-full pr-11"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-700 dark:hover:text-white active:scale-95 transition-all p-0.5"
+                  className="btn btn-ghost btn-sm btn-icon absolute right-2 top-1/2 -translate-y-1/2"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -312,7 +306,7 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
             <button
               type="submit"
               disabled={isSubmitting || isSuccess}
-              className="btn btn-brand btn-icon w-full py-3.5 px-4 font-grotesk text-xs sm:text-sm active:scale-[0.97] flex items-center justify-center gap-2 ease-out focus:outline-none focus:ring-2 mt-6 cursor-pointer"
+              className="btn btn-brand btn-lg w-full mt-6"
             >
               {isSubmitting ? (
                 <>
@@ -335,7 +329,7 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
           {isTenantPortal ? (
             <div>
               Are you a landlord or staff member?{' '}
-              <button type="button" onClick={() => onNavigate('/login')} className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">
+              <button type="button" onClick={() => onNavigate('/login')} className="btn-link">
                 Go to workspace sign in
               </button>
             </div>
@@ -343,7 +337,7 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
             <>
               <div>
                 Need a landlord account?{' '}
-                <button type="button" onClick={() => onNavigate('/register')} className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">
+                <button type="button" onClick={() => onNavigate('/register')} className="btn-link">
                   Create one now
                 </button>
               </div>

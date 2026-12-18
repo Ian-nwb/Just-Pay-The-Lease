@@ -48,13 +48,13 @@ export const DeletePropertyModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
       <div className="w-full max-w-lg bg-white dark:bg-surface border border-rose-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-rose-950/30 relative">
         
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute right-5 top-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          className="btn btn-ghost btn-icon absolute top-4 right-4"
         >
           <X className="w-5 h-5" />
         </button>
@@ -65,7 +65,7 @@ export const DeletePropertyModal = ({
             <Trash2 className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-xl font-extrabold font-grotesk text-slate-900 dark:text-white">
+            <h2 className="title-section">
               Delete Property
             </h2>
             <p className="text-xs text-rose-500/90 font-mono">Irreversible Action</p>
@@ -73,13 +73,13 @@ export const DeletePropertyModal = ({
         </div>
 
         {/* Property Summary Card */}
-        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 mb-5 space-y-2">
+        <div className="card-inset p-4 mb-5 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-900 dark:text-white font-grotesk flex items-center gap-1.5">
               <Building2 className="w-4 h-4 text-indigo-500" />
               {property.name}
             </span>
-            <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+            <span className="badge badge-neutral">
               {property.category || 'Residential'}
             </span>
           </div>
@@ -127,7 +127,7 @@ export const DeletePropertyModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold font-grotesk transition-colors"
+            className="btn btn-secondary"
           >
             Cancel
           </button>
@@ -135,11 +135,7 @@ export const DeletePropertyModal = ({
             type="button"
             onClick={handleDelete}
             disabled={isDeleting || hasOccupiedUnits}
-            className={`px-5 py-2.5 rounded-xl text-white text-xs font-bold font-grotesk flex items-center gap-2 transition-all shadow-lg ${
-              hasOccupiedUnits
-                ? 'bg-slate-700 cursor-not-allowed opacity-50'
-                : 'bg-rose-600 hover:bg-rose-500 shadow-rose-600/30'
-            }`}
+            className="btn btn-danger"
           >
             <Trash2 className="w-4 h-4" />
             {isDeleting ? 'Deleting...' : 'Confirm Delete Property'}

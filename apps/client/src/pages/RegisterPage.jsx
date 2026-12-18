@@ -257,7 +257,7 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
         
         {/* Header Title */}
         <div className="mb-8">
-          <h2 className="text-2xl sm:text-3xl font-bold font-grotesk text-slate-900 dark:text-white tracking-tight">
+          <h2 className="title-page">
             Create your account
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 font-sans">
@@ -281,7 +281,7 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
             <button
               type="button"
               onClick={() => setSubmitError(null)}
-              className="text-rose-400 hover:text-rose-600 dark:hover:text-rose-200 p-1 rounded-lg"
+              className="btn btn-ghost btn-sm btn-icon"
               aria-label="Dismiss error banner"
             >
               <X className="w-3.5 h-3.5" />
@@ -296,7 +296,7 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {/* First Name */}
             <div>
-              <label htmlFor="reg-firstName" className="text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5 block">
+              <label htmlFor="reg-firstName" className="label">
                 First name
               </label>
               <input
@@ -308,11 +308,8 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
                 onChange={(e) => handleChange('firstName', e.target.value)}
                 onBlur={() => handleBlur('firstName')}
                 placeholder="Alexander"
-                className={`w-full bg-white dark:bg-surface border ${
-                  touched.firstName && errors.firstName
-                    ? 'border-rose-500 focus:ring-rose-500'
-                    : 'border-slate-300 dark:border-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15'
-                } rounded-2xl px-3.5 py-3 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none transition-all duration-150 ease-out shadow-sm`}
+                aria-invalid={Boolean(touched.firstName && errors.firstName)}
+                  className="input w-full"
               />
               {touched.firstName && errors.firstName && (
                 <p className="text-xs text-rose-500 mt-1.5 flex items-center gap-1 font-medium">
@@ -324,7 +321,7 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
 
             {/* Middle Name */}
             <div>
-              <label htmlFor="reg-middleName" className="text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5 block">
+              <label htmlFor="reg-middleName" className="label">
                 Middle name <span className="text-slate-400 dark:text-slate-500 font-normal">(Opt)</span>
               </label>
               <input
@@ -335,11 +332,8 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
                 onChange={(e) => handleChange('middleName', e.target.value)}
                 onBlur={() => handleBlur('middleName')}
                 placeholder="J."
-                className={`w-full bg-white dark:bg-surface border ${
-                  touched.middleName && errors.middleName
-                    ? 'border-rose-500 focus:ring-rose-500'
-                    : 'border-slate-300 dark:border-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15'
-                } rounded-2xl px-3.5 py-3 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none transition-all duration-150 ease-out shadow-sm`}
+                aria-invalid={Boolean(touched.middleName && errors.middleName)}
+                  className="input w-full"
               />
               {touched.middleName && errors.middleName && (
                 <p className="text-xs text-rose-500 mt-1.5 flex items-center gap-1 font-medium">
@@ -351,7 +345,7 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
 
             {/* Last Name */}
             <div>
-              <label htmlFor="reg-lastName" className="text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5 block">
+              <label htmlFor="reg-lastName" className="label">
                 Last name
               </label>
               <input
@@ -363,11 +357,8 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
                 onChange={(e) => handleChange('lastName', e.target.value)}
                 onBlur={() => handleBlur('lastName')}
                 placeholder="Vance"
-                className={`w-full bg-white dark:bg-surface border ${
-                  touched.lastName && errors.lastName
-                    ? 'border-rose-500 focus:ring-rose-500'
-                    : 'border-slate-300 dark:border-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15'
-                } rounded-2xl px-3.5 py-3 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none transition-all duration-150 ease-out shadow-sm`}
+                aria-invalid={Boolean(touched.lastName && errors.lastName)}
+                  className="input w-full"
               />
               {touched.lastName && errors.lastName && (
                 <p className="text-xs text-rose-500 mt-1.5 flex items-center gap-1 font-medium">
@@ -381,7 +372,7 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
           {/* Email Address & Phone Number */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="reg-email" className="text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5 block">
+              <label htmlFor="reg-email" className="label">
                 Email address
               </label>
               <input
@@ -393,11 +384,8 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
                 onChange={(e) => handleChange('email', e.target.value)}
                 onBlur={() => handleBlur('email')}
                 placeholder="vance.landlord@horizonliving.io"
-                className={`w-full bg-white dark:bg-surface border ${
-                  touched.email && errors.email
-                    ? 'border-rose-500 focus:ring-rose-500'
-                    : 'border-slate-300 dark:border-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15'
-                } rounded-2xl px-3.5 py-3 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none transition-all duration-150 ease-out shadow-sm`}
+                aria-invalid={Boolean(touched.email && errors.email)}
+                  className="input w-full"
               />
               {touched.email && errors.email && (
                 <p className="text-xs text-rose-500 mt-1.5 flex items-center gap-1 font-medium">
@@ -408,7 +396,7 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
             </div>
 
             <div>
-              <label htmlFor="reg-phone" className="text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5 block">
+              <label htmlFor="reg-phone" className="label">
                 Phone number
               </label>
               <div className="flex gap-2">
@@ -448,11 +436,8 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
                       setErrors((prev) => ({ ...prev, phone: validateField('phone', phone) }));
                     }}
                     placeholder="912 345 6789"
-                    className={`w-full bg-white dark:bg-surface border ${
-                      touched.phone && errors.phone
-                        ? 'border-rose-500 focus:ring-rose-500'
-                        : 'border-slate-300 dark:border-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15'
-                    } rounded-2xl px-3.5 py-3 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none transition-all duration-150 ease-out shadow-sm`}
+                    aria-invalid={Boolean(touched.phone && errors.phone)}
+                  className="input w-full"
                   />
                 </div>
               </div>
@@ -466,8 +451,8 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
           </div>
 
           <div>
-            <label htmlFor="reg-timezone" className="text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5 block">Where are your properties based?</label>
-            <select id="reg-timezone" value={timezone} onChange={(event) => setTimezone(event.target.value)} disabled={isSubmitting} className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-800 rounded-2xl px-3.5 py-3 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15">
+            <label htmlFor="reg-timezone" className="label">Where are your properties based?</label>
+            <select id="reg-timezone" value={timezone} onChange={(event) => setTimezone(event.target.value)} disabled={isSubmitting} className="input w-full">
               <option value="Asia/Manila">Philippines · Asia/Manila</option>
               <option value="Asia/Singapore">Singapore · Asia/Singapore</option>
               <option value="Asia/Tokyo">Japan · Asia/Tokyo</option>
@@ -480,7 +465,7 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
 
           {/* Password */}
           <div>
-            <label htmlFor="reg-password" className="text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5 block">
+            <label htmlFor="reg-password" className="label">
               Password
             </label>
             <div className="relative">
@@ -493,16 +478,13 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
                 onChange={(e) => handleChange('password', e.target.value)}
                 onBlur={() => handleBlur('password')}
                 placeholder="Create password"
-                className={`w-full bg-white dark:bg-surface border ${
-                  touched.password && errors.password
-                    ? 'border-rose-500 focus:ring-rose-500'
-                    : 'border-slate-300 dark:border-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15'
-                } rounded-2xl pl-4 pr-11 py-3 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none transition-all duration-150 ease-out shadow-sm`}
+                aria-invalid={Boolean(touched.password && errors.password)}
+                  className="input w-full pr-11"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-700 dark:hover:text-white active:scale-95 transition-all p-0.5"
+                className="btn btn-ghost btn-sm btn-icon absolute right-2 top-1/2 -translate-y-1/2"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -539,7 +521,7 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
 
           {/* Confirm Password */}
           <div>
-            <label htmlFor="reg-confirmPassword" className="text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5 block">
+            <label htmlFor="reg-confirmPassword" className="label">
               Confirm password
             </label>
             <div className="relative">
@@ -552,16 +534,13 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
                 onChange={(e) => handleChange('confirmPassword', e.target.value)}
                 onBlur={() => handleBlur('confirmPassword')}
                 placeholder="Re-enter password"
-                className={`w-full bg-white dark:bg-surface border ${
-                  touched.confirmPassword && errors.confirmPassword
-                    ? 'border-rose-500 focus:ring-rose-500'
-                    : 'border-slate-300 dark:border-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15'
-                } rounded-2xl pl-4 pr-11 py-3 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none transition-all duration-150 ease-out shadow-sm`}
+                aria-invalid={Boolean(touched.confirmPassword && errors.confirmPassword)}
+                  className="input w-full pr-11"
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-700 dark:hover:text-white active:scale-95 transition-all p-0.5"
+                className="btn btn-ghost btn-sm btn-icon absolute right-2 top-1/2 -translate-y-1/2"
               >
                 {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -578,7 +557,7 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
           <button
             type="submit"
             disabled={!isFormValid || isSubmitting}
-            className="btn btn-brand btn-icon w-full py-3.5 px-4 font-grotesk text-xs sm:text-sm active:scale-[0.97] flex items-center justify-center gap-2 ease-out focus:outline-none focus:ring-2 mt-5"
+            className="btn btn-brand btn-lg w-full mt-5"
           >
             {isSubmitting ? (
               <>
@@ -600,7 +579,7 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
           Already have an account?{' '}
           <button
             onClick={() => onNavigate('/login')}
-            className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline"
+            className="btn-link"
           >
             Sign in
           </button>

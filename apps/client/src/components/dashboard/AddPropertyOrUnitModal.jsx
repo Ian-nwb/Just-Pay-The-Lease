@@ -196,17 +196,17 @@ export const AddPropertyOrUnitModal = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
         onClick={onClose}
       />
 
       {/* Modal Card */}
-      <div className="relative w-full max-w-lg bg-white dark:bg-surface border border-slate-200 dark:border-slate-800/90 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 my-8">
+      <div className="card-pop relative w-full max-w-lg p-6 sm:p-8 z-10 my-8">
         
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center border border-slate-200 dark:border-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="btn btn-ghost btn-icon absolute top-4 right-4"
           aria-label="Close modal"
         >
           <X className="w-4 h-4" />
@@ -218,7 +218,7 @@ export const AddPropertyOrUnitModal = ({
             {activeTab === 'property' ? <Building2 className="w-5 h-5" /> : <Layers className="w-5 h-5" />}
           </div>
           <div>
-            <h2 className="text-xl font-bold font-grotesk text-slate-900 dark:text-white">
+            <h2 className="title-section">
               {activeTab === 'property' ? 'Add New Property' : 'Add New Unit'}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -230,15 +230,11 @@ export const AddPropertyOrUnitModal = ({
         </div>
 
         {/* Tabs Button Group */}
-        <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-surface-sunken rounded-xl mb-5 border border-slate-200 dark:border-slate-800">
+        <div className="segmented grid grid-cols-2 mb-5">
           <button
             type="button"
             onClick={() => { setActiveTab('unit'); setErrors({}); }}
-            className={`py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-              activeTab === 'unit'
-                ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
+            className={`tab ${activeTab === 'unit' ? 'is-active' : ''}`}
           >
             <Layers className="w-3.5 h-3.5" />
             <span>Create Unit</span>
@@ -246,11 +242,7 @@ export const AddPropertyOrUnitModal = ({
           <button
             type="button"
             onClick={() => { setActiveTab('property'); setErrors({}); }}
-            className={`py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-              activeTab === 'property'
-                ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
+            className={`tab ${activeTab === 'property' ? 'is-active' : ''}`}
           >
             <Building2 className="w-3.5 h-3.5" />
             <span>Create Property</span>
@@ -269,7 +261,7 @@ export const AddPropertyOrUnitModal = ({
         {activeTab === 'property' && (
           <form onSubmit={handleCreateProperty} className="space-y-4">
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+              <label className="label">
                 Property Name *
               </label>
               <div className="relative">
@@ -280,7 +272,7 @@ export const AddPropertyOrUnitModal = ({
                   maxLength={120}
                   onChange={(e) => { setPropertyName(e.target.value); setErrors((prev) => ({ ...prev, propertyName: '' })); }}
                   placeholder="e.g. Grand Horizon Towers"
-                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl pl-10 pr-3 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="input w-full pl-10 pr-3"
                 />
               </div>
               {errors.propertyName && (
@@ -291,7 +283,7 @@ export const AddPropertyOrUnitModal = ({
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+              <label className="label">
                 Street Address *
               </label>
               <div className="relative">
@@ -302,7 +294,7 @@ export const AddPropertyOrUnitModal = ({
                   maxLength={240}
                   onChange={(e) => { setPropertyAddress(e.target.value); setErrors((prev) => ({ ...prev, propertyAddress: '' })); }}
                   placeholder="e.g. 500 Ocean Avenue, Suite 100"
-                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl pl-10 pr-3 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="input w-full pl-10 pr-3"
                 />
               </div>
               {errors.propertyAddress && (
@@ -314,7 +306,7 @@ export const AddPropertyOrUnitModal = ({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="label">
                   City / Location
                 </label>
                 <input
@@ -323,18 +315,18 @@ export const AddPropertyOrUnitModal = ({
                   maxLength={120}
                   onChange={(e) => setPropertyCity(e.target.value)}
                   placeholder="e.g. Downtown Metro"
-                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="input w-full"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="label">
                   Property Category
                 </label>
                 <select
                   value={propertyCategory}
                   onChange={(e) => setPropertyCategory(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="input w-full"
                 >
                   <option value="Luxury">Luxury</option>
                   <option value="Residential">Residential</option>
@@ -347,8 +339,8 @@ export const AddPropertyOrUnitModal = ({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Property timezone *</label>
-                <select value={propertyTimezone} onChange={(e) => setPropertyTimezone(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white">
+                <label className="label">Property timezone *</label>
+                <select value={propertyTimezone} onChange={(e) => setPropertyTimezone(e.target.value)} className="input w-full">
                   <option value="Asia/Manila">Philippines (Asia/Manila)</option>
                   <option value="Asia/Singapore">Singapore (Asia/Singapore)</option>
                   <option value="Asia/Tokyo">Japan (Asia/Tokyo)</option>
@@ -361,8 +353,8 @@ export const AddPropertyOrUnitModal = ({
                 <input type="checkbox" checked={petsAllowed} onChange={(e) => setPetsAllowed(e.target.checked)} /> Pets allowed
               </label>
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Lease renewal window (days before lease end)</label>
-                <input type="number" min="0" max="365" value={renewalWindowDays} onChange={(e) => setRenewalWindowDays(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white" />
+                <label className="label">Lease renewal window (days before lease end)</label>
+                <input type="number" min="0" max="365" value={renewalWindowDays} onChange={(e) => setRenewalWindowDays(e.target.value)} className="input w-full" />
                 <p className="mt-1 text-[11px] text-slate-500">Tenants can request an extension only after this window opens.</p>
               </div>
               <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
@@ -373,10 +365,10 @@ export const AddPropertyOrUnitModal = ({
             <details className="rounded-xl border border-slate-200 dark:border-slate-800 p-3">
               <summary className="cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-300">Access details and property rules</summary>
               <div className="grid grid-cols-2 gap-3 mt-3">
-                <input maxLength={120} value={gateCode} onChange={(e) => setGateCode(e.target.value)} placeholder="Gate / front code" aria-label="Gate or front code" className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white" />
-                <input maxLength={120} value={wifiSsid} onChange={(e) => setWifiSsid(e.target.value)} placeholder="Wi-Fi network name" aria-label="Wi-Fi network name" className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white" />
-                <input maxLength={120} value={wifiPassword} onChange={(e) => setWifiPassword(e.target.value)} placeholder="Wi-Fi password" aria-label="Wi-Fi password" className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white col-span-2" />
-                <textarea maxLength={15030} value={buildingRulesText} onChange={(e) => setBuildingRulesText(e.target.value)} placeholder="Rules and policies (one per line, up to 30)" aria-label="Rules and policies" className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white col-span-2 min-h-20" />
+                <input maxLength={120} value={gateCode} onChange={(e) => setGateCode(e.target.value)} placeholder="Gate / front code" aria-label="Gate or front code" className="input w-full" />
+                <input maxLength={120} value={wifiSsid} onChange={(e) => setWifiSsid(e.target.value)} placeholder="Wi-Fi network name" aria-label="Wi-Fi network name" className="input w-full" />
+                <input maxLength={120} value={wifiPassword} onChange={(e) => setWifiPassword(e.target.value)} placeholder="Wi-Fi password" aria-label="Wi-Fi password" className="input w-full col-span-2" />
+                <textarea maxLength={15030} value={buildingRulesText} onChange={(e) => setBuildingRulesText(e.target.value)} placeholder="Rules and policies (one per line, up to 30)" aria-label="Rules and policies" className="input w-full col-span-2 min-h-20" />
               </div>
             </details>
 
@@ -384,14 +376,14 @@ export const AddPropertyOrUnitModal = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="btn btn-secondary text-xs border"
+                className="btn btn-secondary"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="btn btn-primary text-xs font-grotesk flex items-center gap-1.5 active:scale-95"
+                className="btn btn-primary"
               >
                 {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                 <span>{isSubmitting ? 'Saving Property...' : 'Save Property'}</span>
@@ -405,13 +397,13 @@ export const AddPropertyOrUnitModal = ({
           <form onSubmit={handleCreateUnit} className="space-y-4">
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="label">
                   Select Property *
                 </label>
                 <button
                   type="button"
                   onClick={() => setActiveTab('property')}
-                  className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
+                  className="btn-link text-xs"
                 >
                   <Plus className="w-3 h-3" /> Add new property
                 </button>
@@ -421,7 +413,7 @@ export const AddPropertyOrUnitModal = ({
                 <select
                   value={selectedPropertyId}
                   onChange={(e) => { setSelectedPropertyId(e.target.value); setErrors((prev) => ({ ...prev, selectedPropertyId: '' })); }}
-                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl pl-10 pr-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="input w-full pl-10 pr-3"
                 >
                   {properties.map((p) => {
                     const pId = p.id || p._id;
@@ -442,7 +434,7 @@ export const AddPropertyOrUnitModal = ({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="label">
                   Unit Label / Name *
                 </label>
                 <div className="relative">
@@ -452,7 +444,7 @@ export const AddPropertyOrUnitModal = ({
                     value={unitLabel}
                     onChange={(e) => { setUnitLabel(e.target.value); setErrors((prev) => ({ ...prev, unitLabel: '' })); }}
                     placeholder="e.g. Unit 24B or Suite 101"
-                    className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="input w-full pl-9 pr-3"
                   />
                 </div>
                 {errors.unitLabel && (
@@ -461,7 +453,7 @@ export const AddPropertyOrUnitModal = ({
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="label">
                   Monthly Rent (₱) *
                 </label>
                 <div className="relative">
@@ -477,7 +469,7 @@ export const AddPropertyOrUnitModal = ({
                       setErrors((prev) => ({ ...prev, monthlyRent: '' }));
                     }}
                     placeholder="e.g. 2800"
-                    className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="input w-full pl-9 pr-3"
                   />
                 </div>
                 {errors.monthlyRent && (
@@ -491,13 +483,13 @@ export const AddPropertyOrUnitModal = ({
                 <input type="checkbox" checked={hasParking} onChange={(e) => setHasParking(e.target.checked)} /> Assign parking space
               </label>
               {hasParking && <div className="grid grid-cols-2 gap-3">
-                <input maxLength={80} value={parkingSpot} onChange={(e) => setParkingSpot(e.target.value)} placeholder="Parking bay / slot" aria-label="Parking bay or slot" className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white" />
-                <input value={parkingFee} onKeyDown={(e) => handleNumericKeyDown(e, true)} onChange={(e) => setParkingFee(onlyDecimal(e.target.value))} placeholder="Monthly fee (₱)" aria-label="Monthly parking fee in pesos" className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white" />
+                <input maxLength={80} value={parkingSpot} onChange={(e) => setParkingSpot(e.target.value)} placeholder="Parking bay / slot" aria-label="Parking bay or slot" className="input w-full" />
+                <input value={parkingFee} onKeyDown={(e) => handleNumericKeyDown(e, true)} onChange={(e) => setParkingFee(onlyDecimal(e.target.value))} placeholder="Monthly fee (₱)" aria-label="Monthly parking fee in pesos" className="input w-full" />
               </div>}
             </div>
 
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Pet policy for this unit
-              <select value={unitPetPolicy} onChange={(event) => setUnitPetPolicy(event.target.value)} className="mt-1 w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white">
+            <label className="label">Pet policy for this unit
+              <select value={unitPetPolicy} onChange={(event) => setUnitPetPolicy(event.target.value)} className="input mt-1 w-full">
                 <option value="inherit">Use property policy</option><option value="allowed">Pets allowed</option><option value="not-allowed">No pets</option>
               </select>
             </label>
@@ -505,12 +497,12 @@ export const AddPropertyOrUnitModal = ({
             <details className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
               <summary className="cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-300">Utility billing</summary>
               <p className="mt-2 text-[11px] text-slate-500">Separate meter bills are paid outside rent. Shared meter amounts are included in the monthly rent invoice.</p>
-              <div className="mt-3 space-y-2">{utilityBilling.map((bill, index) => <div key={bill.utilityType} className="grid grid-cols-[90px_1fr_100px] items-center gap-2"><span className="text-xs capitalize">{bill.utilityType}</span><select value={bill.billingMode} onChange={(event) => setUtilityBilling((current) => current.map((entry, i) => i === index ? { ...entry, billingMode: event.target.value } : entry))} className="rounded-lg border bg-transparent px-2 py-2 text-xs"><option value="separate_meter">Separate meter</option><option value="shared_meter">Shared meter</option></select><input aria-label={`${bill.utilityType} shared monthly amount`} type="number" min="0" step="0.01" disabled={bill.billingMode !== 'shared_meter'} value={bill.monthlyShare} onChange={(event) => setUtilityBilling((current) => current.map((entry, i) => i === index ? { ...entry, monthlyShare: event.target.value } : entry))} placeholder="₱ share" className="w-full rounded-lg border bg-transparent px-2 py-2 text-xs disabled:opacity-40" /></div>)}</div>
+              <div className="mt-3 space-y-2">{utilityBilling.map((bill, index) => <div key={bill.utilityType} className="grid grid-cols-[90px_1fr_100px] items-center gap-2"><span className="text-xs capitalize">{bill.utilityType}</span><select value={bill.billingMode} onChange={(event) => setUtilityBilling((current) => current.map((entry, i) => i === index ? { ...entry, billingMode: event.target.value } : entry))} className="input px-2"><option value="separate_meter">Separate meter</option><option value="shared_meter">Shared meter</option></select><input aria-label={`${bill.utilityType} shared monthly amount`} type="number" min="0" step="0.01" disabled={bill.billingMode !== 'shared_meter'} value={bill.monthlyShare} onChange={(event) => setUtilityBilling((current) => current.map((entry, i) => i === index ? { ...entry, monthlyShare: event.target.value } : entry))} placeholder="₱ share" className="input w-full px-2" /></div>)}</div>
             </details>
 
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="label">
                   Bedrooms
                 </label>
                 <input
@@ -519,12 +511,12 @@ export const AddPropertyOrUnitModal = ({
                   value={bedrooms}
                   onKeyDown={(e) => handleNumericKeyDown(e, false)}
                   onChange={(e) => setBedrooms(onlyDigits(e.target.value))}
-                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="input w-full"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="label">
                   Bathrooms
                 </label>
                 <input
@@ -533,12 +525,12 @@ export const AddPropertyOrUnitModal = ({
                   value={bathrooms}
                   onKeyDown={(e) => handleNumericKeyDown(e, true)}
                   onChange={(e) => setBathrooms(onlyDecimal(e.target.value))}
-                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="input w-full"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="label">
                   Sq Ft
                 </label>
                 <div className="relative">
@@ -549,7 +541,7 @@ export const AddPropertyOrUnitModal = ({
                     value={sqft}
                     onKeyDown={(e) => handleNumericKeyDown(e, false)}
                     onChange={(e) => setSqft(onlyDigits(e.target.value))}
-                    className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl pl-8 pr-2 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="input w-full pl-8 pr-2"
                   />
                 </div>
               </div>
@@ -559,14 +551,14 @@ export const AddPropertyOrUnitModal = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="btn btn-secondary text-xs border"
+                className="btn btn-secondary"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="btn btn-primary text-xs font-grotesk flex items-center gap-1.5 active:scale-95"
+                className="btn btn-primary"
               >
                 {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                 <span>{isSubmitting ? 'Saving Unit...' : 'Save Unit'}</span>

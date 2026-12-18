@@ -96,9 +96,9 @@ export const SignaturePad = ({ onChange = () => {} }) => {
 
   return (
     <div className="space-y-2">
-      <div role="tablist" aria-label="Signature method" className="inline-flex rounded-lg border border-line bg-surface p-0.5 text-xs">
+      <div role="tablist" aria-label="Signature method" className="segmented">
         {[['draw', 'Draw', PenLine], ['upload', 'Upload image', Upload]].map(([key, label, Icon]) => (
-          <button key={key} type="button" role="tab" aria-selected={mode === key} onClick={() => setMode(key)} className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium ${mode === key ? 'bg-brand text-brand-ink' : 'text-ink-muted hover:text-ink'}`}>
+          <button key={key} type="button" role="tab" aria-selected={mode === key} onClick={() => setMode(key)} className={`tab ${mode === key ? 'is-active' : ''}`}>
             <Icon size={13} /> {label}
           </button>
         ))}

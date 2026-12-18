@@ -22,22 +22,18 @@ export const TenantAnnouncementsTab = ({
       
       {/* Header */}
       <div className="">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink-strong">Community Notices & Alerts</h1>
+        <h1 className="title-page">Community Notices & Alerts</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">Official property updates, amenity schedules, and maintenance notices from property management.</p>
       </div>
 
       {/* Filter & Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900/80 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs overflow-x-auto">
+        <div className="segmented overflow-x-auto">
           {['all', 'System', 'Maintenance', 'Policy', 'General'].map((cat) => (
             <button
               key={cat}
               onClick={() => setCategoryFilter(cat)}
-              className={`px-3 py-1.5 rounded-xl font-mono text-xs capitalize btn-press transition-all ${
-                categoryFilter === cat
-                  ? 'bg-brand text-brand-ink font-bold shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
+              className={`tab capitalize ${categoryFilter === cat ? 'is-active' : ''}`}
             >
               {cat}
             </button>
@@ -51,7 +47,7 @@ export const TenantAnnouncementsTab = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search notices..."
-            className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="input w-full pl-9 pr-3"
           />
         </div>
       </div>
@@ -59,14 +55,14 @@ export const TenantAnnouncementsTab = ({
       {/* Notices List */}
       <div className="space-y-4">
         {filtered.length === 0 ? (
-          <div className="p-12 text-center rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-xs font-mono">
+          <div className="card p-12 text-center text-slate-500 dark:text-slate-400 text-xs font-mono">
             No notices match the search criteria.
           </div>
         ) : (
           filtered.map((a) => (
             <div
               key={a.id}
-              className={`p-6 rounded-3xl apple-glass top-shade border transition-all space-y-3 ${
+              className={`card p-6 transition-all space-y-3 ${
                 a.isPinned
                   ? 'border-line-strong bg-surface-sunken'
                   : 'border-slate-200 dark:border-slate-800/80'
@@ -79,7 +75,7 @@ export const TenantAnnouncementsTab = ({
                       <Pin className="w-3 h-3" /> Pinned
                     </span>
                   )}
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                  <span className="badge badge-neutral">
                     {a.category}
                   </span>
                 </div>
@@ -96,7 +92,7 @@ export const TenantAnnouncementsTab = ({
                 </div>
               </div>
 
-              <h3 className="text-lg font-bold font-grotesk text-slate-900 dark:text-white">{a.title}</h3>
+              <h3 className="title-section">{a.title}</h3>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">{a.body}</p>
             </div>
           ))

@@ -96,26 +96,26 @@ export const SessionMonitorTab = () => {
   const getRoleBadge = (role) => {
     switch (role) {
       case 'superadmin':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20">Superadmin</span>;
+        return <span className="badge badge-info">Superadmin</span>;
       case 'landlord':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">Landlord</span>;
+        return <span className="badge badge-info">Landlord</span>;
       case 'tenant':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Tenant</span>;
+        return <span className="badge badge-success">Tenant</span>;
       default:
-        return <span className="px-2 py-0.5 rounded text-[10px] bg-surface-hover text-ink-muted">{role}</span>;
+        return <span className="badge badge-neutral">{role}</span>;
     }
   };
 
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border border-line rounded-3xl p-6 shadow-xl">
+      <div className="card flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
               <Activity className="w-5 h-5" />
             </span>
-            <h2 className="text-xl font-bold font-grotesk text-ink-strong">Live Session & Login Monitor</h2>
+            <h2 className="title-section">Live Session & Login Monitor</h2>
           </div>
           <p className="text-xs text-ink-muted font-sans">
             Real-time telemetry of user logins, authentication events, IP addresses, and active platform sessions.
@@ -123,7 +123,7 @@ export const SessionMonitorTab = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-sunken border border-line text-xs font-mono">
+          <div className="card-inset inline-flex items-center gap-2 px-3 py-1.5 text-xs font-mono">
             <span className={`w-2.5 h-2.5 rounded-full ${streamConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
             <span className={streamConnected ? 'text-emerald-400 font-bold' : 'text-amber-400'}>
               {streamConnected ? 'SSE Live Stream Active' : 'Connecting to Stream...'}
@@ -142,7 +142,7 @@ export const SessionMonitorTab = () => {
               }
             }}
             disabled={exporting}
-            className="btn btn-primary text-xs flex items-center gap-1.5 cursor-pointer"
+            className="btn btn-primary"
           >
             <ArrowUpRight className="w-3.5 h-3.5" />
             {exporting ? 'Exporting…' : 'Export CSV'}
@@ -150,7 +150,7 @@ export const SessionMonitorTab = () => {
 
           <button
             onClick={fetchSessions}
-            className="p-2.5 rounded-xl bg-surface hover:bg-surface-hover text-ink-soft border border-line transition btn-press cursor-pointer"
+            className="btn btn-secondary btn-icon"
             title="Refresh History"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -160,7 +160,7 @@ export const SessionMonitorTab = () => {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 font-mono text-xs">
-        <div className="p-5 rounded-2xl bg-surface border border-line space-y-1.5">
+        <div className="card p-5 space-y-1.5">
           <span className="text-ink-muted text-[10px] uppercase">Currently Active Sessions</span>
           <div className="flex items-baseline gap-2">
             <strong className="text-3xl font-extrabold font-grotesk text-emerald-400">{activeCount}</strong>
@@ -171,7 +171,7 @@ export const SessionMonitorTab = () => {
           <span className="text-ink-muted text-[10px] block">Users actively authenticated</span>
         </div>
 
-        <div className="p-5 rounded-2xl bg-surface border border-line space-y-1.5">
+        <div className="card p-5 space-y-1.5">
           <span className="text-ink-muted text-[10px] uppercase">Total Historical Logins</span>
           <div className="flex items-baseline gap-2">
             <strong className="text-3xl font-extrabold font-grotesk text-indigo-400">{totalCount}</strong>
@@ -179,7 +179,7 @@ export const SessionMonitorTab = () => {
           <span className="text-ink-muted text-[10px] block">Recorded session logs</span>
         </div>
 
-        <div className="p-5 rounded-2xl bg-surface border border-line space-y-1.5">
+        <div className="card p-5 space-y-1.5">
           <span className="text-ink-muted text-[10px] uppercase">Real-Time Event Stream</span>
           <div className="flex items-baseline gap-2">
             <strong className="text-3xl font-extrabold font-grotesk text-purple-400">{liveEvents.length}</strong>
@@ -193,7 +193,7 @@ export const SessionMonitorTab = () => {
       {liveEvents.length > 0 && (
         <div className="bg-surface border border-indigo-500/30 rounded-3xl p-6 shadow-xl space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold font-grotesk text-ink-strong flex items-center gap-2">
+            <h3 className="title-card flex items-center gap-2">
               <Radio className="w-4 h-4 text-emerald-400 animate-pulse" />
               <span>Real-Time Broadcast Ticker</span>
             </h3>
@@ -238,7 +238,7 @@ export const SessionMonitorTab = () => {
       )}
 
       {/* Search & Role Filter */}
-      <div className="flex flex-col sm:flex-row items-center gap-3 bg-surface border border-line rounded-2xl p-4">
+      <div className="card flex flex-col sm:flex-row items-center gap-3 p-4">
         <div className="relative flex-1 w-full">
           <Search className="w-4 h-4 absolute left-3 top-3 text-ink-muted" />
           <input
@@ -246,7 +246,7 @@ export const SessionMonitorTab = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search session logs by email or IP address..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-surface-sunken border border-line text-xs text-ink-strong  focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="input w-full pl-9 pr-3"
           />
         </div>
 
@@ -254,7 +254,7 @@ export const SessionMonitorTab = () => {
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-surface-sunken border border-line text-xs text-ink-soft focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="input"
           >
             <option value="">All Roles</option>
             <option value="superadmin">Superadmin</option>
@@ -265,7 +265,7 @@ export const SessionMonitorTab = () => {
       </div>
 
       {/* Sessions History Table */}
-      <div className="bg-surface border border-line rounded-3xl overflow-hidden shadow-xl">
+      <div className="card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs font-mono">
             <thead className="bg-surface-sunken border-b border-line text-ink-muted uppercase text-[10px] tracking-wider">
@@ -347,7 +347,7 @@ export const SessionMonitorTab = () => {
                           Active
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-surface-hover text-ink-muted">
+                        <span className="badge badge-neutral">
                           Logged Out
                         </span>
                       )}
@@ -369,14 +369,14 @@ export const SessionMonitorTab = () => {
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="px-3 py-1 rounded-lg bg-surface-hover text-ink-soft disabled:opacity-40 cursor-pointer"
+                className="btn btn-secondary btn-sm"
               >
                 Previous
               </button>
               <button
                 onClick={() => setPage((p) => p + 1)}
                 disabled={page * limit >= totalCount}
-                className="px-3 py-1 rounded-lg bg-surface-hover text-ink-soft disabled:opacity-40 cursor-pointer"
+                className="btn btn-secondary btn-sm"
               >
                 Next
               </button>

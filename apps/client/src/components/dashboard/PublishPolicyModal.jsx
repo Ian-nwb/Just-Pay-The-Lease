@@ -60,11 +60,11 @@ export const PublishPolicyModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/70 backdrop-blur-md animate-fadeIn overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-slate-950/60 backdrop-blur-sm">
       
       {/* Modal Container */}
       <div 
-        className="w-full max-w-lg bg-white dark:bg-surface rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800/90 overflow-hidden apple-glass top-shade my-auto transition-all"
+        className="card-pop w-full max-w-lg overflow-hidden my-auto transition-all"
         onClick={(e) => e.stopPropagation()}
       >
         
@@ -79,7 +79,7 @@ export const PublishPolicyModal = ({
                 <FileCheck className="w-3 h-3" />
                 <span>Landlord Document Publisher</span>
               </div>
-              <h2 className="text-xl font-extrabold font-grotesk text-slate-900 dark:text-white mt-0.5">
+              <h2 className="title-section mt-0.5">
                 Publish Building Policy & Rules
               </h2>
             </div>
@@ -88,7 +88,7 @@ export const PublishPolicyModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors btn-press"
+            className="btn btn-ghost btn-icon"
           >
             <X className="w-5 h-5" />
           </button>
@@ -100,7 +100,7 @@ export const PublishPolicyModal = ({
           
           {/* Document Title */}
           <div className="space-y-1">
-            <label className="block text-slate-700 dark:text-slate-300 font-bold font-grotesk">
+            <label className="label">
               Document Title <span className="text-rose-500">*</span>
             </label>
             <input
@@ -109,19 +109,19 @@ export const PublishPolicyModal = ({
               value={docTitle}
               onChange={(e) => setDocTitle(e.target.value)}
               placeholder="e.g. Building_House_Rules_v4_2026"
-              className="w-full bg-slate-50 dark:bg-surface-hover border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 font-mono text-xs"
+              className="input w-full"
             />
           </div>
 
           {/* Document Type Dropdown */}
           <div className="space-y-1">
-            <label className="block text-slate-700 dark:text-slate-300 font-bold font-grotesk">
+            <label className="label">
               Policy Classification <span className="text-rose-500">*</span>
             </label>
             <select
               value={docType}
               onChange={(e) => setDocType(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-surface-hover border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 font-mono text-xs"
+              className="input w-full"
             >
               <option value="House Rules">Building House Rules & Bylaws</option>
               <option value="Lease Addendum">Standard Lease Addendum</option>
@@ -133,13 +133,13 @@ export const PublishPolicyModal = ({
 
           {/* Target Audience Scope */}
           <div className="space-y-1">
-            <label className="block text-slate-700 dark:text-slate-300 font-bold font-grotesk">
+            <label className="label">
               Publishing Scope
             </label>
             <select
               value={targetScope}
               onChange={(e) => setTargetScope(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-surface-hover border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 font-mono text-xs"
+              className="input w-full"
             >
               <option value="all">All my active properties</option>
               {properties.map(p => (
@@ -150,7 +150,7 @@ export const PublishPolicyModal = ({
 
           {/* Drag & Drop File Zone */}
           <div className="space-y-1">
-            <label className="block text-slate-700 dark:text-slate-300 font-bold font-grotesk">
+            <label className="label">
               Attach PDF (max 15 MB) <span className="text-rose-500">*</span>
             </label>
             
@@ -189,7 +189,7 @@ export const PublishPolicyModal = ({
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); setSelectedFile(null); }}
-                    className="p-1 text-slate-400 hover:text-rose-500 shrink-0"
+                    className="btn btn-ghost btn-sm btn-icon shrink-0"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -214,7 +214,7 @@ export const PublishPolicyModal = ({
 
           {/* Description & Executive Summary */}
           <div className="space-y-1">
-            <label className="block text-slate-700 dark:text-slate-300 font-bold font-grotesk">
+            <label className="label">
               Summary / Implementation Notes <span className="text-slate-400 font-normal">(Optional)</span>
             </label>
             <textarea
@@ -222,7 +222,7 @@ export const PublishPolicyModal = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Effective starting September 1st, 2026. Applies to all residential units."
-              className="w-full bg-slate-50 dark:bg-surface-hover border border-slate-300 dark:border-slate-800 rounded-xl p-2.5 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 font-mono text-xs"
+              className="input w-full"
             />
           </div>
 
@@ -231,7 +231,7 @@ export const PublishPolicyModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-grotesk font-semibold text-xs btn-press"
+              className="btn btn-secondary"
             >
               Cancel
             </button>
@@ -239,7 +239,7 @@ export const PublishPolicyModal = ({
             <button
               type="submit"
               disabled={isSubmitting || !docTitle.trim() || !selectedFile}
-              className="btn btn-brand btn-icon px-6 py-2.5 font-grotesk text-xs flex items-center gap-2"
+              className="btn btn-brand"
             >
               {isSubmitting ? (
                 <>

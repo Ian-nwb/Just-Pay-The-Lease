@@ -37,7 +37,7 @@ export const MobileNavDrawer = ({
       {/* ─── BACKDROP ─── */}
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-200"
+        className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
         aria-hidden="true"
       />
 
@@ -64,7 +64,7 @@ export const MobileNavDrawer = ({
               )}
             </div>
             <div className="overflow-hidden">
-              <h3 className="text-sm font-bold font-grotesk text-slate-900 dark:text-white truncate">
+              <h3 className="title-card truncate">
                 {displayName}
               </h3>
               <p className="text-xs font-mono text-indigo-600 dark:text-indigo-400 truncate">
@@ -75,7 +75,7 @@ export const MobileNavDrawer = ({
 
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white btn-press shrink-0"
+            className="btn btn-ghost btn-icon shrink-0"
             aria-label="Close sheet"
           >
             <X className="w-4 h-4" />
@@ -95,14 +95,7 @@ export const MobileNavDrawer = ({
                   onSelect(item.key);
                   onClose();
                 }}
-                className={`
-                  w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-semibold
-                  transition-all duration-150 active:scale-98 select-none btn-press
-                  ${isActive
-                    ? 'bg-brand text-brand-ink shadow-md'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60'
-                  }
-                `}
+                className={`nav-item w-full ${isActive ? 'is-active' : ''}`}
               >
                 <div className="flex items-center gap-3">
                   <div className={`p-2 rounded-xl ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'}`}>
@@ -127,14 +120,14 @@ export const MobileNavDrawer = ({
         {/* ─── FOOTER CONTROLS ─── */}
         <div className="p-4 border-t border-slate-100 dark:border-slate-800/80 space-y-2 bg-slate-50/50 dark:bg-surface pb-[max(env(safe-area-inset-bottom,0px),16px)]">
           {/* Quick Theme Toggle */}
-          <div className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+          <div className="card flex items-center justify-between px-3.5 py-2.5">
             <span className="text-xs font-semibold font-grotesk text-slate-700 dark:text-slate-300 flex items-center gap-2">
               {theme === 'dark' ? <Moon className="w-4 h-4 text-indigo-400" /> : <Sun className="w-4 h-4 text-amber-500" />}
               Appearance
             </span>
             <button
               onClick={toggleTheme}
-              className="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono font-bold text-slate-700 dark:text-slate-200 btn-press"
+              className="btn btn-secondary btn-sm"
             >
               {theme === 'dark' ? 'Dark' : 'Light'}
             </button>
@@ -146,7 +139,7 @@ export const MobileNavDrawer = ({
               onClose();
               onLogout();
             }}
-            className="btn btn-danger-soft w-full flex items-center justify-center gap-2 font-grotesk text-xs"
+            className="btn btn-danger-soft w-full"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign Out</span>

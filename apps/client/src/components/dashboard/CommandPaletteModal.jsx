@@ -73,12 +73,12 @@ export const CommandPaletteModal = ({
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
         onClick={onClose}
       />
 
       {/* Modal Container */}
-      <div className="relative w-full max-w-xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl z-10 overflow-hidden top-shade modal-enter modal-enter-active">
+      <div className="card-pop modal-enter modal-enter-active relative w-full max-w-xl z-10 overflow-hidden">
         
         {/* Search Input Box */}
         <div className="flex items-center px-4 py-3.5 border-b border-slate-200 dark:border-slate-800">
@@ -96,7 +96,7 @@ export const CommandPaletteModal = ({
           />
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white btn-press"
+            className="btn btn-ghost btn-sm btn-icon"
           >
             <X className="w-4 h-4" />
           </button>
@@ -133,7 +133,7 @@ export const CommandPaletteModal = ({
                     <div>
                       <div className="text-xs font-bold font-grotesk flex items-center gap-2">
                         <span>{item.title}</span>
-                        <span className="text-xs font-mono px-1.5 py-0.2 rounded bg-slate-200/60 dark:bg-slate-800 text-slate-500 uppercase">
+                        <span className="badge badge-neutral">
                           {item.type}
                         </span>
                       </div>

@@ -195,7 +195,7 @@ export const PricingSection = ({ onNavigate = () => {} }) => {
                 <button
                   type="button"
                   disabled
-                  className="w-full py-3.5 px-4 rounded-xl font-grotesk font-bold text-xs sm:text-sm bg-slate-200 dark:bg-white/[0.06] text-slate-400 dark:text-slate-500 cursor-not-allowed border border-slate-300/40 dark:border-white/5"
+                  className="btn btn-secondary w-full"
                 >
                   {tier.cta}
                 </button>
@@ -203,7 +203,7 @@ export const PricingSection = ({ onNavigate = () => {} }) => {
                 <button
                   type="button"
                   onClick={() => onNavigate('/register')}
-                  className={`l-btn w-full ${tier.recommended ? 'l-btn-primary' : 'l-btn-secondary'}`}
+                  className={`btn w-full ${tier.recommended ? 'btn-brand' : 'btn-secondary'}`}
                 >
                   <span>{tier.cta}</span>
                 </button>

@@ -181,20 +181,20 @@ export const UserManagementTab = () => {
       case 'tenant':
         return <span className="badge badge-success">Tenant</span>;
       default:
-        return <span className="px-2.5 py-0.5 rounded-full text-[10px] bg-surface-hover text-ink-soft">{role}</span>;
+        return <span className="badge badge-neutral">{role}</span>;
     }
   };
 
   return (
     <div className="space-y-6">
       {/* Top Banner & Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border border-line rounded-3xl p-6 shadow-xl">
+      <div className="card flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
               <Users className="w-5 h-5" />
             </span>
-            <h2 className="text-xl font-bold font-grotesk text-ink-strong">Platform Users Registry</h2>
+            <h2 className="title-section">Platform Users Registry</h2>
           </div>
           <p className="text-xs text-ink-muted font-sans">
             Direct database CRUD for Landlords, Tenants, and Superadmins.
@@ -204,14 +204,14 @@ export const UserManagementTab = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={fetchUsersData}
-            className="p-2.5 rounded-xl bg-surface hover:bg-surface-hover text-ink-soft border border-line transition btn-press cursor-pointer"
+            className="btn btn-secondary btn-icon"
             title="Refresh Users"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
           <button
             onClick={openCreateModal}
-            className="btn btn-primary font-grotesk text-xs flex items-center gap-2 cursor-pointer"
+            className="btn btn-primary"
           >
             <UserPlus className="w-4 h-4" />
             <span>Create User</span>
@@ -226,7 +226,7 @@ export const UserManagementTab = () => {
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
-          <button onClick={() => setError('')} className="cursor-pointer text-ink-muted hover:text-ink-strong">
+          <button onClick={() => setError('')} className="btn btn-ghost btn-icon">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -238,14 +238,14 @@ export const UserManagementTab = () => {
             <Check className="w-4 h-4 shrink-0" />
             <span>{successMsg}</span>
           </div>
-          <button onClick={() => setSuccessMsg('')} className="cursor-pointer text-ink-muted hover:text-ink-strong">
+          <button onClick={() => setSuccessMsg('')} className="btn btn-ghost btn-icon">
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
       {/* Filter Toolbar */}
-      <div className="flex flex-col sm:flex-row items-center gap-3 bg-surface border border-line rounded-2xl p-4">
+      <div className="card flex flex-col sm:flex-row items-center gap-3 p-4">
         <div className="relative flex-1 w-full">
           <Search className="w-4 h-4 absolute left-3 top-3 text-ink-muted" />
           <input
@@ -253,7 +253,7 @@ export const UserManagementTab = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search users by name, email, or phone number..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-surface-sunken border border-line text-xs text-ink-strong  focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="input w-full pl-9 pr-3"
           />
         </div>
 
@@ -261,7 +261,7 @@ export const UserManagementTab = () => {
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-surface-sunken border border-line text-xs text-ink-soft focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="input"
           >
             <option value="all">All Roles</option>
             <option value="landlord">Landlords</option>
@@ -272,7 +272,7 @@ export const UserManagementTab = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-surface-sunken border border-line text-xs text-ink-soft focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="input"
           >
             <option value="all">All Statuses</option>
             <option value="active">Active</option>
@@ -282,7 +282,7 @@ export const UserManagementTab = () => {
       </div>
 
       {/* Users Table */}
-      <div className="bg-surface border border-line rounded-3xl overflow-hidden shadow-xl">
+      <div className="card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs font-mono">
             <thead className="bg-surface-sunken border-b border-line text-ink-muted uppercase text-[10px] tracking-wider">
@@ -379,7 +379,7 @@ export const UserManagementTab = () => {
                       <div className="inline-flex items-center gap-2">
                         <button
                           onClick={() => openEditModal(u)}
-                          className="p-1.5 rounded-lg bg-surface-hover hover:bg-slate-700 text-indigo-400 transition cursor-pointer"
+                          className="btn btn-ghost btn-sm btn-icon"
                           title="Edit User"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
@@ -387,7 +387,7 @@ export const UserManagementTab = () => {
                         <button
                           onClick={() => handleToggleActive(u)}
                           disabled={changingStatusId === u._id}
-                          className="p-1.5 rounded-lg bg-surface-hover hover:bg-amber-900/40 text-amber-300 transition cursor-pointer disabled:opacity-50"
+                          className="btn btn-ghost btn-sm btn-icon"
                           title={u.status === 'active' ? 'Suspend User' : 'Reactivate User'}
                         >
                           {u.status === 'active' ? <Power className="w-3.5 h-3.5" /> : <RotateCcw className="w-3.5 h-3.5" />}
@@ -395,7 +395,7 @@ export const UserManagementTab = () => {
                         <button
                           onClick={() => handleDelete(u)}
                           disabled={changingStatusId === u._id || u.role === 'superadmin'}
-                          className="p-1.5 rounded-lg bg-surface-hover hover:bg-red-900/40 text-red-300 transition cursor-pointer disabled:opacity-50"
+                          className="btn btn-ghost btn-ghost-danger btn-sm btn-icon"
                           title={u.role === 'superadmin' ? 'Superadmin accounts cannot be deleted here' : 'Permanently delete user'}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -412,16 +412,16 @@ export const UserManagementTab = () => {
 
       {/* Create / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-surface border border-line rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+          <div className="card-pop max-w-lg w-full p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <h3 className="text-base font-bold font-grotesk text-ink-strong flex items-center gap-2">
+              <h3 className="title-card flex items-center gap-2">
                 <User className="w-4 h-4 text-indigo-400" />
                 <span>{editingUser ? 'Edit Platform User' : 'Create New User'}</span>
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-1 rounded-lg text-ink-muted hover:text-ink-strong cursor-pointer"
+                className="btn btn-ghost btn-sm btn-icon"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -430,62 +430,62 @@ export const UserManagementTab = () => {
             <form onSubmit={handleSubmit} className="space-y-4 text-xs font-mono">
               <div className="grid grid-cols-1 gap-3">
                 <div className="space-y-1">
-                  <label className="text-ink-muted block font-semibold">First Name</label>
+                  <label className="label">First Name</label>
                   <input
                     type="text"
                     required
                     value={formData.firstName}
                     onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
                     placeholder="John"
-                    className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong  focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="input w-full"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-ink-muted block font-semibold">Last Name</label>
+                  <label className="label">Last Name</label>
                   <input
                     type="text"
                     required
                     value={formData.lastName}
                     onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
                     placeholder="Doe"
-                    className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong  focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="input w-full"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-ink-muted block font-semibold">Email Address</label>
+                  <label className="label">Email Address</label>
                   <input
                     type="email"
                     required
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="john@example.com"
-                    className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong  focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="input w-full"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-ink-muted block font-semibold">Phone Number</label>
+                  <label className="label">Phone Number</label>
                   <input
                     type="text"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="+1 555-0199"
-                    className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong  focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="input w-full"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-ink-muted block font-semibold">Role</label>
+                  <label className="label">Role</label>
                   <select
                     value={formData.role}
                     onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="input w-full"
                   >
                     <option value="landlord">Landlord</option>
                     <option value="tenant">Tenant</option>
@@ -497,11 +497,11 @@ export const UserManagementTab = () => {
 
               {formData.role === 'tenant' && (
                 <div className="space-y-1">
-                  <label className="text-ink-muted block font-semibold">Assign Landlord (for Tenant)</label>
+                  <label className="label">Assign Landlord (for Tenant)</label>
                   <select
                     value={formData.landlord}
                     onChange={(e) => setFormData({ ...formData, landlord: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="input w-full"
                   >
                     <option value="">No Landlord Assigned</option>
                     {landlordsList.map((l) => (
@@ -514,7 +514,7 @@ export const UserManagementTab = () => {
               )}
 
               <div className="space-y-1">
-                <label className="text-ink-muted block font-semibold">
+                <label className="label">
                   {editingUser ? 'New Password (leave blank to keep current)' : 'Password'}
                 </label>
                 <input
@@ -523,7 +523,7 @@ export const UserManagementTab = () => {
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   placeholder={editingUser ? '••••••••' : 'Min. 8 chars, 1 number'}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong  focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="input w-full"
                 />
               </div>
 
@@ -531,14 +531,14 @@ export const UserManagementTab = () => {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-surface-hover hover:bg-slate-700 text-ink-soft font-semibold cursor-pointer"
+                  className="btn btn-secondary"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="btn btn-primary font-grotesk cursor-pointer"
+                  className="btn btn-primary"
                 >
                   {submitting ? 'Saving...' : editingUser ? 'Save Changes' : 'Create User'}
                 </button>

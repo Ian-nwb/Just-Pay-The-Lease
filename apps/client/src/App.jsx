@@ -81,7 +81,7 @@ class ErrorBoundary extends Component {
       return (
         <div className="min-h-screen bg-slate-950 text-white p-8 flex flex-col items-center justify-center space-y-4">
           <div className="p-6 max-w-xl w-full bg-slate-900 border border-rose-500/30 rounded-2xl space-y-3">
-            <h2 className="text-xl font-bold text-rose-400 font-mono">⚠️ Runtime UI Error Detected</h2>
+            <h2 className="title-section text-rose-400">⚠️ Runtime UI Error Detected</h2>
             <p className="text-xs text-slate-300 font-mono leading-relaxed">
               {this.state.error?.toString()}
             </p>
@@ -93,7 +93,7 @@ class ErrorBoundary extends Component {
                 this.setState({ hasError: false, error: null });
                 window.location.href = '/dashboard';
               }}
-              className="btn btn-brand font-mono text-xs"
+              className="btn btn-brand"
             >
               Reload Dashboard View
             </button>
@@ -264,7 +264,7 @@ function AppRouter() {
             </svg>
           </div>
           <div className="space-y-2">
-            <span className="badge badge-warning font-mono uppercase tracking-wider">
+            <span className="badge badge-warning">
               System Lockdown
             </span>
             <h1 className="text-xl font-extrabold font-grotesk tracking-tight text-white">
@@ -277,7 +277,7 @@ function AppRouter() {
           <div className="pt-2">
             <button
               onClick={() => window.location.reload()}
-              className="btn btn-brand w-full font-mono text-xs cursor-pointer"
+              className="btn btn-brand w-full"
             >
               Check Again / Retry Connection
             </button>
@@ -314,7 +314,7 @@ function AppRouter() {
         <button
           type="button"
           onClick={() => navigate('/preview')}
-          className="btn btn-secondary btn-sm fixed bottom-20 left-3 z-[80] shadow-md md:bottom-4"
+          className="btn btn-secondary btn-sm fixed bottom-20 left-3 z-[80] md:bottom-4"
         >
           Switch account
         </button>

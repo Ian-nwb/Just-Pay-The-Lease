@@ -468,17 +468,17 @@ export const AddTenantModal = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
         onClick={onClose}
       />
 
       {/* Modal Card */}
-      <div className="relative w-full max-w-lg bg-white dark:bg-surface border border-slate-200 dark:border-slate-800/90 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 my-8">
+      <div className="card-pop relative w-full max-w-lg p-6 sm:p-8 z-10 my-8">
         
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center border border-slate-200 dark:border-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="btn btn-ghost btn-icon absolute top-4 right-4"
           aria-label="Close dialog"
         >
           <X className="w-4 h-4" />
@@ -492,7 +492,7 @@ export const AddTenantModal = ({
                 <UserPlus className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-xl font-bold font-grotesk text-slate-900 dark:text-white">
+                <h2 className="title-section">
                   {activeTab === 'existing' ? 'Assign Tenant to Unit' : 'Create New Tenant'}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -504,32 +504,22 @@ export const AddTenantModal = ({
             </div>
 
             {/* Tab Switcher: Existing Accounts vs Create New */}
-            <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-surface-sunken rounded-2xl mb-5 border border-slate-200 dark:border-slate-800">
+            <div className="segmented grid grid-cols-2 mb-5">
               <button
                 type="button"
                 onClick={() => { setActiveTab('existing'); setErrorMessage(null); }}
-                className={`py-2 px-3 text-xs font-bold font-grotesk rounded-xl transition-all flex items-center justify-center gap-2 ${
-                  activeTab === 'existing'
-                    ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200/80 dark:border-slate-700/80'
-                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-                }`}
+                className={`tab min-w-0 ${activeTab === 'existing' ? 'is-active' : ''}`}
               >
                 <Users className="w-3.5 h-3.5" />
-                <span>Existing / Pre-added</span>
+                <span className="truncate">Existing / Pre-added</span>
                 {preAddedTenants.length > 0 && (
-                  <span className="badge badge-info font-mono">
-                    {preAddedTenants.length}
-                  </span>
+                  <span>({preAddedTenants.length})</span>
                 )}
               </button>
               <button
                 type="button"
                 onClick={() => { setActiveTab('new'); setErrorMessage(null); }}
-                className={`py-2 px-3 text-xs font-bold font-grotesk rounded-xl transition-all flex items-center justify-center gap-2 ${
-                  activeTab === 'new'
-                    ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200/80 dark:border-slate-700/80'
-                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-                }`}
+                className={`tab min-w-0 ${activeTab === 'new' ? 'is-active' : ''}`}
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>+ Create New</span>
@@ -555,13 +545,13 @@ export const AddTenantModal = ({
               {activeTab === 'existing' && (
                 <div className="space-y-3">
                   <div>
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                    <label className="label">
                       Choose Created or Pre-added Tenant *
                     </label>
                     <select
                       value={selectedTenantId}
                       onChange={(e) => setSelectedTenantId(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="input w-full"
                     >
                       <option value="">-- Select an account --</option>
                       {preAddedTenants.length > 0 && (
@@ -616,7 +606,7 @@ export const AddTenantModal = ({
                 <div className="space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div>
-                      <label htmlFor="tenant-firstName" className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 block">
+                      <label htmlFor="tenant-firstName" className="label">
                         First name *
                       </label>
                       <input
@@ -626,7 +616,7 @@ export const AddTenantModal = ({
                         onChange={(e) => handleTextChange('firstName', e.target.value)}
                         onBlur={() => handleBlur('firstName')}
                         placeholder="e.g. Alex"
-                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="input w-full"
                       />
                       {touched.firstName && errors.firstName && (
                         <p className="text-xs text-rose-500 mt-1">{errors.firstName}</p>
@@ -634,7 +624,7 @@ export const AddTenantModal = ({
                     </div>
 
                     <div>
-                      <label htmlFor="tenant-middleName" className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 block">
+                      <label htmlFor="tenant-middleName" className="label">
                         Middle <span className="text-slate-400 font-normal">(Opt)</span>
                       </label>
                       <input
@@ -643,12 +633,12 @@ export const AddTenantModal = ({
                         value={middleName}
                         onChange={(e) => handleTextChange('middleName', e.target.value)}
                         placeholder="e.g. M."
-                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="input w-full"
                       />
                     </div>
 
                     <div>
-                      <label htmlFor="tenant-lastName" className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 block">
+                      <label htmlFor="tenant-lastName" className="label">
                         Last name *
                       </label>
                       <input
@@ -658,7 +648,7 @@ export const AddTenantModal = ({
                         onChange={(e) => handleTextChange('lastName', e.target.value)}
                         onBlur={() => handleBlur('lastName')}
                         placeholder="e.g. Vance"
-                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="input w-full"
                       />
                       {touched.lastName && errors.lastName && (
                         <p className="text-xs text-rose-500 mt-1">{errors.lastName}</p>
@@ -667,7 +657,7 @@ export const AddTenantModal = ({
                   </div>
 
                   <div>
-                    <label htmlFor="tenant-email" className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 block">
+                    <label htmlFor="tenant-email" className="label">
                       Tenant Email Address * <span className="text-slate-400 font-normal">(Login & Credentials will be sent here)</span>
                     </label>
                     <div className="relative">
@@ -679,7 +669,7 @@ export const AddTenantModal = ({
                         onChange={(e) => handleTextChange('tenantEmail', e.target.value)}
                         onBlur={() => handleBlur('tenantEmail')}
                         placeholder="e.g. resident@gmail.com"
-                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="input w-full pl-9 pr-3"
                       />
                     </div>
                     {touched.tenantEmail && errors.tenantEmail && (
@@ -688,7 +678,7 @@ export const AddTenantModal = ({
                   </div>
 
                   <div>
-                    <label htmlFor="tenant-phone" className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 block">
+                    <label htmlFor="tenant-phone" className="label">
                       Phone Number <span className="text-slate-400 font-normal">(Optional)</span>
                     </label>
                     <div className="flex gap-2">
@@ -712,7 +702,7 @@ export const AddTenantModal = ({
                           setTenantPhone(tenantDialCode + ' ' + local);
                         }}
                         placeholder="912 345 6789"
-                        className="flex-1 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="input flex-1"
                       />
                     </div>
                   </div>
@@ -724,7 +714,7 @@ export const AddTenantModal = ({
               {/* ───────────────────────────────────────────────────── */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="label">
                     Property *
                   </label>
                   <div className="relative">
@@ -732,7 +722,7 @@ export const AddTenantModal = ({
                     <select
                       value={selectedPropertyId}
                       onChange={(e) => handlePropertyChange(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="input w-full pl-9 pr-3"
                     >
                       {properties.filter((p) => p.status !== 'inactive').map((p) => {
                         const pId = p.id || p._id;
@@ -747,7 +737,7 @@ export const AddTenantModal = ({
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="label">
                     Unit Assignment *
                   </label>
                   <div className="relative">
@@ -755,7 +745,7 @@ export const AddTenantModal = ({
                     <select
                       value={isPreAdd ? 'pre_add_unassigned' : selectedUnitId}
                       onChange={(e) => handleUnitChange(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="input w-full pl-9 pr-3"
                     >
                       <option value="">Select vacant unit...</option>
                       {vacantUnits.map((u) => {
@@ -786,7 +776,7 @@ export const AddTenantModal = ({
                 <>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                      <label className="label">
                         Monthly Rent (₱) *
                       </label>
                       <div className="relative">
@@ -798,13 +788,13 @@ export const AddTenantModal = ({
                           onKeyDown={(e) => handleNumericKeyDown(e, true)}
                           onChange={(e) => setMonthlyRent(onlyDecimal(e.target.value))}
                           placeholder="e.g. 2400"
-                          className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          className="input w-full pl-9 pr-3"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                      <label className="label">
                         Lease Start Date *
                       </label>
                       <div className="relative">
@@ -813,7 +803,7 @@ export const AddTenantModal = ({
                           type="date"
                           value={leaseStart}
                           onChange={(e) => handleStartDateChange(e.target.value)}
-                          className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          className="input w-full pl-9 pr-3"
                         />
                       </div>
                     </div>
@@ -841,11 +831,7 @@ export const AddTenantModal = ({
                           key={preset.months}
                           type="button"
                           onClick={() => handleDurationPreset(preset.months)}
-                          className={`py-1.5 px-2 text-center rounded-xl text-xs font-semibold transition-all border ${
-                            durationMonths === preset.months
-                              ? 'bg-brand text-brand-ink border-brand shadow-sm'
-                              : 'bg-slate-50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
-                          }`}
+                          className={`option ${durationMonths === preset.months ? 'is-active' : ''}`}
                         >
                           {preset.label}
                         </button>
@@ -855,7 +841,7 @@ export const AddTenantModal = ({
 
                   {/* Expiration Date Input */}
                   <div>
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                    <label className="label">
                       Lease Expiration Date *
                     </label>
                     <div className="relative">
@@ -864,7 +850,7 @@ export const AddTenantModal = ({
                         type="date"
                         value={leaseEnd}
                         onChange={(e) => handleEndDateChange(e.target.value)}
-                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="input w-full pl-9 pr-3"
                       />
                     </div>
                   </div>
@@ -891,14 +877,14 @@ export const AddTenantModal = ({
                   )}
 
                   {/* Tenant Vehicle Section */}
-                  <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-3">
+                  <div className="card-inset p-3.5 space-y-3">
                     <label className="flex items-center justify-between cursor-pointer">
                       <div className="flex items-center gap-2">
                         <input
                           type="checkbox"
                           checked={hasVehicle}
                           onChange={(e) => setHasVehicle(e.target.checked)}
-                          className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-700 cursor-pointer"
+                          className="checkbox"
                         />
                         <span className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
                           <Car className="w-3.5 h-3.5 text-indigo-500" />
@@ -915,7 +901,7 @@ export const AddTenantModal = ({
                     {hasVehicle && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-200 dark:border-slate-800">
                         <div>
-                          <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">
+                          <label className="label">
                             Vehicle Make & Model
                           </label>
                           <input
@@ -923,11 +909,11 @@ export const AddTenantModal = ({
                             value={vehicleMake}
                             onChange={(e) => setVehicleMake(e.target.value)}
                             placeholder="e.g. Toyota Corolla (Silver)"
-                            className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            className="input w-full"
                           />
                         </div>
                         <div>
-                          <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">
+                          <label className="label">
                             License Plate #
                           </label>
                           <input
@@ -935,7 +921,7 @@ export const AddTenantModal = ({
                             value={vehiclePlate}
                             onChange={(e) => setVehiclePlate(e.target.value)}
                             placeholder="e.g. 7XYZ890"
-                            className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+                            className="input w-full"
                           />
                         </div>
                       </div>
@@ -943,14 +929,14 @@ export const AddTenantModal = ({
                   </div>
 
                   {/* Assigned Parking Section */}
-                  <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-3">
+                  <div className="card-inset p-3.5 space-y-3">
                     <label className="flex items-center justify-between cursor-pointer">
                       <div className="flex items-center gap-2">
                         <input
                           type="checkbox"
                           checked={hasParking}
                           onChange={(e) => setHasParking(e.target.checked)}
-                          className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-700 cursor-pointer"
+                          className="checkbox"
                         />
                         <span className="text-xs font-semibold text-slate-900 dark:text-white">
                           Assign Parking Space (+ Monthly Fee)
@@ -966,7 +952,7 @@ export const AddTenantModal = ({
                     {hasParking && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-200 dark:border-slate-800">
                         <div>
-                          <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">
+                          <label className="label">
                             Parking Bay / Slot
                           </label>
                           <input
@@ -974,11 +960,11 @@ export const AddTenantModal = ({
                             value={parkingSpot}
                             onChange={(e) => setParkingSpot(e.target.value)}
                             placeholder="e.g. Bay #14B (L2)"
-                            className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            className="input w-full"
                           />
                         </div>
                         <div>
-                          <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">
+                          <label className="label">
                             Monthly Parking Fee (₱)
                           </label>
                           <input
@@ -988,7 +974,7 @@ export const AddTenantModal = ({
                             onKeyDown={(e) => handleNumericKeyDown(e, true)}
                             onChange={(e) => setParkingFee(onlyDecimal(e.target.value))}
                             placeholder="150"
-                            className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            className="input w-full"
                           />
                         </div>
                       </div>
@@ -1002,14 +988,14 @@ export const AddTenantModal = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="btn btn-secondary text-xs border"
+                  className="btn btn-secondary"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting || (activeTab === 'existing' && (!selectedTenantId || !selectedUnitId))}
-                  className="btn btn-primary text-xs font-grotesk flex items-center gap-2 active:scale-95"
+                  className="btn btn-primary"
                 >
                   {isSubmitting ? (
                     <>
@@ -1034,13 +1020,13 @@ export const AddTenantModal = ({
             </div>
 
             <div>
-              <h3 className="text-xl font-bold font-grotesk text-slate-900 dark:text-white">Resident Account Created!</h3>
+              <h3 className="title-section">Resident Account Created!</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto">
                 A welcome email with login credentials was sent to <strong className="text-slate-800 dark:text-slate-200">{successData.tenant.email}</strong>.
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-left space-y-3">
+            <div className="card-inset p-4 text-left space-y-3">
               <div>
                 <span className="text-xs text-slate-400 uppercase font-mono tracking-wider block">Resident Name</span>
                 <span className="text-xs font-bold text-slate-900 dark:text-white">{successData.tenant.name}</span>
@@ -1058,7 +1044,7 @@ export const AddTenantModal = ({
                   <button
                     type="button"
                     onClick={handleCopyPassword}
-                    className="px-3 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-all"
+                    className="btn btn-secondary btn-sm"
                   >
                     {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copied ? 'Copied' : 'Copy'}</span>
@@ -1070,7 +1056,7 @@ export const AddTenantModal = ({
             <button
               type="button"
               onClick={handleDone}
-              className="btn btn-brand w-full font-grotesk text-xs"
+              className="btn btn-brand w-full"
             >
               Done & Return to Dashboard
             </button>

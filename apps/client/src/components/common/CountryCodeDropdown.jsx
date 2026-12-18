@@ -66,13 +66,8 @@ export const CountryCodeDropdown = ({
         id={id}
         disabled={disabled}
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`h-full flex items-center gap-1.5 px-3 py-3 rounded-2xl border transition-all duration-150 ${
-          error
-            ? 'border-rose-500'
-            : isOpen
-            ? 'border-indigo-500 ring-2 ring-indigo-500/20'
-            : 'border-slate-300 dark:border-slate-800 hover:border-indigo-500/50'
-        } bg-white dark:bg-surface text-xs font-semibold text-slate-800 dark:text-white shadow-sm disabled:opacity-50 cursor-pointer`}
+        aria-invalid={error ? 'true' : undefined}
+        className={`input h-full flex items-center gap-1.5 ${isOpen ? 'is-active' : ''}`}
         aria-label="Select Country Phone Code"
         aria-expanded={isOpen}
       >
@@ -89,7 +84,7 @@ export const CountryCodeDropdown = ({
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute top-full left-0 mt-1.5 z-50 w-72 sm:w-80 bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-xl animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="card-pop absolute top-full left-0 mt-1.5 z-50 w-72 sm:w-80 overflow-hidden backdrop-blur-xl animate-in fade-in slide-in-from-top-2 duration-150">
           {/* Search Header */}
           <div className="p-2 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/50">
             <div className="relative">
@@ -100,13 +95,13 @@ export const CountryCodeDropdown = ({
                 placeholder="Search country or code..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-8 pr-7 py-1.5 text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:border-indigo-500"
+                className="input input-sm w-full pl-8 pr-7"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2 top-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className="btn btn-ghost btn-sm btn-icon absolute right-2 top-2"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>

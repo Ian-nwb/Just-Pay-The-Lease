@@ -75,7 +75,7 @@ export default function DevPreviewPage({ onNavigate }) {
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-3">
             <AppBrand label="Local preview" />
-            <h1 className="text-2xl font-semibold tracking-tight text-ink-strong">Open the app as anyone</h1>
+            <h1 className="title-page">Open the app as anyone</h1>
             <p className="max-w-xl text-sm text-ink-muted">
               One click signs in with a seeded demo account and opens its home page. Use the
               “Switch account” button at the bottom left to come back here. This page only exists on the local dev server.
@@ -90,7 +90,7 @@ export default function DevPreviewPage({ onNavigate }) {
 
         {GROUPS.map((group) => (
           <section key={group.title} className="space-y-3">
-            <h2 className="text-sm font-semibold text-ink-strong">{group.title}</h2>
+            <h2 className="title-card">{group.title}</h2>
             <div className="grid gap-2 sm:grid-cols-2">
               {group.accounts.map((account) => (
                 <button
@@ -112,7 +112,7 @@ export default function DevPreviewPage({ onNavigate }) {
         ))}
 
         <section className="space-y-3">
-          <h2 className="text-sm font-semibold text-ink-strong">Public pages</h2>
+          <h2 className="title-card">Public pages</h2>
           <div className="flex flex-wrap gap-2">
             {PUBLIC_PAGES.map(([path, label]) => (
               <button key={path} type="button" onClick={() => openPublic(path)} className="btn btn-secondary btn-sm">{label}</button>

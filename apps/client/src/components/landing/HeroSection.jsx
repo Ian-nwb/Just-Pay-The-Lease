@@ -99,10 +99,10 @@ export const HeroSection = ({ onGetStarted = () => {}, onResidentPortal = () => 
           JPTL gives landlords a live view of occupancy, rent collected and open repairs, and gives residents one portal to pay, sign and report issues.
         </p>
         <div className="landing-rise mt-9 flex flex-wrap items-center gap-3" style={{ animationDelay: '160ms' }}>
-          <button type="button" onClick={onGetStarted} className="l-btn l-btn-primary">
+          <button type="button" onClick={onGetStarted} className="btn btn-brand btn-lg">
             Get started <ArrowRight className="h-4 w-4" />
           </button>
-          <button type="button" onClick={onResidentPortal} className="l-btn l-btn-secondary">
+          <button type="button" onClick={onResidentPortal} className="btn btn-secondary btn-lg">
             Resident sign in
           </button>
         </div>

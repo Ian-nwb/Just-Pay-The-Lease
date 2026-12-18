@@ -64,11 +64,11 @@ export const SubmitDocumentModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/70 backdrop-blur-md animate-fadeIn overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-slate-950/60 backdrop-blur-sm">
       
       {/* Modal Container */}
       <div 
-        className="w-full max-w-lg bg-white dark:bg-surface rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800/90 overflow-hidden apple-glass top-shade my-auto transition-all"
+        className="card-pop w-full max-w-lg overflow-hidden my-auto transition-all"
         onClick={(e) => e.stopPropagation()}
       >
         
@@ -83,7 +83,7 @@ export const SubmitDocumentModal = ({
                 <ShieldCheck className="w-3 h-3" />
                 <span>Verification Upload</span>
               </div>
-              <h2 className="text-xl font-extrabold font-grotesk text-slate-900 dark:text-white mt-0.5">
+              <h2 className="title-section mt-0.5">
                 Submit Document for Review
               </h2>
             </div>
@@ -92,7 +92,7 @@ export const SubmitDocumentModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors btn-press"
+            className="btn btn-ghost btn-icon"
           >
             <X className="w-5 h-5" />
           </button>
@@ -106,13 +106,13 @@ export const SubmitDocumentModal = ({
           
           {/* Document Type Dropdown */}
           <div className="space-y-1">
-            <label className="block text-slate-700 dark:text-slate-300 font-bold font-grotesk">
+            <label className="label">
               Document Classification <span className="text-rose-500">*</span>
             </label>
             <select
               value={docType}
               onChange={(e) => setDocType(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-surface-hover border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 font-mono text-xs"
+              className="input w-full"
               required
             >
               <option value="Proof of Insurance">Proof of Renter Insurance</option>
@@ -127,7 +127,7 @@ export const SubmitDocumentModal = ({
 
           {(/insurance|occupancy permit/i.test(docType)) && (
             <div className="space-y-1">
-              <label className="block text-slate-700 dark:text-slate-300 font-bold font-grotesk">
+              <label className="label">
                 Expiration Date <span className="text-rose-500">*</span>
               </label>
               <input
@@ -135,7 +135,7 @@ export const SubmitDocumentModal = ({
                 value={expirationDate}
                 onChange={(event) => setExpirationDate(event.target.value)}
                 min={new Date().toISOString().slice(0, 10)}
-                className="w-full bg-slate-50 dark:bg-surface-hover border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 font-mono text-xs"
+                className="input w-full"
                 required
               />
               <span className="text-slate-500">We’ll remind you before this document expires.</span>
@@ -144,7 +144,7 @@ export const SubmitDocumentModal = ({
 
           {/* Custom File Title */}
           <div className="space-y-1">
-            <label className="block text-slate-700 dark:text-slate-300 font-bold font-grotesk">
+            <label className="label">
               Document Title <span className="text-slate-400 font-normal">(Optional)</span>
             </label>
             <input
@@ -152,13 +152,13 @@ export const SubmitDocumentModal = ({
               value={fileTitle}
               onChange={(e) => setFileTitle(e.target.value)}
               placeholder="e.g. State_Driver_License_Sophia_Lin"
-              className="w-full bg-slate-50 dark:bg-surface-hover border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 font-mono text-xs"
+              className="input w-full"
             />
           </div>
 
           {/* Drag & Drop File Zone */}
           <div className="space-y-1">
-            <label className="block text-slate-700 dark:text-slate-300 font-bold font-grotesk">
+            <label className="label">
               Attach File <span className="text-rose-500">*</span>
             </label>
             
@@ -197,7 +197,7 @@ export const SubmitDocumentModal = ({
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); setSelectedFile(null); }}
-                    className="p-1 text-slate-400 hover:text-rose-500 shrink-0"
+                    className="btn btn-ghost btn-sm btn-icon shrink-0"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -222,7 +222,7 @@ export const SubmitDocumentModal = ({
 
           {/* Notes for Landlord */}
           <div className="space-y-1">
-            <label className="block text-slate-700 dark:text-slate-300 font-bold font-grotesk">
+            <label className="label">
               Notes for Landlord <span className="text-slate-400 font-normal">(Optional)</span>
             </label>
             <textarea
@@ -230,7 +230,7 @@ export const SubmitDocumentModal = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Policy #POL-99120 - Active coverage through Jan 2027"
-              className="w-full bg-slate-50 dark:bg-surface-hover border border-slate-300 dark:border-slate-800 rounded-xl p-2.5 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 font-mono text-xs"
+              className="input w-full"
             />
           </div>
 
@@ -245,7 +245,7 @@ export const SubmitDocumentModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-grotesk font-semibold text-xs btn-press"
+              className="btn btn-secondary"
             >
               Cancel
             </button>
@@ -253,7 +253,7 @@ export const SubmitDocumentModal = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="btn btn-brand btn-icon px-6 py-2.5 font-grotesk text-xs flex items-center gap-2"
+              className="btn btn-brand"
             >
               {isSubmitting ? (
                 <>

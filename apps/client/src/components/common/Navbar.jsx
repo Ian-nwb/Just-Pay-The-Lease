@@ -35,32 +35,32 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
 
         <nav className="hidden flex-1 items-center gap-1 md:flex" aria-label="Main">
           {LINKS.map(([id, label]) => (
-            <button key={id} type="button" onClick={() => go(id)} className="l-btn l-btn-ghost l-btn-sm">
+            <button key={id} type="button" onClick={() => go(id)} className="btn btn-ghost btn-sm">
               {label}
             </button>
           ))}
         </nav>
 
         <div className="hidden items-center gap-1.5 md:flex">
-          <button type="button" onClick={onToggleTheme} aria-label={themeLabel} title={themeLabel} className="l-btn l-btn-ghost l-btn-sm px-2.5">
+          <button type="button" onClick={onToggleTheme} aria-label={themeLabel} title={themeLabel} className="btn btn-ghost btn-sm btn-icon">
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
-          <button type="button" onClick={() => onNavigate('/tenant-login')} className="l-btn l-btn-ghost l-btn-sm">
+          <button type="button" onClick={() => onNavigate('/tenant-login')} className="btn btn-ghost btn-sm">
             Resident login
           </button>
-          <button type="button" onClick={() => onNavigate('/login')} className="l-btn l-btn-ghost l-btn-sm">
+          <button type="button" onClick={() => onNavigate('/login')} className="btn btn-ghost btn-sm">
             Landlord &amp; staff login
           </button>
-          <button type="button" onClick={() => onNavigate('/register')} className="l-btn l-btn-primary l-btn-sm ml-1.5">
+          <button type="button" onClick={() => onNavigate('/register')} className="btn btn-brand btn-sm ml-1.5">
             Landlord sign up
           </button>
         </div>
 
         <div className="flex items-center gap-1 md:hidden">
-          <button type="button" onClick={onToggleTheme} aria-label={themeLabel} className="l-btn l-btn-ghost l-btn-sm px-2.5">
+          <button type="button" onClick={onToggleTheme} aria-label={themeLabel} className="btn btn-ghost btn-sm btn-icon">
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
-          <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'} className="l-btn l-btn-ghost l-btn-sm px-2.5">
+          <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'} className="btn btn-ghost btn-sm btn-icon">
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
@@ -76,9 +76,9 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
             ))}
           </nav>
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => { onNavigate('/tenant-login'); setOpen(false); }} className="l-btn l-btn-secondary">Resident login</button>
-            <button type="button" onClick={() => { onNavigate('/login'); setOpen(false); }} className="l-btn l-btn-secondary">Landlord &amp; staff login</button>
-            <button type="button" onClick={() => { onNavigate('/register'); setOpen(false); }} className="l-btn l-btn-primary col-span-2">Landlord sign up</button>
+            <button type="button" onClick={() => { onNavigate('/tenant-login'); setOpen(false); }} className="btn btn-secondary">Resident login</button>
+            <button type="button" onClick={() => { onNavigate('/login'); setOpen(false); }} className="btn btn-secondary">Landlord &amp; staff login</button>
+            <button type="button" onClick={() => { onNavigate('/register'); setOpen(false); }} className="btn btn-brand col-span-2">Landlord sign up</button>
           </div>
         </div>
       )}

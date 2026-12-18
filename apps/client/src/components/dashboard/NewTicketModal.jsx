@@ -132,18 +132,18 @@ export const NewTicketModal = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
         onClick={handleClose}
       />
 
       {/* Modal Card */}
-      <div className="relative w-full max-w-lg bg-white dark:bg-surface border border-slate-200 dark:border-slate-800/90 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 my-8 top-shade modal-enter modal-enter-active">
+      <div className="card-pop modal-enter modal-enter-active relative w-full max-w-lg p-6 sm:p-8 z-10 my-8">
 
         {/* Close Button */}
         <button
           onClick={handleClose}
           disabled={loading}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center border border-slate-200 dark:border-slate-800 btn-press disabled:opacity-40"
+          className="btn btn-ghost btn-icon absolute top-4 right-4"
           aria-label="Close dialog"
         >
           <X className="w-4 h-4" />
@@ -155,7 +155,7 @@ export const NewTicketModal = ({
             <Wrench className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-xl font-bold font-grotesk text-slate-900 dark:text-white">Log Maintenance Request</h2>
+            <h2 className="title-section">Log Maintenance Request</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">File a service dispatch ticket for a unit.</p>
           </div>
         </div>
@@ -180,11 +180,11 @@ export const NewTicketModal = ({
 
           {/* Property */}
           <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Property</label>
+            <label className="label">Property</label>
             <select
               value={selectedPropertyId}
               onChange={(e) => { setSelectedPropertyId(e.target.value); setSelectedUnitId(''); }}
-              className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="input w-full"
             >
               <option value="">-- Select Property --</option>
               {properties.map((p) => (
@@ -195,12 +195,12 @@ export const NewTicketModal = ({
 
           {/* Unit */}
           <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Unit</label>
+            <label className="label">Unit</label>
             <select
               value={selectedUnitId}
               onChange={(e) => setSelectedUnitId(e.target.value)}
               required
-              className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="input w-full"
             >
               <option value="">-- Select Unit --</option>
               {filteredUnits.map((u) => (
@@ -212,11 +212,11 @@ export const NewTicketModal = ({
           {/* Category & Priority */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Category</label>
+              <label className="label">Category</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="input w-full"
               >
                 <option value="HVAC">HVAC</option>
                 <option value="Plumbing">Plumbing</option>
@@ -227,11 +227,11 @@ export const NewTicketModal = ({
               </select>
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Priority</label>
+              <label className="label">Priority</label>
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="input w-full"
               >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -242,32 +242,32 @@ export const NewTicketModal = ({
 
           {/* Title */}
           <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Issue Title</label>
+            <label className="label">Issue Title</label>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Master bedroom AC unit blowing warm air"
-              className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="input w-full"
             />
           </div>
 
           {/* Description */}
           <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Description & Notes</label>
+            <label className="label">Description & Notes</label>
             <textarea
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Detail observations or special access instructions..."
-              className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="input w-full"
             />
           </div>
 
           {/* Photo Upload */}
           <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-2">
+            <label className="label">
               Photos <span className="font-normal text-slate-400 dark:text-slate-500">(up to 5 images)</span>
             </label>
 
@@ -303,7 +303,7 @@ export const NewTicketModal = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-amber-500 hover:text-amber-500 transition-colors"
+                  className="btn btn-dashed"
                 >
                   <ImagePlus className="w-4 h-4" />
                   <span>Add Photos</span>
@@ -318,14 +318,14 @@ export const NewTicketModal = ({
               type="button"
               onClick={handleClose}
               disabled={loading}
-              className="btn btn-secondary border"
+              className="btn btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading || !title.trim() || !selectedUnitId}
-              className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold font-grotesk btn-press shadow-md shadow-amber-600/20 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn btn-primary"
             >
               {loading ? (
                 <>

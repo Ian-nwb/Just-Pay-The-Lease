@@ -77,7 +77,7 @@ export function ToastProvider({ children }) {
                 <button
                   type="button"
                   onClick={() => removeToast(t.id)}
-                  className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition btn-press shrink-0"
+                  className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0"
                   aria-label="Close notification"
                 >
                   <X className="w-3.5 h-3.5" />

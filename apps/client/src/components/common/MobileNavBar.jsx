@@ -11,7 +11,7 @@ export const MobileNavBar = ({
   return (
     <nav
       aria-label="Mobile Navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 md:hidden apple-glass border-t border-slate-200/80 dark:border-slate-800/80 px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom,0px),10px)] shadow-lg shadow-black/5 dark:shadow-black/40 backdrop-blur-xl"
+      className="bg-surface fixed bottom-0 left-0 right-0 z-40 md:hidden border-t border-slate-200/80 dark:border-slate-800/80 px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom,0px),10px)] shadow-lg shadow-black/5 dark:shadow-black/40 backdrop-blur-xl"
     >
       <div className="flex items-center justify-around max-w-lg mx-auto">
         {items.map((item) => {

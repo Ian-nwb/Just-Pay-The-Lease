@@ -43,8 +43,8 @@ function ReviewModal({ ext, leaseEntry, onClose, onSubmit }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 dark:border-slate-700 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+      <div className="card-pop w-full max-w-md overflow-hidden">
         <div className="bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-4">
           <h3 className="text-white font-semibold text-lg">Review Extension Request</h3>
           <p className="text-indigo-100 text-sm mt-0.5">{leaseEntry.tenant?.name} · {leaseEntry.unit?.label}</p>
@@ -78,28 +78,20 @@ function ReviewModal({ ext, leaseEntry, onClose, onSubmit }) {
           <div className="flex gap-2">
             <button
               onClick={() => setAction('approve')}
-              className={`flex-1 py-2.5 rounded-xl text-sm font-medium border transition-all ${
-                action === 'approve'
-                  ? 'bg-emerald-500 text-white border-emerald-500'
-                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:border-emerald-400'
-              }`}
+              className={`option flex-1 ${action === 'approve' ? 'is-active' : ''}`}
             >
               Approve
             </button>
             <button
               onClick={() => setAction('reject')}
-              className={`flex-1 py-2.5 rounded-xl text-sm font-medium border transition-all ${
-                action === 'reject'
-                  ? 'bg-rose-500 text-white border-rose-500'
-                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:border-rose-400'
-              }`}
+              className={`option flex-1 ${action === 'reject' ? 'is-active' : ''}`}
             >
               Reject
             </button>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+            <label className="label">
               Notes for tenant <span className="text-slate-400">(optional)</span>
             </label>
             <textarea
@@ -107,7 +99,7 @@ function ReviewModal({ ext, leaseEntry, onClose, onSubmit }) {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={action === 'approve' ? 'e.g. Looking forward to another term!' : 'e.g. Unit is being renovated...'}
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-3 py-2.5 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-indigo-400"
+              className="input w-full resize-none"
             />
           </div>
 
@@ -115,15 +107,13 @@ function ReviewModal({ ext, leaseEntry, onClose, onSubmit }) {
         </div>
 
         <div className="flex gap-3 px-6 pb-6">
-          <button onClick={onClose} className="btn btn-secondary flex-1 border text-sm">
+          <button onClick={onClose} className="btn btn-secondary flex-1">
             Cancel
           </button>
           <button
             onClick={handleSubmit}
             disabled={loading}
-            className={`flex-1 py-2.5 rounded-xl text-sm font-semibold text-white transition-all disabled:opacity-50 ${
-              action === 'approve' ? 'bg-emerald-500 hover:bg-emerald-600' : 'bg-rose-500 hover:bg-rose-600'
-            }`}
+            className={`btn flex-1 ${action === 'approve' ? 'btn-primary' : 'btn-danger'}`}
           >
             {loading ? 'Submitting...' : action === 'approve' ? 'Confirm Approval' : 'Confirm Rejection'}
           </button>
@@ -213,7 +203,7 @@ export function LeaseExtensionsTab() {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+          <h2 className="title-page flex items-center gap-2">
             <CalendarClock className="text-indigo-500" size={24} />
             Lease Extensions
             {pendingCount > 0 && (
@@ -232,7 +222,7 @@ export function LeaseExtensionsTab() {
             <select
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              className="appearance-none pl-3 pr-8 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+              className="input pl-3 pr-8"
             >
               <option value="all">All Requests</option>
               <option value="pending">Pending</option>
@@ -243,7 +233,7 @@ export function LeaseExtensionsTab() {
           </div>
           <button
             onClick={load}
-            className="p-2 rounded-xl border border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+            className="btn btn-secondary btn-icon"
           >
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           </button>
@@ -325,11 +315,11 @@ export function LeaseExtensionsTab() {
 
                   {/* Lease dates */}
                   <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 mt-2 flex-wrap">
-                    <span className="font-mono text-xs bg-white/60 dark:bg-slate-700/60 px-2 py-0.5 rounded-lg">
+                    <span className="badge badge-neutral">
                       Current end: {fmt(ext.originalLeaseEnd || leaseEntry.leaseEnd)}
                     </span>
                     <ArrowRight size={14} className="text-indigo-400 shrink-0" />
-                    <span className="font-mono text-xs bg-indigo-100/70 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 rounded-lg font-semibold">
+                    <span className="badge badge-info">
                       Proposed: {fmt(ext.proposedEndDate)}
                     </span>
                     <span className="text-slate-400 text-xs">({ext.termMonths} months)</span>
@@ -363,7 +353,7 @@ export function LeaseExtensionsTab() {
                 {ext.status === 'pending' && (
                   <button
                     onClick={() => setReviewTarget({ leaseEntry, ext })}
-                    className="btn btn-brand shrink-0 text-sm"
+                    className="btn btn-brand btn-sm shrink-0"
                   >
                     Review
                   </button>

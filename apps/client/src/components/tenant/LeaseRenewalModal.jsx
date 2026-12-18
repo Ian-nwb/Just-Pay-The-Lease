@@ -78,17 +78,17 @@ export const LeaseRenewalModal = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
         onClick={isSubmitting ? undefined : onClose}
       />
 
       {/* Modal Card */}
-      <div className="relative w-full max-w-lg bg-white dark:bg-surface border border-slate-200 dark:border-slate-800/90 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 my-8 top-shade modal-enter modal-enter-active apple-glass">
+      <div className="card-pop modal-enter modal-enter-active relative w-full max-w-lg p-6 sm:p-8 z-10 my-8">
         {/* Close Button */}
         {!isSubmitting && (
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center border border-slate-200 dark:border-slate-800 btn-press"
+            className="btn btn-ghost btn-icon absolute top-4 right-4"
             aria-label="Close dialog"
           >
             <X className="w-4 h-4" />
@@ -101,7 +101,7 @@ export const LeaseRenewalModal = ({
             <FileText className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-xl font-bold font-grotesk text-slate-900 dark:text-white">Request Lease Extension</h2>
+            <h2 className="title-section">Request Lease Extension</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               {unit?.label || 'Unit'} &bull; {property?.name || 'Property'}
             </p>
@@ -113,7 +113,7 @@ export const LeaseRenewalModal = ({
             <div className="w-12 h-12 mx-auto rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center border border-emerald-500/20">
               <CheckCircle2 className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold font-grotesk text-slate-900 dark:text-white">Request Submitted!</h3>
+            <h3 className="title-section">Request Submitted!</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Your landlord will review your {term}-month renewal request and notify you shortly.
             </p>
@@ -128,7 +128,7 @@ export const LeaseRenewalModal = ({
             )}
 
             {/* Current Lease Info */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800/60 font-mono space-y-1">
+            <div className="card-inset p-3.5 font-mono space-y-1">
               <div className="flex justify-between text-slate-500">
                 <span>Current Expiration:</span>
                 <strong className="text-slate-900 dark:text-white">
@@ -145,7 +145,7 @@ export const LeaseRenewalModal = ({
 
             {/* Renewal Term Selector */}
             <div>
-              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="label">
                 Select Extension Duration
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -158,11 +158,7 @@ export const LeaseRenewalModal = ({
                     type="button"
                     key={t.months}
                     onClick={() => setTerm(t.months)}
-                    className={`p-3 rounded-xl border text-xs font-semibold btn-press text-center transition-all ${
-                      term === t.months
-                        ? 'border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-400'
-                    }`}
+                    className={`option ${term === t.months ? 'is-active' : ''}`}
                   >
                     {t.label}
                   </button>
@@ -172,7 +168,7 @@ export const LeaseRenewalModal = ({
 
             {/* Proposed Effective Date */}
             <div>
-              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="label">
                 Proposed Effective Start Date
               </label>
               <input
@@ -181,13 +177,13 @@ export const LeaseRenewalModal = ({
                 min={defaultProposedStartDate}
                 onChange={(e) => setProposedStartOverride(e.target.value)}
                 required
-                className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono"
+                className="input w-full"
               />
             </div>
 
             {/* Special Request Notes */}
             <div>
-              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="label">
                 Tenant Comments / Renewal Notes
               </label>
               <textarea
@@ -195,7 +191,7 @@ export const LeaseRenewalModal = ({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="e.g. Planning to continue residency long term..."
-                className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="input w-full"
               />
             </div>
 
@@ -205,14 +201,14 @@ export const LeaseRenewalModal = ({
                 type="button"
                 disabled={isSubmitting}
                 onClick={onClose}
-                className="btn btn-secondary border"
+                className="btn btn-secondary"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="btn btn-primary font-grotesk flex items-center gap-1.5"
+                className="btn btn-primary"
               >
                 <span>{isSubmitting ? 'Submitting...' : 'Submit Extension Request'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />

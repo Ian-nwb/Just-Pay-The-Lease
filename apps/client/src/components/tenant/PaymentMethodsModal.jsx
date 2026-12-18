@@ -76,17 +76,17 @@ export const PaymentMethodsModal = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
         onClick={onClose}
       />
 
       {/* Modal Card */}
-      <div className="relative w-full max-w-lg bg-white dark:bg-surface border border-slate-200 dark:border-slate-800/90 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 my-8 top-shade modal-enter modal-enter-active apple-glass">
+      <div className="card-pop modal-enter modal-enter-active relative w-full max-w-lg p-6 sm:p-8 z-10 my-8">
         
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center border border-slate-200 dark:border-slate-800 btn-press"
+          className="btn btn-ghost btn-icon absolute top-4 right-4"
           aria-label="Close dialog"
         >
           <X className="w-4 h-4" />
@@ -98,7 +98,7 @@ export const PaymentMethodsModal = ({
             <CreditCard className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-xl font-bold font-grotesk text-slate-900 dark:text-white">Payment Methods</h2>
+            <h2 className="title-section">Payment Methods</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">Manage credit cards and bank ACH accounts for rent payments.</p>
           </div>
         </div>
@@ -110,7 +110,7 @@ export const PaymentMethodsModal = ({
               {methods.map((m) => (
                 <div
                   key={m.id}
-                  className="p-4 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800/60 flex items-center justify-between gap-3 text-xs"
+                  className="card-inset p-4 flex items-center justify-between gap-3 text-xs"
                 >
                   <div className="flex items-center gap-3">
                     <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-500">
@@ -133,7 +133,7 @@ export const PaymentMethodsModal = ({
                       <button
                         type="button"
                         onClick={() => handleSetDefault(m.id)}
-                        className="text-xs font-mono text-slate-400 hover:text-indigo-500 underline btn-press"
+                        className="btn-link btn-link-muted text-xs"
                       >
                         Set default
                       </button>
@@ -143,7 +143,7 @@ export const PaymentMethodsModal = ({
                       <button
                         type="button"
                         onClick={() => setDeletingMethodId(m.id)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 btn-press"
+                        className="btn btn-ghost btn-ghost-danger btn-sm btn-icon"
                         title="Remove method"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -158,7 +158,7 @@ export const PaymentMethodsModal = ({
             <button
               type="button"
               onClick={() => setIsAddingNew(true)}
-              className="w-full py-3 rounded-2xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 text-xs font-bold font-grotesk btn-press flex items-center justify-center gap-2"
+              className="btn btn-secondary w-full"
             >
               <Plus className="w-4 h-4" />
               <span>+ Add New Payment Method</span>
@@ -171,11 +171,7 @@ export const PaymentMethodsModal = ({
               <button
                 type="button"
                 onClick={() => setNewType('card')}
-                className={`p-2.5 rounded-xl border text-xs font-semibold btn-press transition-all flex items-center justify-center gap-2 ${
-                  newType === 'card'
-                    ? 'border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400'
-                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-400'
-                }`}
+                className={`option ${newType === 'card' ? 'is-active' : ''}`}
               >
                 <CreditCard className="w-4 h-4" />
                 <span>Card</span>
@@ -183,11 +179,7 @@ export const PaymentMethodsModal = ({
               <button
                 type="button"
                 onClick={() => setNewType('ach')}
-                className={`p-2.5 rounded-xl border text-xs font-semibold btn-press transition-all flex items-center justify-center gap-2 ${
-                  newType === 'ach'
-                    ? 'border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400'
-                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-400'
-                }`}
+                className={`option ${newType === 'ach' ? 'is-active' : ''}`}
               >
                 <Building className="w-4 h-4" />
                 <span>Bank ACH</span>
@@ -195,7 +187,7 @@ export const PaymentMethodsModal = ({
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="label">
                 {newType === 'card' ? 'Card Number' : 'Bank Account Number'}
               </label>
               <input
@@ -206,14 +198,14 @@ export const PaymentMethodsModal = ({
                 value={cardNumber}
                 onKeyDown={(e) => handleNumericKeyDown(e, false)}
                 onChange={(e) => setCardNumber(onlyDigits(e.target.value))}
-                className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono"
+                className="input w-full"
               />
             </div>
 
             {newType === 'card' && (
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Expiration</label>
+                  <label className="label">Expiration</label>
                   <input
                     type="text"
                     inputMode="numeric"
@@ -221,11 +213,11 @@ export const PaymentMethodsModal = ({
                     maxLength={5}
                     value={cardExp}
                     onChange={(e) => setCardExp(e.target.value.replace(/[^0-9/]/g, ''))}
-                    className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono"
+                    className="input w-full"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">CVC Code</label>
+                  <label className="label">CVC Code</label>
                   <input
                     type="text"
                     inputMode="numeric"
@@ -234,7 +226,7 @@ export const PaymentMethodsModal = ({
                     value={cardCvc}
                     onKeyDown={(e) => handleNumericKeyDown(e, false)}
                     onChange={(e) => setCardCvc(onlyDigits(e.target.value))}
-                    className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono"
+                    className="input w-full"
                   />
                 </div>
               </div>
@@ -244,13 +236,13 @@ export const PaymentMethodsModal = ({
               <button
                 type="button"
                 onClick={() => setIsAddingNew(false)}
-                className="btn btn-secondary border"
+                className="btn btn-secondary"
               >
                 Back
               </button>
               <button
                 type="submit"
-                className="btn btn-primary font-grotesk"
+                className="btn btn-primary"
               >
                 Save Payment Instrument
               </button>

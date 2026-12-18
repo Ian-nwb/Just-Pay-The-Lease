@@ -914,7 +914,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
               >
                 <Search className="w-3.5 h-3.5 mr-2 shrink-0" />
                 <span className="flex-1 text-left">Search…</span>
-                <span className="font-mono text-xs bg-slate-200 dark:bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded">Ctrl K</span>
+                <span className="badge badge-neutral">Ctrl K</span>
               </button>
             </div>
 
@@ -933,7 +933,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
               <button
                 onClick={() => setIsNotificationOpen(true)}
                 aria-label="Open notifications"
-                className="relative btn btn-ghost btn-icon"
+                className="btn btn-ghost btn-icon relative"
               >
                 <Bell className="w-4 h-4" />
                 {pendingTickets > 0 && (
@@ -956,7 +956,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
               <button
                 type="button"
                 onClick={() => setIsMobileNavOpen(true)}
-                className="flex items-center gap-2.5 pl-1 sm:pl-2 border-l border-slate-200 dark:border-slate-800 btn-press cursor-pointer"
+                className="flex items-center gap-2.5 pl-1 sm:pl-2 border-l border-slate-200 dark:border-slate-800 cursor-pointer"
                 aria-label="Open menu"
               >
                 <div className="w-8 h-8 rounded-full bg-surface-hover text-ink-strong border border-line flex items-center justify-center text-xs font-semibold overflow-hidden shrink-0">
@@ -994,7 +994,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                 <>
                   {/* Broadcast Banner (dismissible) */}
                   {announcement && !broadcastDismissed && (
-                    <div className="relative p-4 sm:p-5 rounded-2xl bg-surface border border-line flex items-start gap-3">
+                    <div className="card relative p-4 sm:p-5 flex items-start gap-3">
                       <Megaphone className="w-5 h-5 text-ink-muted shrink-0 mt-0.5" />
                       <div className="flex-1 space-y-0.5">
                         <h4 className="font-bold text-sm sm:text-base text-slate-900 dark:text-white">{announcement.subject}</h4>
@@ -1009,7 +1009,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                   {/* Hero Greeting */}
                   <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                      <h1 className="text-2xl sm:text-3xl font-bold font-grotesk tracking-tight text-slate-900 dark:text-white leading-tight break-words">
+                      <h1 className="title-page break-words">
                         {greeting}, {user?.firstName || 'Landlord'}
                       </h1>
                       <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Your portfolio and work that needs attention.</p>
@@ -1028,12 +1028,12 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
 
                   {/* Recent Tickets Preview & Quick Actions */}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <div className="top-shade apple-glass rounded-2xl border border-slate-200 dark:border-slate-800/80 overflow-hidden">
+                    <div className="card overflow-hidden">
                       <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800/80">
-                        <h2 className="text-sm font-bold font-grotesk text-slate-900 dark:text-white flex items-center gap-2">
+                        <h2 className="title-card flex items-center gap-2">
                           <Wrench className="w-4 h-4 text-indigo-500" /> Recent Maintenance Requests
                         </h2>
-                        <button onClick={() => handleViewChange('tickets')} className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 btn-press">
+                        <button onClick={() => handleViewChange('tickets')} className="btn-link text-xs">
                           View All <ArrowRight className="w-3 h-3" />
                         </button>
                       </div>
@@ -1042,7 +1042,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                           <div key={t.id} className="px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors">
                             <div className="space-y-0.5">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">{shortRef(t.id)}</span>
+                                <span className="badge badge-neutral">{shortRef(t.id)}</span>
                                 <span className="text-xs font-semibold text-slate-900 dark:text-white">{t.title}</span>
                               </div>
                               <p className="text-xs text-slate-500 dark:text-slate-400">{t.propertyName} &bull; {t.unitLabel}</p>
@@ -1062,26 +1062,26 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                     </div>
 
                     {/* Quick Actions */}
-                    <div className="top-shade apple-glass rounded-2xl border border-slate-200 dark:border-slate-800/80 overflow-hidden">
+                    <div className="card overflow-hidden">
                       <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800/80">
-                        <h2 className="text-sm font-bold font-grotesk text-slate-900 dark:text-white">Quick Actions</h2>
+                        <h2 className="title-card">Quick Actions</h2>
                       </div>
                       <div className="divide-y divide-slate-200 dark:divide-slate-800/60">
-                        <button onClick={() => handleViewChange('units')} className="w-full px-5 py-4 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors text-left btn-press">
+                        <button onClick={() => handleViewChange('units')} className="w-full px-5 py-4 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors text-left">
                           <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-500"><Building2 className="w-4 h-4" /></div>
                           <div>
                             <span className="text-xs font-bold text-slate-900 dark:text-white block">Browse Properties</span>
                             <span className="text-xs text-slate-500 dark:text-slate-400">View all units and assign tenants</span>
                           </div>
                         </button>
-                        <button onClick={() => handleViewChange('tenants')} className="w-full px-5 py-4 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors text-left btn-press">
+                        <button onClick={() => handleViewChange('tenants')} className="w-full px-5 py-4 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors text-left">
                           <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-500"><Users className="w-4 h-4" /></div>
                           <div>
                             <span className="text-xs font-bold text-slate-900 dark:text-white block">Manage Tenants</span>
                             <span className="text-xs text-slate-500 dark:text-slate-400">View directory and add new tenants</span>
                           </div>
                         </button>
-                        <button onClick={() => handleViewChange('announcements')} className="w-full px-5 py-4 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors text-left btn-press">
+                        <button onClick={() => handleViewChange('announcements')} className="w-full px-5 py-4 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors text-left">
                           <div className="p-2 rounded-xl bg-purple-500/10 text-purple-500"><Megaphone className="w-4 h-4" /></div>
                           <div>
                             <span className="text-xs font-bold text-slate-900 dark:text-white block">Post Broadcast</span>
@@ -1113,7 +1113,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                   {/* Page Header with Actions */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <h1 className="text-2xl font-extrabold font-grotesk text-slate-900 dark:text-white">Properties & Units</h1>
+                      <h1 className="title-page">Properties & Units</h1>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                         Manage your real estate portfolio — {units.length} total units across {properties.length} properties.
                       </p>
@@ -1121,13 +1121,13 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                     <div className="flex items-center gap-3">
                       <button
                         onClick={() => { setAddPropPreselectedPropertyId(null); setAddPropUnitTab('property'); setIsAddPropUnitOpen(true); }}
-                        className="px-4 py-2.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 text-xs font-bold font-grotesk btn-press flex items-center gap-2"
+                        className="btn btn-secondary"
                       >
                         <Building2 className="w-4 h-4 text-indigo-500" /> + Add Property / Unit
                       </button>
                       <button
                         onClick={() => handleOpenAddTenant()}
-                        className="btn btn-primary text-xs font-grotesk flex items-center gap-2"
+                        className="btn btn-primary"
                       >
                         <UserPlus className="w-4 h-4" /> + Add Tenant
                       </button>
@@ -1136,23 +1136,17 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
 
                   {/* Sub-view Segmented Switcher */}
                   <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-                    <div className="flex items-center gap-2 p-1 rounded-xl bg-slate-200/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                    <div className="segmented">
                       <button
                         onClick={() => setPropSubTab('properties')}
-                        className={`px-4 py-1.5 rounded-lg text-xs font-bold font-grotesk flex items-center gap-2 transition-all ${propSubTab === 'properties'
-                            ? 'bg-surface text-ink-strong shadow-sm'
-                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                          }`}
+                        className={`tab ${propSubTab === 'properties' ? 'is-active' : ''}`}
                       >
                         <Building2 className="w-3.5 h-3.5" />
                         Properties ({properties.length})
                       </button>
                       <button
                         onClick={() => setPropSubTab('units')}
-                        className={`px-4 py-1.5 rounded-lg text-xs font-bold font-grotesk flex items-center gap-2 transition-all ${propSubTab === 'units'
-                            ? 'bg-surface text-ink-strong shadow-sm'
-                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                          }`}
+                        className={`tab ${propSubTab === 'units' ? 'is-active' : ''}`}
                       >
                         <Layers className="w-3.5 h-3.5" />
                         All Units ({units.length})
@@ -1168,13 +1162,13 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Search units…"
-                            className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-800 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            className="input input-sm w-full pl-9 pr-3"
                           />
                         </div>
                         <select
                           value={filterStatus}
                           onChange={(e) => setFilterStatus(e.target.value)}
-                          className="bg-white dark:bg-surface border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          className="input input-sm"
                         >
                           <option value="all">All status</option>
                           <option value="vacant">Vacant ({vacantCount})</option>
@@ -1194,7 +1188,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                         return (
                           <div
                             key={p.id}
-                            className="top-shade apple-glass rounded-3xl border border-slate-200 dark:border-slate-800/80 overflow-hidden hover:border-indigo-400 dark:hover:border-slate-700 transition-all flex flex-col justify-between shadow-sm group"
+                            className="card overflow-hidden hover:border-indigo-400 dark:hover:border-slate-700 transition-all flex flex-col justify-between group"
                           >
                             <div>
                               {/* Property Image & Badge Header */}
@@ -1223,7 +1217,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                                     onClick={(e) => { e.stopPropagation(); setViewingPropertyId(p.id); }}
                                     title="View property"
                                     aria-label={`View ${p.name}`}
-                                    className="p-2 rounded-xl bg-slate-950/70 hover:bg-indigo-600 text-slate-300 hover:text-white backdrop-blur-md transition-all btn-press border border-white/10 shadow-md"
+                                    className="btn btn-overlay btn-icon"
                                   >
                                     <Eye className="w-3.5 h-3.5" />
                                   </button>
@@ -1232,7 +1226,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                                     disabled={imageUploadingId === p.id}
                                     title="Change photo"
                                     aria-label={`Change photo for ${p.name}`}
-                                    className="p-2 rounded-xl bg-slate-950/70 hover:bg-indigo-600 text-slate-300 hover:text-white backdrop-blur-md transition-all btn-press border border-white/10 shadow-md disabled:opacity-50"
+                                    className="btn btn-overlay btn-icon"
                                   >
                                     <Camera className={`w-3.5 h-3.5 ${imageUploadingId === p.id ? 'animate-pulse' : ''}`} />
                                   </button>
@@ -1242,7 +1236,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                                       setSelectedPropertyForDelete(p);
                                     }}
                                     title="Delete Property"
-                                    className="p-2 rounded-xl bg-slate-950/70 hover:bg-rose-600 text-slate-300 hover:text-white backdrop-blur-md transition-all btn-press border border-white/10 shadow-md"
+                                    className="btn btn-overlay btn-icon"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>
@@ -1261,15 +1255,15 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                               {/* Stats Metrics Matrix */}
                               <div className="p-4 space-y-3">
                                 <div className="grid grid-cols-3 gap-2 text-center">
-                                  <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800/60">
+                                  <div className="card-inset p-2.5">
                                     <span className="text-xs font-mono text-slate-500 block">Units</span>
                                     <span className="text-sm font-extrabold font-grotesk text-slate-900 dark:text-white">{propUnits.length}</span>
                                   </div>
-                                  <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800/60">
+                                  <div className="card-inset p-2.5">
                                     <span className="text-xs font-mono text-slate-500 block">Occupied</span>
                                     <span className="text-sm font-extrabold font-grotesk text-emerald-600 dark:text-emerald-400">{occupiedUnits}</span>
                                   </div>
-                                  <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800/60">
+                                  <div className="card-inset p-2.5">
                                     <span className="text-xs font-mono text-slate-500 block">Occupancy</span>
                                     <span className="text-sm font-extrabold font-grotesk text-indigo-600 dark:text-indigo-400">{occRate}%</span>
                                   </div>
@@ -1307,7 +1301,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                                     setAddPropUnitTab('unit');
                                     setIsAddPropUnitOpen(true);
                                   }}
-                                  className="btn btn-primary text-xs font-grotesk flex items-center gap-1.5"
+                                  className="btn btn-primary btn-sm"
                                 >
                                   <Layers className="w-3.5 h-3.5" /> + Add Unit
                                 </button>
@@ -1325,7 +1319,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                       {filteredUnits.map((u) => {
                         const isVacant = u.status === 'vacant';
                         return (
-                          <div key={u.id} className="top-shade apple-glass rounded-2xl border border-slate-200 dark:border-slate-800/80 p-5 hover:border-indigo-400 dark:hover:border-slate-700 transition-all flex flex-col justify-between space-y-4 shadow-xs">
+                          <div key={u.id} className="card p-5 hover:border-indigo-400 dark:hover:border-slate-700 transition-all flex flex-col justify-between space-y-4">
                             <div>
                               <div className="flex items-center justify-between mb-2">
                                 <span className="text-xs font-mono text-slate-500 dark:text-slate-400">{u.propertyName}</span>
@@ -1333,19 +1327,19 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                                   {u.status}
                                 </span>
                               </div>
-                              <h3 className="text-lg font-bold font-grotesk text-slate-900 dark:text-white mb-1">{u.label}</h3>
+                              <h3 className="title-section mb-1">{u.label}</h3>
                               <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">{u.bedrooms} Bed &bull; {u.bathrooms} Bath &bull; {u.sqft} sqft</p>
                             </div>
-                            <div className="p-3 rounded-xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800/60 text-xs font-mono">
+                            <div className="card-inset p-3 text-xs font-mono">
                               <div className="flex justify-between mb-1"><span className="text-slate-500">Rent:</span><span className="font-bold text-slate-900 dark:text-white">${u.monthlyRent}/mo</span></div>
                               <div className="flex justify-between"><span className="text-slate-500">Occupant:</span><span className={isVacant ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-900 dark:text-slate-200 font-semibold'}>{isVacant ? 'None (Vacant)' : u.tenantName}</span></div>
                             </div>
                             <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
-                              <button onClick={() => setSelectedUnitForDetail(u)} className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 btn-press flex items-center gap-1">
+                              <button onClick={() => setSelectedUnitForDetail(u)} className="btn btn-secondary btn-sm">
                                 Details <ArrowUpRight className="w-3.5 h-3.5" />
                               </button>
                               {isVacant && (
-                                <button onClick={() => handleOpenAddTenant(u.propertyId, u.id)} className="btn btn-primary text-xs font-grotesk flex items-center gap-1.5">
+                                <button onClick={() => handleOpenAddTenant(u.propertyId, u.id)} className="btn btn-primary btn-sm">
                                   <UserPlus className="w-3.5 h-3.5" /> Add tenant
                                 </button>
                               )}
@@ -1354,7 +1348,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                         );
                       })}
                       {filteredUnits.length === 0 && (
-                        <div className="col-span-full p-8 text-center bg-slate-50 dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-400">
+                        <div className="card-inset col-span-full p-8 text-center text-xs font-mono text-slate-400">
                           No units matching search criteria.
                         </div>
                       )}
@@ -1370,11 +1364,11 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                 <div className="space-y-5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <h1 className="text-2xl font-extrabold font-grotesk text-slate-900 dark:text-white">Tenants Directory</h1>
+                      <h1 className="title-page">Tenants Directory</h1>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Manage tenant profiles, active leases, and pre-added occupants.</p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <button onClick={() => handleOpenAddTenant()} className="btn btn-primary text-xs font-grotesk flex items-center gap-2">
+                      <button onClick={() => handleOpenAddTenant()} className="btn btn-primary">
                         <UserPlus className="w-4 h-4" /> + Add Tenant
                       </button>
                     </div>
@@ -1385,11 +1379,11 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                     <div className="relative flex-1 max-w-sm">
                       <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
                       <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search tenants…"
-                        className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="input w-full pl-9 pr-3"
                       />
                     </div>
                     <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}
-                      className="bg-white dark:bg-surface border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                      className="input">
                       <option value="all">All tenants</option>
                       <option value="occupied">Active Leases</option>
                       <option value="pre_added">Pre-added / Unassigned</option>
@@ -1398,13 +1392,13 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
 
                   {tenants.some((tenant) => tenant.approvalStatus === 'pending') && (
                     <section className="space-y-3 rounded-2xl border border-amber-300/70 bg-amber-50/70 p-4 dark:border-amber-900/70 dark:bg-amber-950/20">
-                      <div><h2 className="text-sm font-bold text-amber-900 dark:text-amber-200">Tenant requests awaiting approval</h2><p className="text-xs text-amber-800/80 dark:text-amber-300/80">Approved residents receive their sign-in credentials by email.</p></div>
-                      {tenants.filter((tenant) => tenant.approvalStatus === 'pending').map((tenant) => <div key={tenant.id || tenant._id} className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between dark:border-amber-900 dark:bg-surface"><div><p className="text-sm font-semibold">{tenant.name}</p><p className="text-xs text-slate-500">{tenant.email} · {tenant.propertyName} · {tenant.unitLabel}</p><p className="text-xs text-slate-500">₱{Number(tenant.monthlyRent || 0).toLocaleString('en-PH')}/month</p></div><div className="flex gap-2"><button disabled={reviewingTenantId === (tenant.id || tenant._id)} onClick={() => handleReviewTenantApproval(tenant, 'approve')} className="btn btn-primary text-xs">Approve & invite</button><button disabled={reviewingTenantId === (tenant.id || tenant._id)} onClick={() => handleReviewTenantApproval(tenant, 'reject')} className="rounded-lg border border-rose-300 px-3 py-2 text-xs font-bold text-rose-700 disabled:opacity-50 dark:border-rose-900 dark:text-rose-300">Decline</button></div></div>)}
+                      <div><h2 className="title-card text-amber-900 dark:text-amber-200">Tenant requests awaiting approval</h2><p className="text-xs text-amber-800/80 dark:text-amber-300/80">Approved residents receive their sign-in credentials by email.</p></div>
+                      {tenants.filter((tenant) => tenant.approvalStatus === 'pending').map((tenant) => <div key={tenant.id || tenant._id} className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between dark:border-amber-900 dark:bg-surface"><div><p className="text-sm font-semibold">{tenant.name}</p><p className="text-xs text-slate-500">{tenant.email} · {tenant.propertyName} · {tenant.unitLabel}</p><p className="text-xs text-slate-500">₱{Number(tenant.monthlyRent || 0).toLocaleString('en-PH')}/month</p></div><div className="flex gap-2"><button disabled={reviewingTenantId === (tenant.id || tenant._id)} onClick={() => handleReviewTenantApproval(tenant, 'approve')} className="btn btn-primary btn-sm">Approve & invite</button><button disabled={reviewingTenantId === (tenant.id || tenant._id)} onClick={() => handleReviewTenantApproval(tenant, 'reject')} className="btn btn-danger-soft btn-sm">Decline</button></div></div>)}
                     </section>
                   )}
 
                   {/* Tenants Table */}
-                  <div className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800/80 rounded-2xl overflow-hidden apple-glass shadow-xs top-shade">
+                  <div className="card divide-y divide-slate-200 dark:divide-slate-800 overflow-hidden">
                     {filteredTenants.length === 0 ? (
                       <div className="p-8 text-center text-xs text-slate-400 font-mono">No tenants match the search filter.</div>
                     ) : (
@@ -1418,7 +1412,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                             {/* Tenant Identity */}
                             <div className="space-y-1 min-w-[200px]">
                               <div className="flex items-center gap-2">
-                                <h3 className="text-sm font-bold text-slate-900 dark:text-white font-grotesk">{t.name}</h3>
+                                <h3 className="title-card">{t.name}</h3>
                                 <span className={`px-2 py-0.5 rounded-full text-xs font-bold uppercase font-mono ${t.approvalStatus === 'pending'
                                     ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20'
                                     : t.approvalStatus === 'rejected'
@@ -1498,12 +1492,9 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                             <div className="flex items-center gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
                               {t.approvalStatus !== 'pending' && <button
                                 onClick={() => setAssigningTenant(t)}
-                                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold font-grotesk btn-press flex items-center gap-1.5 transition-all ${!isAssigned
-                                    ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-600/30'
-                                    : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700'
-                                  }`}
+                                className={`btn btn-sm ${!isAssigned ? 'btn-primary' : 'btn-secondary'}`}
                               >
-                                <Key className="w-3.5 h-3.5 text-indigo-400" />
+                                <Key className="w-3.5 h-3.5" />
                                 <span>{!isAssigned ? 'Assign Unit' : 'Manage Lease'}</span>
                               </button>}
                             </div>

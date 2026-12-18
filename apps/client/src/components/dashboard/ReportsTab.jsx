@@ -64,15 +64,15 @@ export const ReportsTab = ({ properties = [] }) => {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink-strong">Reports</h1>
+          <h1 className="title-page">Reports</h1>
           <p className="mt-1 text-sm text-ink-muted">Income by property and downloadable records for your books and accountant.</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <label className="text-xs font-medium text-ink-soft">Month
-            <input type="month" value={month} onChange={(e) => setMonth(e.target.value || thisMonth())} className="mt-1 block rounded-lg border px-3 py-2 text-sm" />
+          <label className="label">Month
+            <input type="month" value={month} onChange={(e) => setMonth(e.target.value || thisMonth())} className="input mt-1 block" />
           </label>
-          <label className="text-xs font-medium text-ink-soft">Property
-            <select value={propertyId} onChange={(e) => setPropertyId(e.target.value)} className="mt-1 block min-w-48 rounded-lg border px-3 py-2 text-sm">
+          <label className="label">Property
+            <select value={propertyId} onChange={(e) => setPropertyId(e.target.value)} className="input mt-1 block min-w-48">
               <option value="">All properties</option>
               {properties.map((p) => <option key={p.id || p._id} value={p.id || p._id}>{p.name}</option>)}
             </select>

@@ -121,12 +121,12 @@ export const RightNotificationSidebar = ({
     <div className="fixed inset-0 z-50 overflow-hidden flex justify-end">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
         onClick={onClose}
       />
 
       {/* Sliding Drawer */}
-      <aside className="relative w-full max-w-sm h-full bg-white/95 dark:bg-surface/95 apple-glass border-l border-slate-200 dark:border-slate-800/80 shadow-2xl z-10 flex flex-col drawer-slide-in top-shade">
+      <aside className="relative w-full max-w-sm h-full bg-white/95 dark:bg-surface/95 border-l border-slate-200 dark:border-slate-800/80 shadow-2xl z-10 flex flex-col drawer-slide-in">
         
         {/* Header */}
         <div className="p-4 border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between">
@@ -144,7 +144,7 @@ export const RightNotificationSidebar = ({
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800 btn-press cursor-pointer"
+            className="btn btn-ghost btn-sm btn-icon"
             aria-label="Close notifications"
           >
             <X className="w-4 h-4" />
@@ -204,7 +204,7 @@ export const RightNotificationSidebar = ({
                 {unreadCount > 0 && (
                   <button
                     onClick={markAllRead}
-                    className="text-[11px] text-indigo-500 hover:underline flex items-center gap-1 cursor-pointer"
+                    className="btn-link"
                   >
                     <Check className="w-3 h-3" /> Mark read
                   </button>
@@ -212,7 +212,7 @@ export const RightNotificationSidebar = ({
                 {notifs.length > 0 && (
                   <button
                     onClick={clearAll}
-                    className="text-[11px] text-rose-400 hover:underline flex items-center gap-1 cursor-pointer"
+                    className="btn-link btn-link-danger"
                   >
                     <Trash2 className="w-3 h-3" /> Clear all
                   </button>
@@ -220,32 +220,32 @@ export const RightNotificationSidebar = ({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-[11px] font-mono">
+            <div className="segmented flex-wrap">
               <button
                 type="button"
                 onClick={() => setFilter('all')}
-                className={`px-2 py-1 rounded-lg transition-all cursor-pointer ${filter === 'all' ? 'bg-brand text-brand-ink font-bold' : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'}`}
+                className={`tab ${filter === 'all' ? 'is-active' : ''}`}
               >
                 All ({notifs.length})
               </button>
               <button
                 type="button"
                 onClick={() => setFilter('announcement')}
-                className={`px-2 py-1 rounded-lg transition-all cursor-pointer ${filter === 'announcement' ? 'bg-brand text-brand-ink font-bold' : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'}`}
+                className={`tab ${filter === 'announcement' ? 'is-active' : ''}`}
               >
                 Announcements {announcementCount > 0 ? `(${announcementCount})` : ''}
               </button>
               <button
                 type="button"
                 onClick={() => setFilter('maintenance')}
-                className={`px-2 py-1 rounded-lg transition-all cursor-pointer ${filter === 'maintenance' ? 'bg-brand text-brand-ink font-bold' : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'}`}
+                className={`tab ${filter === 'maintenance' ? 'is-active' : ''}`}
               >
                 Maintenance {maintenanceCount > 0 ? `(${maintenanceCount})` : ''}
               </button>
               <button
                 type="button"
                 onClick={() => setFilter('unread')}
-                className={`px-2 py-1 rounded-lg transition-all cursor-pointer ${filter === 'unread' ? 'bg-brand text-brand-ink font-bold' : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'}`}
+                className={`tab ${filter === 'unread' ? 'is-active' : ''}`}
               >
                 Unread {unreadCount > 0 ? `(${unreadCount})` : ''}
               </button>
@@ -260,7 +260,7 @@ export const RightNotificationSidebar = ({
                 <span>Loading notifications...</span>
               </div>
             ) : filtered.length === 0 ? (
-              <div className="p-6 text-center rounded-2xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800/80 space-y-3">
+              <div className="card-inset p-6 text-center space-y-3">
                 <div className="w-10 h-10 rounded-2xl bg-indigo-500/10 text-indigo-500 mx-auto flex items-center justify-center">
                   <Sparkles className="w-5 h-5" />
                 </div>
@@ -276,14 +276,14 @@ export const RightNotificationSidebar = ({
                   <button
                     type="button"
                     onClick={() => navigateTo(announcementsRoute)}
-                    className="w-full py-2 px-3 rounded-xl bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                    className="btn btn-secondary btn-sm w-full"
                   >
                     <Megaphone className="w-3.5 h-3.5" /> Go to Announcements Board
                   </button>
                   <button
                     type="button"
                     onClick={() => navigateTo(maintenanceRoute)}
-                    className="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                    className="btn btn-secondary btn-sm w-full"
                   >
                     <Wrench className="w-3.5 h-3.5" /> Go to Maintenance Queue
                   </button>
@@ -294,7 +294,7 @@ export const RightNotificationSidebar = ({
                 <div
                   key={n.id}
                   onClick={() => handleNotificationClick(n)}
-                  className={`p-3.5 rounded-2xl apple-glass top-shade border transition-all space-y-1.5 relative cursor-pointer group ${
+                  className={`card p-3.5 transition-all space-y-1.5 relative cursor-pointer group ${
                     n.unread
                       ? 'border-indigo-500/40 bg-indigo-500/5 hover:border-indigo-500/60 shadow-sm'
                       : 'border-slate-200 dark:border-slate-800/80 opacity-80 hover:opacity-100 hover:border-slate-300 dark:hover:border-slate-700'

@@ -13,7 +13,7 @@ export const TechnicianDetailModal = ({ isOpen, onClose, ticket }) => {
   const phone = tech.phone || '';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm" onClick={onClose}>
       <section
         role="dialog"
         aria-modal="true"
@@ -23,7 +23,7 @@ export const TechnicianDetailModal = ({ isOpen, onClose, ticket }) => {
       >
         <header className="flex items-start justify-between gap-4">
           <div>
-            <h2 id="technician-dialog-title" className="text-lg font-semibold text-ink-strong">Assigned technician</h2>
+            <h2 id="technician-dialog-title" className="title-section">Assigned technician</h2>
             <p className="mt-0.5 text-sm text-ink-muted">{ticket.title} · {shortRef(ticket.id)}</p>
           </div>
           <button type="button" onClick={onClose} className="btn btn-ghost btn-icon" aria-label="Close">

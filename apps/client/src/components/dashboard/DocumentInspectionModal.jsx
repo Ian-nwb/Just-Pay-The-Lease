@@ -85,13 +85,13 @@ export const DocumentInspectionModal = ({
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md transition-opacity duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div 
-        className="w-full max-w-4xl max-h-[92vh] flex flex-col bg-white dark:bg-surface rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden transition-all transform scale-100 opacity-100"
+        className="card-pop w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden transition-all transform scale-100 opacity-100"
         style={{ transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)' }}
       >
         {/* ─── MODAL HEADER ─── */}
@@ -102,7 +102,7 @@ export const DocumentInspectionModal = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-grotesk font-extrabold text-lg text-slate-900 dark:text-white leading-tight">
+                <h3 className="title-section">
                   {doc.name}
                 </h3>
                 <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold font-mono uppercase tracking-wider ${
@@ -122,7 +122,7 @@ export const DocumentInspectionModal = ({
           <div className="flex items-center gap-2">
             <button
               onClick={handleDownload}
-              className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors btn-press text-xs font-mono flex items-center gap-1.5"
+              className="btn btn-secondary"
               title="Download File"
             >
               <Download className="w-4 h-4" />
@@ -130,7 +130,7 @@ export const DocumentInspectionModal = ({
             </button>
             <button
               onClick={onClose}
-              className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-800 transition-colors btn-press"
+              className="btn btn-ghost btn-icon"
               aria-label="Close modal"
             >
               <X className="w-4 h-4" />
@@ -145,7 +145,7 @@ export const DocumentInspectionModal = ({
           <div className="lg:col-span-4 p-5 space-y-5 bg-slate-50/50 dark:bg-surface/50 overflow-y-auto">
             
             {/* Resident Info Box */}
-            <div className="p-4 rounded-2xl bg-white dark:bg-surface-hover border border-slate-200 dark:border-slate-800/80 space-y-3">
+            <div className="card p-4 space-y-3">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block">
                 Resident & Unit Context
               </span>
@@ -201,7 +201,7 @@ export const DocumentInspectionModal = ({
 
             {/* Verification Guidance Checklist (Landlord Only) */}
             {(onVerify || onReject) && (
-              <div className="p-4 rounded-2xl bg-white dark:bg-surface-hover border border-slate-200 dark:border-slate-800/80 space-y-2.5 text-xs font-mono">
+              <div className="card p-4 space-y-2.5 text-xs font-mono">
                 <span className="font-grotesk font-bold text-slate-900 dark:text-white block">
                   Verification Guidelines
                 </span>
@@ -232,7 +232,7 @@ export const DocumentInspectionModal = ({
                   <button 
                     type="button" 
                     onClick={() => setRejecting(false)} 
-                    className="text-xs text-slate-400 hover:text-slate-600 font-mono"
+                    className="btn btn-ghost"
                   >
                     Cancel
                   </button>
@@ -248,11 +248,7 @@ export const DocumentInspectionModal = ({
                         key={i}
                         type="button"
                         onClick={() => setRejectionReason(r)}
-                        className={`w-full text-left p-1.5 rounded-lg text-xs font-mono border transition-colors ${
-                          rejectionReason === r 
-                            ? 'bg-rose-500/20 border-rose-500/40 text-rose-700 dark:text-rose-300 font-semibold' 
-                            : 'bg-white dark:bg-surface-hover border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'
-                        }`}
+                        className={`option w-full ${rejectionReason === r ? 'is-active' : ''}`}
                       >
                         &bull; {r}
                       </button>
@@ -266,7 +262,7 @@ export const DocumentInspectionModal = ({
                     value={rejectionReason}
                     onChange={(e) => setRejectionReason(e.target.value)}
                     placeholder="Enter specific feedback for the tenant..."
-                    className="w-full bg-white dark:bg-surface-hover border border-slate-300 dark:border-slate-800 rounded-xl p-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-rose-500"
+                    className="input w-full"
                     required
                   />
                 </div>
@@ -274,7 +270,7 @@ export const DocumentInspectionModal = ({
                 <button
                   type="submit"
                   disabled={!rejectionReason.trim()}
-                  className="btn btn-danger w-full font-grotesk text-xs"
+                  className="btn btn-danger w-full"
                 >
                   Confirm & Reject Document
                 </button>
@@ -290,7 +286,7 @@ export const DocumentInspectionModal = ({
             <div className="absolute top-4 right-4 z-10 flex items-center gap-1.5 p-1.5 rounded-xl bg-slate-900/80 backdrop-blur-md border border-slate-700/50 text-white text-xs font-mono shadow-lg">
               <button 
                 onClick={() => setZoomLevel(prev => Math.max(75, prev - 15))}
-                className="p-1.5 rounded-lg hover:bg-white/20 transition-colors btn-press"
+                className="btn btn-overlay btn-sm btn-icon"
                 title="Zoom Out"
               >
                 <ZoomOut className="w-3.5 h-3.5" />
@@ -298,7 +294,7 @@ export const DocumentInspectionModal = ({
               <span className="px-2 text-xs font-bold">{zoomLevel}%</span>
               <button 
                 onClick={() => setZoomLevel(prev => Math.min(150, prev + 15))}
-                className="p-1.5 rounded-lg hover:bg-white/20 transition-colors btn-press"
+                className="btn btn-overlay btn-sm btn-icon"
                 title="Zoom In"
               >
                 <ZoomIn className="w-3.5 h-3.5" />
@@ -308,9 +304,9 @@ export const DocumentInspectionModal = ({
             {/* Document Canvas: Real File Viewer */}
             <div className="w-full flex-1 flex flex-col items-center gap-3 p-4 overflow-auto scrollbar-thin">
               {doc.hasSignedCopy && (
-                <div role="tablist" aria-label="Document version" className="inline-flex self-start rounded-lg border border-line bg-surface p-0.5 text-xs shadow-sm">
+                <div role="tablist" aria-label="Document version" className="segmented self-start">
                   {[['signed', 'Signed copy'], ['original', 'Original']].map(([key, label]) => (
-                    <button key={key} type="button" role="tab" aria-selected={version === key} onClick={() => setVersion(key)} className={`rounded-md px-3 py-1.5 font-medium ${version === key ? 'bg-brand text-brand-ink' : 'text-ink-muted hover:text-ink'}`}>{label}</button>
+                    <button key={key} type="button" role="tab" aria-selected={version === key} onClick={() => setVersion(key)} className={`tab ${version === key ? 'is-active' : ''}`}>{label}</button>
                   ))}
                 </div>
               )}
@@ -359,7 +355,7 @@ export const DocumentInspectionModal = ({
                       <button
                         type="button"
                         onClick={() => setRejecting(true)}
-                        className="btn btn-danger-soft flex-1 sm:flex-initial border font-grotesk text-xs flex items-center justify-center gap-2"
+                        className="btn btn-danger-soft flex-1 sm:flex-initial"
                       >
                         <AlertCircle className="w-4 h-4" />
                         <span>Reject Document</span>
@@ -371,7 +367,7 @@ export const DocumentInspectionModal = ({
                         type="button"
                         onClick={handleApprove}
                         disabled={isVerifying || doc.status === 'Verified'}
-                        className="btn btn-primary flex-1 sm:flex-initial font-grotesk text-xs flex items-center justify-center gap-2"
+                        className="btn btn-primary flex-1 sm:flex-initial"
                       >
                         <CheckCircle2 className="w-4 h-4" />
                         <span>{doc.status === 'Verified' ? 'Already Verified' : 'Approve & Mark Verified'}</span>
@@ -383,14 +379,14 @@ export const DocumentInspectionModal = ({
                     <button
                       type="button"
                       onClick={handleDownload}
-                      className="btn btn-brand font-grotesk text-xs flex items-center gap-1.5"
+                      className="btn btn-brand"
                     >
                       <Download className="w-3.5 h-3.5" /> Download Copy
                     </button>
                     <button
                       type="button"
                       onClick={onClose}
-                      className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-xs hover:bg-slate-200"
+                      className="btn btn-secondary"
                     >
                       Close
                     </button>

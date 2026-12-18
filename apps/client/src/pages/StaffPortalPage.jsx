@@ -82,18 +82,18 @@ export const StaffPortalPage = ({ onNavigate = () => {} }) => {
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-surface-sunken dark:text-slate-100 md:flex">
       <aside className="hidden w-60 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-surface md:flex">
         <div className="border-b border-line px-4 py-4"><AppBrand label={isTechnician ? 'Technician' : 'Property manager'} /></div>
-        <nav className="flex-1 space-y-1 p-3">{sections.map(({ id, label, Icon }) => <button key={id} onClick={() => setActiveSection(id)} className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm font-medium transition-colors ${activeSection === id ? 'bg-surface-hover text-ink-strong' : 'text-ink-muted hover:bg-surface-hover hover:text-ink-strong'}`}><Icon size={16} className={activeSection === id ? 'text-cta' : ''} />{label}</button>)}</nav>
-        <button onClick={() => { logout(); onNavigate('/login'); }} className="m-3 flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-hover hover:text-danger-ink"><LogOut size={16} />Log out</button>
+        <nav className="flex-1 space-y-1 p-3">{sections.map(({ id, label, Icon }) => <button key={id} onClick={() => setActiveSection(id)} className={`nav-item w-full ${activeSection === id ? 'is-active' : ''}`}><Icon size={16} className={activeSection === id ? 'text-cta' : ''} />{label}</button>)}</nav>
+        <button onClick={() => { logout(); onNavigate('/login'); }} className="nav-item nav-item-danger m-3"><LogOut size={16} />Log out</button>
       </aside>
 
       <main className="min-w-0 flex-1">
         <header className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-surface md:px-7">
-          <div className="flex items-center gap-3"><button className="md:hidden" aria-label="Open staff menu" onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}</button><div><p className="text-xs text-slate-500">Staff Workspace</p><h1 className="font-bold">{activeItem?.label}</h1></div></div>
+          <div className="flex items-center gap-3"><button className="btn btn-ghost btn-icon md:hidden" aria-label="Open staff menu" onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}</button><div><p className="text-xs text-slate-500">Staff Workspace</p><h1 className="font-bold">{activeItem?.label}</h1></div></div>
           <div className="flex items-center gap-3"><span className="hidden text-right sm:inline"><span className="block text-sm text-slate-700 dark:text-slate-200">{user?.firstName} {user?.lastName}</span><span className="block text-xs text-slate-500">{isTechnician ? 'Technician' : 'Property Manager'}</span></span><button onClick={() => { logout(); onNavigate('/login'); }} className="btn btn-secondary btn-sm"><LogOut size={15} />Log out</button></div>
         </header>
-        {mobileMenuOpen && <nav className="space-y-1 border-b border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-surface md:hidden">{sections.map(({ id, label, Icon }) => <button key={id} onClick={() => { setActiveSection(id); setMobileMenuOpen(false); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm"><Icon size={16} />{label}</button>)}</nav>}
+        {mobileMenuOpen && <nav className="space-y-1 border-b border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-surface md:hidden">{sections.map(({ id, label, Icon }) => <button key={id} onClick={() => { setActiveSection(id); setMobileMenuOpen(false); }} className="nav-item w-full"><Icon size={16} />{label}</button>)}</nav>}
         <div key={activeSection} className="view-enter mx-auto max-w-7xl space-y-4 p-4 md:p-7">
-          {error && <div role="alert" className="flex items-center justify-between rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">{error}<button onClick={() => setError('')} aria-label="Dismiss error"><X size={16} /></button></div>}
+          {error && <div role="alert" className="flex items-center justify-between rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">{error}<button className="btn btn-ghost btn-icon" onClick={() => setError('')} aria-label="Dismiss error"><X size={16} /></button></div>}
           {loading ? <div className="rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500 dark:border-slate-800">Loading staff workspace…</div> : <>
             {activeSection === 'dashboard' && <StaffDashboard data={dashboard.dashboard} />}
             {activeSection === 'payments' && <PaymentsTab payments={dashboard.payments} />}
@@ -122,13 +122,13 @@ function StaffDashboard({ data }) {
   return (
     <section className="space-y-5">
       <div>
-        <h2 className="text-xl font-bold">Portfolio overview</h2>
+        <h2 className="title-section">Portfolio overview</h2>
         <p className="mt-1 text-sm text-slate-500">Property and maintenance activity for your landlord’s portfolio.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {cards.map(([label, value]) => <div key={label} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-surface"><p className="text-sm text-slate-500">{label}</p><p className="mt-2 text-2xl font-bold">{value}</p></div>)}
+        {cards.map(([label, value]) => <div key={label} className="card p-5"><p className="text-sm text-slate-500">{label}</p><p className="mt-2 text-2xl font-bold">{value}</p></div>)}
       </div>
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-surface">
+      <div className="card p-5">
         <h3 className="font-bold">Properties</h3>
         <div className="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
           {(data?.propertyBreakdown || []).map((property) => <div key={property.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"><div><p className="font-semibold">{property.name}</p><p className="text-xs text-slate-500">{property.address}{property.city ? ` · ${property.city}` : ''}</p></div><p className="text-slate-500">{property.occupiedUnits}/{property.totalUnits} occupied · {property.occupancyRate}%</p></div>)}

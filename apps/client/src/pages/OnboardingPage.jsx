@@ -472,7 +472,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
                     </span>
                     <span className="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-500" />
                   </div>
-                  <h3 className="text-lg font-bold font-grotesk mb-0.5">Starter</h3>
+                  <h3 className="title-section mb-0.5">Starter</h3>
                   <p className="text-xs text-slate-600 dark:text-slate-400 font-sans mb-3">For independent landlords</p>
                   <div className="text-3xl font-extrabold font-grotesk mb-3">₱0 <span className="text-xs text-slate-500 dark:text-slate-400 font-normal">/mo</span></div>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-6">Start managing your first properties with up to 3 properties & tenant portal.</p>
@@ -498,7 +498,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
                     </span>
                     <span className="w-2 h-2 rounded-full bg-orange-500" />
                   </div>
-                  <h3 className="text-lg font-bold font-grotesk mb-0.5">Professional</h3>
+                  <h3 className="title-section mb-0.5">Professional</h3>
                   <p className="text-xs text-slate-600 dark:text-slate-400 font-sans mb-3">For growing portfolios</p>
                   <div className="text-3xl font-extrabold font-grotesk mb-3">₱500 <span className="text-xs text-slate-500 dark:text-slate-400 font-normal">/mo</span></div>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-6">Up to 10 properties and 20 units total, with rent payment tracking and review.</p>
@@ -519,7 +519,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
                     </span>
                     <span className="w-2 h-2 rounded-full bg-emerald-500" />
                   </div>
-                  <h3 className="text-lg font-bold font-grotesk text-slate-500 dark:text-slate-300 mb-0.5">Enterprise</h3>
+                  <h3 className="title-section mb-0.5">Enterprise</h3>
                   <p className="text-xs text-slate-400 dark:text-slate-500 font-sans mb-3">For property management firms</p>
                   <div className="text-2xl font-extrabold font-grotesk mb-3 text-slate-400 dark:text-slate-400">Coming soon</div>
                   <p className="text-xs text-slate-400 dark:text-slate-500 leading-relaxed mb-6">Multi-team administration, custom API integrations, & SLA onboarding.</p>
@@ -527,7 +527,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
                 <button
                   type="button"
                   disabled
-                  className="w-full py-2.5 px-3 rounded-xl text-xs font-semibold text-center bg-slate-200/80 dark:bg-white/[0.06] text-slate-400 dark:text-slate-500 cursor-not-allowed border border-slate-300/50 dark:border-white/5"
+                  className="btn btn-secondary w-full"
                 >
                   Coming Soon
                 </button>
@@ -557,14 +557,14 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
                 <button
                   type="button"
                   onClick={() => handleOpenAddProperty()}
-                  className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-slate-700 text-xs font-semibold hover:border-indigo-400 flex items-center gap-1 transition-all shadow-xs"
+                  className="btn btn-secondary btn-sm"
                 >
                   <Building2 className="w-3.5 h-3.5" /> + Add Property
                 </button>
                 <button
                   type="button"
                   onClick={() => handleOpenAddUnit()}
-                  className="btn btn-primary text-xs font-grotesk flex items-center gap-1 active:scale-95"
+                  className="btn btn-primary btn-sm"
                 >
                   <Plus className="w-3.5 h-3.5" /> + Add Unit
                 </button>
@@ -580,7 +580,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
                 <button
                   type="button"
                   onClick={handleAddMember}
-                  className="btn btn-primary text-xs font-grotesk inline-flex items-center gap-1.5 active:scale-95"
+                  className="btn btn-primary"
                 >
                   <Plus className="w-4 h-4" /> Add Tenant Member
                 </button>
@@ -602,42 +602,42 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
                   {tenantMembers.map((member) => (
                     <div
                       key={member.id}
-                      className="p-3.5 rounded-2xl bg-white dark:bg-surface-hover border border-slate-200 dark:border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-[1fr_0.8fr_1fr_1.3fr_1.3fr_1fr_auto] items-center gap-2.5 w-full overflow-hidden shadow-sm"
+                      className="card p-3.5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-[1fr_0.8fr_1fr_1.3fr_1.3fr_1fr_auto] items-center gap-2.5 w-full overflow-hidden"
                     >
                       <input
                         type="text"
                         value={member.firstName || ''}
                         onChange={(e) => handleUpdateMember(member.id, 'firstName', e.target.value)}
                         placeholder="First Name"
-                        className="w-full min-w-0 bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="input w-full min-w-0"
                       />
                       <input
                         type="text"
                         value={member.middleName || ''}
                         onChange={(e) => handleUpdateMember(member.id, 'middleName', e.target.value)}
                         placeholder="Middle Name (Opt)"
-                        className="w-full min-w-0 bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="input w-full min-w-0"
                       />
                       <input
                         type="text"
                         value={member.lastName || ''}
                         onChange={(e) => handleUpdateMember(member.id, 'lastName', e.target.value)}
                         placeholder="Last Name"
-                        className="w-full min-w-0 bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="input w-full min-w-0"
                       />
                       <input
                         type="email"
                         value={member.email}
                         onChange={(e) => handleUpdateMember(member.id, 'email', e.target.value)}
                         placeholder="Email Address"
-                        className="w-full min-w-0 bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="input w-full min-w-0"
                       />
                       
                       {/* Select Dropdown with Vacant Units + Quick Creation */}
                       <select
                         value={member.unitId}
                         onChange={(e) => handleSelectUnitChange(member.id, e.target.value)}
-                        className="w-full min-w-0 bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 truncate font-sans"
+                        className="input w-full min-w-0 truncate"
                       >
                         <option value="pre_add_unassigned">Unassigned (Pre-add)</option>
                         {vacantUnits.length > 0 && (
@@ -664,13 +664,13 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
                         onChange={(e) => handleUpdateMember(member.id, 'securityDeposit', onlyDecimal(e.target.value))}
                         placeholder="Deposit ($)"
                         title="Security Deposit Amount"
-                        className="w-full min-w-0 bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+                        className="input w-full min-w-0"
                       />
 
                       <button
                         type="button"
                         onClick={() => handleRemoveMember(member.id)}
-                        className="p-2 text-slate-400 hover:text-rose-500 rounded-lg shrink-0 flex items-center justify-center justify-self-center"
+                        className="btn btn-ghost btn-ghost-danger btn-icon shrink-0 justify-self-center"
                         title="Remove row"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -683,7 +683,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
                 <button
                   type="button"
                   onClick={handleAddMember}
-                  className="w-full py-3 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-indigo-500 text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+                  className="btn btn-dashed w-full"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add another member</span>
@@ -697,28 +697,28 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
         {/* STEP 3: Property Announcement */}
         {step === 3 && (
           <div className="space-y-4 my-auto">
-            <div className="p-6 rounded-3xl bg-white dark:bg-surface-hover border border-slate-200 dark:border-slate-800 space-y-4 shadow-xl">
+            <div className="card p-6 space-y-4">
               <div>
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block mb-1.5">
+                <label className="label">
                   Announcement Subject
                 </label>
                 <input
                   type="text"
                   value={announcementSubject}
                   onChange={(e) => setAnnouncementSubject(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="input w-full"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block mb-1.5">
+                <label className="label">
                   Message Body
                 </label>
                 <textarea
                   rows={4}
                   value={announcementBody}
                   onChange={(e) => setAnnouncementBody(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-800 rounded-xl p-4 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                  className="input w-full p-4 resize-none"
                 />
               </div>
 
@@ -732,14 +732,14 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
         {/* STEP 4: Setup Complete — Full Actionable Workspace Summary */}
         {step === 4 && (
           <div className="space-y-6 my-auto">
-            <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-surface-hover border border-slate-200 dark:border-slate-800 space-y-6 shadow-xl">
+            <div className="card p-6 sm:p-8 space-y-6">
               
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-500 dark:text-emerald-400 border-2 border-emerald-500/40 flex items-center justify-center shrink-0">
                   <Check className="w-7 h-7" />
                 </div>
                 <div>
-                  <h2 className="text-2xl font-bold font-grotesk text-slate-900 dark:text-white">Workspace Setup Complete</h2>
+                  <h2 className="title-page">Workspace Setup Complete</h2>
                   <p className="text-xs text-slate-600 dark:text-slate-300">Your landlord account and portal roster are configured and ready for dashboard launch.</p>
                 </div>
               </div>
@@ -747,7 +747,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
               {/* Actionable Summary Breakdown */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 
-                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-surface border border-slate-200 dark:border-slate-800 space-y-1">
+                <div className="card-inset p-3.5 space-y-1">
                   <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Selected Plan</span>
                   <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                     <DollarSign className="w-3.5 h-3.5 text-indigo-500" />
@@ -755,7 +755,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-surface border border-slate-200 dark:border-slate-800 space-y-1">
+                <div className="card-inset p-3.5 space-y-1">
                   <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Tenants Configured</span>
                   <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                     <Users className="w-3.5 h-3.5 text-indigo-500" />
@@ -768,7 +768,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
               {/* Added Tenant Roster Summary */}
               <div className="space-y-2">
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block">Configured Roster</span>
-                <div className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden bg-slate-50 dark:bg-surface">
+                <div className="card-inset divide-y divide-slate-200 dark:divide-slate-800 overflow-hidden">
                   {tenantMembers.filter((m) => (m.name?.trim() || m.firstName?.trim() || m.email?.trim())).length === 0 ? (
                     <div className="p-4 text-center text-xs text-slate-500 font-sans">
                       No tenants pre-registered. You can invite residents anytime from your dashboard.
@@ -809,7 +809,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
             <button
               type="button"
               onClick={handlePrevStep}
-              className="p-3 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="btn btn-secondary btn-icon"
               aria-label="Previous step"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -821,7 +821,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
           <button
             type="button"
             onClick={handleNextStep}
-            className="btn btn-brand font-grotesk text-xs sm:text-sm flex items-center gap-2 active:scale-95 focus:outline-none focus:ring-2 ml-auto"
+            className="btn btn-brand ml-auto"
           >
             <span>{step === 4 ? 'Launch Landlord Dashboard' : 'Continue'}</span>
             <ArrowRight className="w-4 h-4" />

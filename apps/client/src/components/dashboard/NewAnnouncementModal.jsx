@@ -38,17 +38,17 @@ export const NewAnnouncementModal = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
         onClick={onClose}
       />
 
       {/* Modal Card */}
-      <div className="relative w-full max-w-lg bg-white dark:bg-surface border border-slate-200 dark:border-slate-800/90 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 my-8 top-shade modal-enter modal-enter-active apple-glass">
+      <div className="card-pop modal-enter modal-enter-active relative w-full max-w-lg p-6 sm:p-8 z-10 my-8">
         
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center border border-slate-200 dark:border-slate-800 btn-press"
+          className="btn btn-ghost btn-icon absolute top-4 right-4"
           aria-label="Close dialog"
         >
           <X className="w-4 h-4" />
@@ -60,21 +60,21 @@ export const NewAnnouncementModal = ({
             <Megaphone className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-xl font-bold font-grotesk text-slate-900 dark:text-white">Post Announcement</h2>
+            <h2 className="title-section">Post Announcement</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">Broadcast a message to all tenants and staff.</p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-          {properties.length > 0 && <div><label className="mb-1 block font-semibold text-slate-700 dark:text-slate-300">Property</label><select required value={propertyId || (properties.length === 1 ? String(properties[0]._id || properties[0].id) : '')} onChange={(event) => setPropertyId(event.target.value)} className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-slate-900 dark:border-slate-800 dark:bg-surface-sunken dark:text-white"><option value="" disabled>Select a property</option>{properties.map((property) => <option key={property._id || property.id} value={property._id || property.id}>{property.name}</option>)}</select><p className="mt-1 text-[11px] text-slate-500">Residents assigned to this property will receive the announcement.</p></div>}
+          {properties.length > 0 && <div><label className="label">Property</label><select required value={propertyId || (properties.length === 1 ? String(properties[0]._id || properties[0].id) : '')} onChange={(event) => setPropertyId(event.target.value)} className="input w-full"><option value="" disabled>Select a property</option>{properties.map((property) => <option key={property._id || property.id} value={property._id || property.id}>{property.name}</option>)}</select><p className="mt-1 text-[11px] text-slate-500">Residents assigned to this property will receive the announcement.</p></div>}
           
           {/* Category */}
           <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Category</label>
+            <label className="label">Category</label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="input w-full"
             >
               <option value="System">System Update</option>
               <option value="Maintenance">Maintenance Notice</option>
@@ -85,27 +85,27 @@ export const NewAnnouncementModal = ({
 
           {/* Title */}
           <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Title</label>
+            <label className="label">Title</label>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Scheduled HVAC Maintenance on Saturday"
-              className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="input w-full"
             />
           </div>
 
           {/* Body */}
           <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Message Content</label>
+            <label className="label">Message Content</label>
             <textarea
               rows={4}
               required
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder="Provide detailed information regarding the announcement..."
-              className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="input w-full"
             />
           </div>
 
@@ -128,13 +128,13 @@ export const NewAnnouncementModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="btn btn-secondary border"
+              className="btn btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="btn btn-primary font-grotesk"
+              className="btn btn-primary"
             >
               Publish Broadcast
             </button>

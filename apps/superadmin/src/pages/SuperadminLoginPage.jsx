@@ -67,7 +67,7 @@ export const SuperadminLoginPage = ({ onLoginSuccess = () => {} }) => {
           </div>
 
 
-          <h1 className="text-2xl font-semibold tracking-tight text-ink-strong">JPTL Superadmin</h1>
+          <h1 className="title-page">JPTL Superadmin</h1>
           <p className="text-xs text-ink-muted font-sans">
             Sign in with your administrator account and authenticator.
           </p>
@@ -93,10 +93,10 @@ export const SuperadminLoginPage = ({ onLoginSuccess = () => {} }) => {
               onChange={(e) => setCode(e.target.value)}
               placeholder="123456"
               aria-label="Verification code"
-              className="w-full px-3 py-3 rounded-xl bg-surface-sunken border border-line text-ink-strong text-center text-lg tracking-[0.3em] focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="input w-full tracking-[0.3em] text-center"
             />
-            <button type="submit" disabled={loading || !code.trim()} className="btn btn-primary w-full font-grotesk text-xs">{loading ? 'Verifying…' : 'Verify and continue'}</button>
-            <button type="button" onClick={() => { setChallengeToken(''); setCode(''); setError(''); }} className="w-full text-ink-muted underline">Start over</button>
+            <button type="submit" disabled={loading || !code.trim()} className="btn btn-primary w-full">{loading ? 'Verifying…' : 'Verify and continue'}</button>
+            <button type="button" onClick={() => { setChallengeToken(''); setCode(''); setError(''); }} className="btn-link btn-link-muted w-full">Start over</button>
           </form>
         )}
 
@@ -104,7 +104,7 @@ export const SuperadminLoginPage = ({ onLoginSuccess = () => {} }) => {
         {!challengeToken && <form onSubmit={handleLogin} className="space-y-4 font-mono text-xs">
           
           <div className="space-y-1">
-            <label className="text-[11px] text-ink-muted block font-semibold">Superadmin Account Email</label>
+            <label className="label">Superadmin Account Email</label>
             <div className="relative">
               <Mail className="w-4 h-4 absolute left-3 top-3 text-ink-muted" />
               <input
@@ -114,13 +114,13 @@ export const SuperadminLoginPage = ({ onLoginSuccess = () => {} }) => {
                 placeholder="superadmin@jptl.sys"
                 required
                 autoComplete="off"
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-surface-sunken border border-line text-ink-strong  focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="input w-full pl-9 pr-3"
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="text-[11px] text-ink-muted block font-semibold">Master Access Password</label>
+            <label className="label">Master Access Password</label>
             <div className="relative">
               <Lock className="w-4 h-4 absolute left-3 top-3 text-ink-muted" />
               <input
@@ -130,7 +130,7 @@ export const SuperadminLoginPage = ({ onLoginSuccess = () => {} }) => {
                 placeholder="••••••••••••"
                 required
                 autoComplete="new-password"
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-surface-sunken border border-line text-ink-strong  focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="input w-full pl-9 pr-3"
               />
             </div>
           </div>
@@ -138,7 +138,7 @@ export const SuperadminLoginPage = ({ onLoginSuccess = () => {} }) => {
           <button
             type="submit"
             disabled={loading}
-            className="btn btn-brand btn-icon w-full py-3 font-grotesk text-xs flex items-center justify-center gap-2 mt-2 cursor-pointer"
+            className="btn btn-brand btn-lg w-full mt-2"
           >
             {loading ? (
               <span>Authenticating Credentials…</span>

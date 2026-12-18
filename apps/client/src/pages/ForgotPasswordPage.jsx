@@ -44,7 +44,7 @@ function ForgotPasswordForm({ onNavigate, onEmailSent }) {
         <p className="text-xs font-mono font-bold uppercase tracking-widest text-indigo-400 mb-2">
           Account Recovery
         </p>
-        <h2 className="text-2xl sm:text-3xl font-bold font-grotesk text-slate-900 dark:text-white tracking-tight">
+        <h2 className="title-page">
           Forgot Your Password?
         </h2>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
@@ -54,7 +54,7 @@ function ForgotPasswordForm({ onNavigate, onEmailSent }) {
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div>
-          <label htmlFor="forgot-email" className="text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5 block">
+          <label htmlFor="forgot-email" className="label">
             Email address
           </label>
           <div className="relative">
@@ -68,11 +68,8 @@ function ForgotPasswordForm({ onNavigate, onEmailSent }) {
               onChange={(e) => { setEmail(e.target.value); if (touched) setError(validate(e.target.value)); }}
               onBlur={() => { setTouched(true); setError(validate(email)); }}
               placeholder="name@example.com"
-              className={`w-full pl-10 pr-4 py-3 bg-white dark:bg-surface border ${
-                touched && error
-                  ? 'border-rose-500 focus:ring-rose-500'
-                  : 'border-slate-300 dark:border-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15'
-              } rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none shadow-sm transition`}
+              aria-invalid={Boolean(touched && error)}
+                  className="input w-full pl-10 pr-4"
             />
           </div>
           {touched && error && (
@@ -86,7 +83,7 @@ function ForgotPasswordForm({ onNavigate, onEmailSent }) {
         <button
           type="submit"
           disabled={loading}
-          className="btn btn-brand btn-icon w-full py-3.5 px-4 font-grotesk text-sm active:scale-[0.97] flex items-center justify-center gap-2 mt-2 cursor-pointer"
+          className="btn btn-brand btn-lg w-full mt-2"
         >
           {loading ? (
             <><Loader2 className="w-4 h-4 animate-spin" /><span>Sending link...</span></>
@@ -100,7 +97,7 @@ function ForgotPasswordForm({ onNavigate, onEmailSent }) {
         <button
           type="button"
           onClick={() => onNavigate('/login')}
-          className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition font-medium"
+          className="btn btn-ghost"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to Sign In
@@ -121,7 +118,7 @@ function EmailSentView({ email, onNavigate }) {
         <Mail className="w-8 h-8" />
       </div>
       <div>
-        <h2 className="text-2xl font-bold font-grotesk text-slate-900 dark:text-white tracking-tight">
+        <h2 className="title-page">
           Check Your Inbox
         </h2>
         <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
@@ -137,7 +134,7 @@ function EmailSentView({ email, onNavigate }) {
         <button
           type="button"
           onClick={() => onNavigate('/login')}
-          className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition font-medium"
+          className="btn btn-ghost"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Return to Sign In
@@ -210,7 +207,7 @@ function ResetPasswordForm({ token, onNavigate }) {
           <CheckCircle2 className="w-8 h-8" />
         </div>
         <div>
-          <h2 className="text-2xl font-bold font-grotesk text-slate-900 dark:text-white tracking-tight">
+          <h2 className="title-page">
             Password Reset!
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-300 mt-2">
@@ -230,7 +227,7 @@ function ResetPasswordForm({ token, onNavigate }) {
         <p className="text-xs font-mono font-bold uppercase tracking-widest text-indigo-400 mb-2">
           Set New Password
         </p>
-        <h2 className="text-2xl sm:text-3xl font-bold font-grotesk text-slate-900 dark:text-white tracking-tight">
+        <h2 className="title-page">
           Choose a New Password
         </h2>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2">
@@ -251,7 +248,7 @@ function ResetPasswordForm({ token, onNavigate }) {
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {/* New Password */}
         <div>
-          <label htmlFor="reset-new-password" className="text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5 block">
+          <label htmlFor="reset-new-password" className="label">
             New Password
           </label>
           <div className="relative">
@@ -267,14 +264,11 @@ function ResetPasswordForm({ token, onNavigate }) {
               }}
               onBlur={() => handleBlur('newPassword')}
               placeholder="Enter new password"
-              className={`w-full bg-white dark:bg-surface border ${
-                touched.newPassword && errors.newPassword
-                  ? 'border-rose-500 focus:ring-rose-500'
-                  : 'border-slate-300 dark:border-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15'
-              } rounded-2xl pl-4 pr-11 py-3 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none shadow-sm transition`}
+              aria-invalid={Boolean(touched.newPassword && errors.newPassword)}
+                  className="input w-full pr-11"
             />
             <button type="button" onClick={() => setShowNew(!showNew)}
-              className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-700 dark:hover:text-white active:scale-95 transition-all p-0.5">
+              className="btn btn-ghost btn-sm btn-icon absolute right-2 top-1/2 -translate-y-1/2">
               {showNew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
@@ -287,7 +281,7 @@ function ResetPasswordForm({ token, onNavigate }) {
 
         {/* Confirm */}
         <div>
-          <label htmlFor="reset-confirm-password" className="text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5 block">
+          <label htmlFor="reset-confirm-password" className="label">
             Confirm New Password
           </label>
           <div className="relative">
@@ -303,14 +297,11 @@ function ResetPasswordForm({ token, onNavigate }) {
               }}
               onBlur={() => handleBlur('confirm')}
               placeholder="Re-enter new password"
-              className={`w-full bg-white dark:bg-surface border ${
-                touched.confirm && errors.confirm
-                  ? 'border-rose-500 focus:ring-rose-500'
-                  : 'border-slate-300 dark:border-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15'
-              } rounded-2xl pl-4 pr-11 py-3 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none shadow-sm transition`}
+              aria-invalid={Boolean(touched.confirm && errors.confirm)}
+                  className="input w-full pr-11"
             />
             <button type="button" onClick={() => setShowConfirm(!showConfirm)}
-              className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-700 dark:hover:text-white active:scale-95 transition-all p-0.5">
+              className="btn btn-ghost btn-sm btn-icon absolute right-2 top-1/2 -translate-y-1/2">
               {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
@@ -324,7 +315,7 @@ function ResetPasswordForm({ token, onNavigate }) {
         <button
           type="submit"
           disabled={loading}
-          className="btn btn-brand btn-icon w-full py-3.5 px-4 font-grotesk text-sm active:scale-[0.97] flex items-center justify-center gap-2 mt-2 cursor-pointer"
+          className="btn btn-brand btn-lg w-full mt-2"
         >
           {loading ? (
             <><Loader2 className="w-4 h-4 animate-spin" /><span>Resetting...</span></>
@@ -338,7 +329,7 @@ function ResetPasswordForm({ token, onNavigate }) {
         <button
           type="button"
           onClick={() => onNavigate('/forgot-password')}
-          className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition font-medium"
+          className="btn btn-ghost"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Request a new link

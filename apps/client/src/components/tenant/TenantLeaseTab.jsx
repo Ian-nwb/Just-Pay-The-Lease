@@ -105,17 +105,17 @@ export const TenantLeaseTab = ({
       <div className="space-y-6">
         {/* Header */}
         <div className="">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink-strong">My Lease & Documents</h1>
+          <h1 className="title-page">My Lease & Documents</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">View official tenancy contracts, building rules, and renewal terms.</p>
         </div>
 
         {/* Empty State */}
-        <div className="flex flex-col items-center justify-center py-20 rounded-3xl apple-glass top-shade border border-dashed border-amber-400/30 bg-amber-500/5 text-center space-y-4">
+        <div className="card flex flex-col items-center justify-center py-20 border-dashed border-amber-400/30 bg-amber-500/5 text-center space-y-4">
           <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20">
             <Clock className="w-8 h-8 text-amber-500" />
           </div>
           <div>
-            <h2 className="text-lg font-bold font-grotesk text-slate-900 dark:text-white">No Lease Assigned Yet</h2>
+            <h2 className="title-section">No Lease Assigned Yet</h2>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md">
               Your account has been created but you haven't been assigned to a unit yet.
               Your landlord will assign you a unit and your lease details will appear here.
@@ -135,7 +135,7 @@ export const TenantLeaseTab = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink-strong">My Lease & Documents</h1>
+          <h1 className="title-page">My Lease & Documents</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">View official tenancy contracts, building rules, and renewal terms.</p>
         </div>
 
@@ -144,11 +144,7 @@ export const TenantLeaseTab = ({
             type="button"
             disabled={Boolean(pendingExtension)}
             onClick={() => setIsRenewalOpen(true)}
-            className={`px-4 py-3 rounded-2xl font-grotesk font-semibold text-xs flex items-center gap-2 btn-press border transition-all ${
-              pendingExtension
-                ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 cursor-not-allowed opacity-80'
-                : 'bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20'
-            }`}
+            className="btn btn-secondary"
           >
             {pendingExtension ? <Clock className="w-4 h-4 text-amber-500" /> : <Plus className="w-4 h-4" />}
             <span>{pendingExtension ? 'Extension Pending Review' : 'Request Extension'}</span>
@@ -158,7 +154,7 @@ export const TenantLeaseTab = ({
             type="button"
             disabled={isDownloading}
             onClick={handleDownloadLease}
-            className={`btn btn-brand font-grotesk text-xs flex items-center gap-2 ${ isDownloading ? 'opacity-70 cursor-wait' : '' }`}
+            className="btn btn-brand"
           >
             {isDownloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
             <span>{isDownloading ? 'Downloading…' : 'Download Signed Lease PDF'}</span>
@@ -176,7 +172,7 @@ export const TenantLeaseTab = ({
               {pendingExtension.proposedEndDate ? ` → Ending ${pendingExtension.proposedEndDate}` : ''})
             </span>
           </div>
-          <span className="text-xs uppercase font-bold text-amber-600 dark:text-amber-400 bg-amber-500/20 px-2.5 py-1 rounded-md shrink-0">
+          <span className="badge badge-warning shrink-0">
             Pending Landlord Review
           </span>
         </div>
@@ -185,7 +181,7 @@ export const TenantLeaseTab = ({
       {/* Lease Overview Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         
-        <div className="p-5 rounded-2xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-1">
+        <div className="card p-5 space-y-1">
           <span className="text-xs font-mono text-slate-400 uppercase tracking-wider block">Lease Term</span>
           <strong className="text-sm text-slate-900 dark:text-white font-mono block">
             {isIndefiniteLease ? 'Indefinite' : leaseTerm ? `${leaseTerm} (Standard)` : '—'}
@@ -195,7 +191,7 @@ export const TenantLeaseTab = ({
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-1">
+        <div className="card p-5 space-y-1">
           <span className="text-xs font-mono text-slate-400 uppercase tracking-wider block">Monthly Rent Rate</span>
           <strong className="text-xl text-slate-900 dark:text-white font-grotesk block">
             {monthlyRent !== null ? `${formatPhp(monthlyRent)}/mo` : '—'}
@@ -203,7 +199,7 @@ export const TenantLeaseTab = ({
           <p className="text-xs text-slate-400 font-mono">Due on the 1st of every month</p>
         </div>
 
-        <div className="p-5 rounded-2xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-1">
+        <div className="card p-5 space-y-1">
           <span className="text-xs font-mono text-slate-400 uppercase tracking-wider block">Security Deposit Held</span>
           <strong className="text-xl text-indigo-500 font-grotesk block">
             {securityDeposit !== null ? formatPhp(securityDeposit) : '—'}
@@ -211,7 +207,7 @@ export const TenantLeaseTab = ({
           <p className="text-xs text-slate-400 font-mono">Refundable upon move-out</p>
         </div>
 
-        <div className="p-5 rounded-2xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-1">
+        <div className="card p-5 space-y-1">
           <span className="text-xs font-mono text-slate-400 uppercase tracking-wider block">Renewal Window</span>
           <strong className="text-sm text-slate-900 dark:text-white font-mono block">
             {isIndefiniteLease ? 'Not required' : renewalWindowDate ? `Opens ${renewalWindowDate}` : '—'}
@@ -225,8 +221,8 @@ export const TenantLeaseTab = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         {/* Unit Info */}
-        <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-4">
-          <h2 className="text-base font-bold font-grotesk text-slate-900 dark:text-white flex items-center gap-2">
+        <div className="card p-6 space-y-4">
+          <h2 className="title-card flex items-center gap-2">
             <Home className="w-4 h-4 text-indigo-500" /> Unit Specifications & Amenities
           </h2>
 
@@ -256,7 +252,7 @@ export const TenantLeaseTab = ({
 
         {/* Building rules live in the policies the landlord publishes (Documents). */}
         <div className="card p-6 space-y-3">
-          <h2 className="text-base font-semibold text-ink-strong flex items-center gap-2">
+          <h2 className="title-card flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-ink-muted" /> Building rules
           </h2>
           <p className="text-sm text-ink-muted">House rules, parking and move-out guides published by your landlord are in Documents, under Building policies.</p>

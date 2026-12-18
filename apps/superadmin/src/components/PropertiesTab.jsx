@@ -153,13 +153,13 @@ export const PropertiesTab = () => {
   return (
     <div className="space-y-6">
       {/* Top Banner & Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border border-line rounded-3xl p-6 shadow-xl">
+      <div className="card flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
               <Building2 className="w-5 h-5" />
             </span>
-            <h2 className="text-xl font-bold font-grotesk text-ink-strong">Properties Registry</h2>
+            <h2 className="title-section">Properties Registry</h2>
           </div>
           <p className="text-xs text-ink-muted font-sans">
             Global management of real estate complexes, buildings, and property portfolios across all landlords.
@@ -169,14 +169,14 @@ export const PropertiesTab = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={fetchPropertiesData}
-            className="p-2.5 rounded-xl bg-surface hover:bg-surface-hover text-ink-soft border border-line transition btn-press cursor-pointer"
+            className="btn btn-secondary btn-icon"
             title="Refresh"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
           <button
             onClick={openCreateModal}
-            className="btn btn-primary font-grotesk text-xs flex items-center gap-2 cursor-pointer"
+            className="btn btn-primary"
           >
             <Plus className="w-4 h-4" />
             <span>Create Property</span>
@@ -191,7 +191,7 @@ export const PropertiesTab = () => {
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
-          <button onClick={() => setError('')} className="cursor-pointer text-ink-muted hover:text-ink-strong">
+          <button onClick={() => setError('')} className="btn btn-ghost btn-icon">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -203,14 +203,14 @@ export const PropertiesTab = () => {
             <Check className="w-4 h-4 shrink-0" />
             <span>{successMsg}</span>
           </div>
-          <button onClick={() => setSuccessMsg('')} className="cursor-pointer text-ink-muted hover:text-ink-strong">
+          <button onClick={() => setSuccessMsg('')} className="btn btn-ghost btn-icon">
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
       {/* Filter Toolbar */}
-      <div className="flex flex-col sm:flex-row items-center gap-3 bg-surface border border-line rounded-2xl p-4">
+      <div className="card flex flex-col sm:flex-row items-center gap-3 p-4">
         <div className="relative flex-1 w-full">
           <Search className="w-4 h-4 absolute left-3 top-3 text-ink-muted" />
           <input
@@ -218,7 +218,7 @@ export const PropertiesTab = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by property name, address, or city..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-surface-sunken border border-line text-xs text-ink-strong  focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="input w-full pl-9 pr-3"
           />
         </div>
 
@@ -226,7 +226,7 @@ export const PropertiesTab = () => {
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-surface-sunken border border-line text-xs text-ink-soft focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="input"
           >
             <option value="">All Categories</option>
             {CATEGORIES.map((c) => (
@@ -237,7 +237,7 @@ export const PropertiesTab = () => {
       </div>
 
       {/* Properties Table */}
-      <div className="bg-surface border border-line rounded-3xl overflow-hidden shadow-xl">
+      <div className="card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs font-mono">
             <thead className="bg-surface-sunken border-b border-line text-ink-muted uppercase text-[10px] tracking-wider">
@@ -331,7 +331,7 @@ export const PropertiesTab = () => {
                       <div className="inline-flex items-center gap-2">
                         <button
                           onClick={() => openEditModal(property)}
-                          className="p-1.5 rounded-lg bg-surface-hover hover:bg-slate-700 text-indigo-400 transition cursor-pointer"
+                          className="btn btn-ghost btn-sm btn-icon"
                           title="Edit Property"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
@@ -339,7 +339,7 @@ export const PropertiesTab = () => {
                         <button
                           onClick={() => handleToggleActive(property)}
                           disabled={changingStatusId === property._id}
-                          className="p-1.5 rounded-lg bg-surface-hover hover:bg-amber-900/40 text-amber-300 transition cursor-pointer disabled:opacity-50"
+                          className="btn btn-ghost btn-sm btn-icon"
                           title={property.status === 'inactive' ? 'Reactivate Property' : 'Deactivate Property'}
                         >
                           {property.status === 'inactive' ? <RotateCcw className="w-3.5 h-3.5" /> : <Power className="w-3.5 h-3.5" />}
@@ -347,7 +347,7 @@ export const PropertiesTab = () => {
                         <button
                           onClick={() => handleDelete(property)}
                           disabled={changingStatusId === property._id}
-                          className="p-1.5 rounded-lg bg-surface-hover hover:bg-red-900/40 text-red-300 transition cursor-pointer disabled:opacity-50"
+                          className="btn btn-ghost btn-ghost-danger btn-sm btn-icon"
                           title="Permanently delete property"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -364,16 +364,16 @@ export const PropertiesTab = () => {
 
       {/* Create / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-surface border border-line rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+          <div className="card-pop max-w-lg w-full p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <h3 className="text-base font-bold font-grotesk text-ink-strong flex items-center gap-2">
+              <h3 className="title-card flex items-center gap-2">
                 <Building2 className="w-4 h-4 text-indigo-400" />
                 <span>{editingProperty ? 'Edit Property' : 'Create New Property'}</span>
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-1 rounded-lg text-ink-muted hover:text-ink-strong cursor-pointer"
+                className="btn btn-ghost btn-sm btn-icon"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -381,50 +381,50 @@ export const PropertiesTab = () => {
 
             <form onSubmit={handleSubmit} className="space-y-4 text-xs font-mono">
               <div className="space-y-1">
-                <label className="text-ink-muted block font-semibold">Property Name</label>
+                <label className="label">Property Name</label>
                 <input
                   type="text"
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g. Pacific Grand Tower"
-                  className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong  focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="input w-full"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-ink-muted block font-semibold">Street Address</label>
+                  <label className="label">Street Address</label>
                   <input
                     type="text"
                     required
                     value={formData.address}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                     placeholder="e.g. 104 Ocean View Blvd"
-                    className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong  focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="input w-full"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-ink-muted block font-semibold">City</label>
+                  <label className="label">City</label>
                   <input
                     type="text"
                     required
                     value={formData.city}
                     onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                     placeholder="e.g. Santa Monica"
-                    className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong  focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="input w-full"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-ink-muted block font-semibold">Category</label>
+                  <label className="label">Category</label>
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="input w-full"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c} value={c}>{c}</option>
@@ -433,12 +433,12 @@ export const PropertiesTab = () => {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-ink-muted block font-semibold">Assign Landlord</label>
+                  <label className="label">Assign Landlord</label>
                   <select
                     required
                     value={formData.landlord}
                     onChange={(e) => setFormData({ ...formData, landlord: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="input w-full"
                   >
                     <option value="">Select a Landlord</option>
                     {landlords.map((l) => (
@@ -454,14 +454,14 @@ export const PropertiesTab = () => {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-surface-hover hover:bg-slate-700 text-ink-soft font-semibold cursor-pointer"
+                  className="btn btn-secondary"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="btn btn-primary font-grotesk cursor-pointer"
+                  className="btn btn-primary"
                 >
                   {submitting ? 'Saving...' : editingProperty ? 'Save Changes' : 'Create Property'}
                 </button>

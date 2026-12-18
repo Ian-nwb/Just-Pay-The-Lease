@@ -24,13 +24,13 @@ export const PropertyDetailsModal = ({ property, units = [], tenants = [], onClo
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4" onClick={onClose}>
-      <section role="dialog" aria-modal="true" aria-labelledby="property-details-title" onClick={(e) => e.stopPropagation()} className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm" onClick={onClose}>
+      <section role="dialog" aria-modal="true" aria-labelledby="property-details-title" onClick={(e) => e.stopPropagation()} className="card-pop w-full max-w-3xl max-h-[90vh] overflow-y-auto">
         <div className="relative h-52 bg-slate-900">
           <img src={property.image || FALLBACK_IMAGE} alt={property.name} className="h-full w-full object-cover" onError={(e) => { e.currentTarget.src = FALLBACK_IMAGE; }} />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent" />
-          <button onClick={onClose} aria-label="Close" className="absolute right-3 top-3 rounded-xl bg-slate-950/70 p-2 text-white border border-white/10"><X size={16} /></button>
-          <button onClick={onChangeImage} className="absolute right-14 top-3 flex items-center gap-1.5 rounded-xl bg-slate-950/70 px-3 py-2 text-xs font-semibold text-white border border-white/10"><Camera size={14} /> Change photo</button>
+          <button onClick={onClose} aria-label="Close" className="btn btn-overlay btn-icon absolute right-3 top-3"><X size={16} /></button>
+          <button onClick={onChangeImage} className="btn btn-overlay btn-sm absolute right-14 top-3"><Camera size={14} /> Change photo</button>
           <div className="absolute bottom-4 left-5 right-5">
             <span className="rounded-full bg-indigo-600/90 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-white">{property.category || 'Residential'}</span>
             <h2 id="property-details-title" className="mt-2 text-2xl font-extrabold text-white">{property.name}</h2>
@@ -58,7 +58,7 @@ export const PropertyDetailsModal = ({ property, units = [], tenants = [], onClo
           <div>
             <div className="mb-2 flex items-center justify-between">
               <h3 className="font-bold text-slate-900 dark:text-white">Units</h3>
-              <button onClick={onAddUnit} className="btn btn-primary flex items-center gap-1.5 text-xs"><Layers size={13} /> Add unit</button>
+              <button onClick={onAddUnit} className="btn btn-primary btn-sm"><Layers size={13} /> Add unit</button>
             </div>
             {propUnits.length === 0 ? <p className="text-sm text-slate-500">No units yet.</p> : (
               <div className="overflow-x-auto">

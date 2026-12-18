@@ -36,10 +36,10 @@ export const Footer = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* Email Inquiry Banner (Replaced Systems Integration Project Banner) */}
-        <div className="p-8 sm:p-10 rounded-3xl bg-white dark:bg-surface-sunken border border-slate-200 dark:border-white/10 shadow-xl mb-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center spotlight-card">
+        <div className="card p-8 sm:p-10 mb-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
 
           <div className="lg:col-span-7 space-y-2">
-            <h3 className="font-grotesk text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <h3 className="title-page">
               Have questions or need a custom solution?
             </h3>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-normal max-w-lg">
@@ -63,12 +63,12 @@ export const Footer = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Enter your work email address..."
-                    className="w-full bg-slate-50 dark:bg-surface-hover border border-slate-300 dark:border-slate-800 rounded-xl pl-10 pr-4 py-3 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                    className="input w-full pl-10 pr-4"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="btn btn-primary active:scale-[0.97] text-xs font-grotesk flex items-center justify-center gap-2 shrink-0"
+                  className="btn btn-primary shrink-0"
                 >
                   <span>Send Inquiry</span>
                   <ArrowRight className="w-3.5 h-3.5" />

@@ -124,7 +124,7 @@ export function SignaturePlacementModal({ document: doc, onClose, onSaved, landl
   const viewerSrc = pdfUrl ? `${pdfUrl}#page=${page}&toolbar=0&navpanes=0&scrollbar=0&view=Fit&zoom=page-fit` : '';
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-3 sm:p-6">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6 bg-slate-950/60 backdrop-blur-sm">
       <section role="dialog" aria-modal="true" aria-labelledby="signature-placement-title" className="card-pop flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden">
         <header className="flex items-start justify-between gap-4 border-b border-line p-4">
           <div>
@@ -178,8 +178,8 @@ export function SignaturePlacementModal({ document: doc, onClose, onSaved, landl
 
           {/* Controls */}
           <aside className="space-y-5 overflow-y-auto border-t border-line p-4 text-sm lg:border-l lg:border-t-0">
-            <label className="block text-xs font-semibold text-ink-soft">Page shown
-              <input type="number" min="1" value={page} onChange={(e) => setPage(Math.max(1, Number(e.target.value) || 1))} className="mt-1 w-24 rounded-lg border px-2 py-1.5" />
+            <label className="label">Page shown
+              <input type="number" min="1" value={page} onChange={(e) => setPage(Math.max(1, Number(e.target.value) || 1))} className="input input-sm mt-1 w-24 px-2" />
             </label>
 
             {Object.entries(ROLES).map(([role, cfg]) => {
@@ -195,7 +195,7 @@ export function SignaturePlacementModal({ document: doc, onClose, onSaved, landl
                     ? <span className="badge badge-success">Signed by {record.signedName} · {new Date(record.signedAt).toLocaleDateString()}</span>
                     : <p className="text-xs text-ink-muted">Box on page {boxes[role].page || page}. {enabled[role] ? (boxes[role].placed ? 'Saved; drag to adjust.' : 'Not saved yet.') : 'Not required.'}</p>}
                   {enabled[role] && !signed && (boxes[role].page || 1) !== page && (
-                    <button type="button" onClick={() => setBoxes((cur) => ({ ...cur, [role]: { ...cur[role], page } }))} className="btn btn-ghost btn-sm px-0">Move to page {page}</button>
+                    <button type="button" onClick={() => setBoxes((cur) => ({ ...cur, [role]: { ...cur[role], page } }))} className="btn-link text-xs">Move to page {page}</button>
                   )}
                 </div>
               );
@@ -205,7 +205,7 @@ export function SignaturePlacementModal({ document: doc, onClose, onSaved, landl
               <div className="space-y-2 border-t border-line pt-4">
                 <p className="font-medium text-ink">Sign as landlord</p>
                 <SignaturePad onChange={setSignatureImage} />
-                <input value={signName} onChange={(e) => setSignName(e.target.value)} maxLength={120} placeholder="Type your full name" className="w-full rounded-lg border px-3 py-2" aria-label="Your full name" />
+                <input value={signName} onChange={(e) => setSignName(e.target.value)} maxLength={120} placeholder="Type your full name" className="input w-full" aria-label="Your full name" />
                 <button type="button" disabled={busy || !pdfUrl || !signName.trim() || !signatureImage} onClick={signNow} className="btn btn-primary w-full"><PenLine size={15} /> Sign now</button>
               </div>
             )}

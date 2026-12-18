@@ -37,11 +37,11 @@ export const TenantOverviewTab = ({
     <div className="space-y-6">
 
       {/* ─── 1. HERO RESIDENT LEASE BANNER ─── */}
-      <div className="relative overflow-hidden rounded-3xl apple-glass top-shade p-5 sm:p-8 border border-slate-200 dark:border-slate-800/90 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6">
+      <div className="card relative overflow-hidden p-5 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6">
         <div className="space-y-2 w-full md:w-auto">
 
 
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-ink-strong leading-tight break-words">
+          <h1 className="title-page break-words">
             Welcome, {tenant?.name || tenant?.firstName || 'Resident'}
           </h1>
 
@@ -74,7 +74,7 @@ export const TenantOverviewTab = ({
             <button
               type="button"
               onClick={onRequestRepairClick}
-              className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-grotesk font-semibold text-xs border border-slate-200 dark:border-slate-800 flex items-center justify-center gap-2 btn-press"
+              className="btn btn-secondary w-full sm:w-auto min-h-[44px]"
             >
               <Wrench className="w-4 h-4 text-amber-500" />
               <span>Report Repair</span>
@@ -83,7 +83,7 @@ export const TenantOverviewTab = ({
             <button
               type="button"
               onClick={onPayRentClick}
-              className="btn btn-primary w-full sm:w-auto min-h-[44px] font-grotesk text-xs flex items-center justify-center gap-2"
+              className="btn btn-primary w-full sm:w-auto min-h-[44px]"
             >
               <CreditCard className="w-4 h-4" />
               <span>Pay Rent</span>
@@ -93,7 +93,7 @@ export const TenantOverviewTab = ({
               type="button"
               onClick={onPayAdvanceClick}
               disabled={!lease || lease.status === 'ended'}
-              className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-2xl border border-indigo-300 dark:border-indigo-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-grotesk font-semibold text-xs flex items-center justify-center gap-2 btn-press disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn btn-secondary w-full sm:w-auto min-h-[44px]"
             >
               <CalendarPlus className="w-4 h-4" />
               <span>Pay in Advance</span>
@@ -106,7 +106,7 @@ export const TenantOverviewTab = ({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
         {/* WIDGET 1: Rent Payment Card */}
-        <div className="top-shade apple-glass rounded-2xl border border-slate-200 dark:border-slate-800/80 p-4 sm:p-5 space-y-3 flex flex-col justify-between">
+        <div className="card p-4 sm:p-5 space-y-3 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
               <span className="text-xs font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
@@ -118,7 +118,7 @@ export const TenantOverviewTab = ({
                 </span>
               )}
               {isPreAdded && (
-                <span className="px-2 py-0.5 rounded-full text-xs font-bold font-mono bg-slate-500/10 text-slate-500 border border-slate-500/20">
+                <span className="badge badge-neutral">
                   Not Assigned
                 </span>
               )}
@@ -126,7 +126,7 @@ export const TenantOverviewTab = ({
 
             {isPreAdded ? (
               <>
-                <h3 className="text-2xl sm:text-3xl font-extrabold font-grotesk text-slate-400 dark:text-slate-500 tracking-tight mt-2">
+                <h3 className="title-page mt-2">
                   —<span className="text-xs font-normal font-mono">/mo</span>
                 </h3>
                 <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
@@ -135,7 +135,7 @@ export const TenantOverviewTab = ({
               </>
             ) : (
               <>
-                <h3 className="text-2xl sm:text-3xl font-extrabold font-grotesk text-slate-900 dark:text-white tracking-tight mt-2">
+                <h3 className="title-page mt-2">
                   {monthlyRent !== null ? formatPhp(monthlyRent) : '—'}<span className="text-xs font-normal text-slate-400 font-mono">/mo</span>
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -153,7 +153,7 @@ export const TenantOverviewTab = ({
                 </span>
                 <button
                   onClick={onPayRentClick}
-                  className="text-xs font-bold font-grotesk text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 min-h-[36px] btn-press"
+                  className="btn-link text-xs min-h-[36px]"
                 >
                   Pay Rent <ArrowRight className="w-3 h-3" />
                 </button>
@@ -167,7 +167,7 @@ export const TenantOverviewTab = ({
         </div>
 
         {/* WIDGET 2: Active Maintenance Tracker */}
-        <div className="top-shade apple-glass rounded-2xl border border-slate-200 dark:border-slate-800/80 p-4 sm:p-5 space-y-3 flex flex-col justify-between">
+        <div className="card p-4 sm:p-5 space-y-3 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
               <span className="text-xs font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
@@ -194,7 +194,7 @@ export const TenantOverviewTab = ({
               </div>
             ) : (
               <div className="mt-3">
-                <h3 className="text-xl sm:text-2xl font-extrabold font-grotesk text-slate-900 dark:text-white">0 Active Issues</h3>
+                <h3 className="title-section">0 Active Issues</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Need a repair? Submit a request anytime.</p>
               </div>
             )}
@@ -203,13 +203,13 @@ export const TenantOverviewTab = ({
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between">
             <button
               onClick={onRequestRepairClick}
-              className="text-xs font-bold font-grotesk text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1 min-h-[36px] btn-press"
+              className="btn-link text-xs min-h-[36px]"
             >
               + New Request
             </button>
             <button
               onClick={() => onNavigateTab('maintenance')}
-              className="text-xs font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 min-h-[36px] btn-press"
+              className="btn-link btn-link-muted text-xs min-h-[36px]"
             >
               History <ArrowRight className="w-3 h-3" />
             </button>
@@ -217,7 +217,7 @@ export const TenantOverviewTab = ({
         </div>
 
         {/* WIDGET 3: Quick Building & Access Codes */}
-        <div className="top-shade apple-glass rounded-2xl border border-slate-200 dark:border-slate-800/80 p-4 sm:p-5 space-y-3 flex flex-col justify-between">
+        <div className="card p-4 sm:p-5 space-y-3 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
               <span className="text-xs font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
@@ -226,13 +226,13 @@ export const TenantOverviewTab = ({
             </div>
 
             <div className="mt-3 space-y-2 text-xs font-mono">
-              <div className="flex justify-between items-center p-2 rounded-xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/60 dark:border-slate-800/60 gap-2">
+              <div className="card-inset flex justify-between items-center p-2 gap-2">
                 <span className="text-slate-400 flex items-center gap-1 text-xs shrink-0"><Key className="w-3 h-3" /> Gate / Front Code:</span>
                 <strong className="text-slate-900 dark:text-white tracking-widest text-right">
                   {property?.accessCodes?.gateCode || '—'}
                 </strong>
               </div>
-              <div className="flex justify-between items-center p-2 rounded-xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/60 dark:border-slate-800/60 gap-2">
+              <div className="card-inset flex justify-between items-center p-2 gap-2">
                 <span className="text-slate-400 flex items-center gap-1 text-xs shrink-0"><Car className="w-3 h-3" /> Assigned Parking:</span>
                 {Boolean(tenant?.hasParking ?? unit?.hasParking) ? (
                   <strong className="text-indigo-500 truncate text-right">{tenant?.parkingSpot || unit?.parkingSpot || 'Assigned Slot'}</strong>
@@ -260,7 +260,7 @@ export const TenantOverviewTab = ({
 
       {/* ─── 2b. BUILDING RULES & POLICIES ─── */}
       {property?.buildingRules?.length > 0 && (
-        <div className="top-shade apple-glass rounded-2xl border border-slate-200 dark:border-slate-800/80 p-5 space-y-3">
+        <div className="card p-5 space-y-3">
           <div className="flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-indigo-500" />
             <span className="text-sm font-bold font-grotesk text-slate-900 dark:text-white">Building Rules &amp; Policies</span>
@@ -270,7 +270,7 @@ export const TenantOverviewTab = ({
             {property.buildingRules.map((rule, i) => (
               <div
                 key={i}
-                className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/60 dark:border-slate-800/60"
+                className="card-inset flex items-start gap-2.5 p-3"
               >
                 <span className="badge badge-info shrink-0 mt-0.5 w-5 h-5 font-mono flex items-center justify-center">
                   {i + 1}
@@ -288,12 +288,12 @@ export const TenantOverviewTab = ({
         {/* Announcements Preview */}
         <div className="lg:col-span-2 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold font-grotesk text-slate-900 dark:text-white flex items-center gap-2">
+            <h2 className="title-card flex items-center gap-2">
               <Megaphone className="w-4 h-4 text-indigo-500" /> Community Broadcasts & Notices
             </h2>
             <button
               onClick={() => onNavigateTab('announcements')}
-              className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 btn-press"
+              className="btn-link text-xs"
             >
               View All <ArrowRight className="w-3 h-3" />
             </button>
@@ -303,15 +303,15 @@ export const TenantOverviewTab = ({
             {announcements.slice(0, 2).map((a) => (
               <div
                 key={a.id}
-                className="p-5 rounded-2xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-2 hover:border-indigo-500/30 transition-all"
+                className="card p-5 space-y-2 hover:border-indigo-500/30 transition-all"
               >
                 <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold text-xs">
+                  <span className="badge badge-info">
                     {a.category}
                   </span>
                   <span className="text-slate-400">{a.date}</span>
                 </div>
-                <h3 className="text-sm font-bold font-grotesk text-slate-900 dark:text-white">{a.title}</h3>
+                <h3 className="title-card">{a.title}</h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">{a.body}</p>
               </div>
             ))}
@@ -320,11 +320,11 @@ export const TenantOverviewTab = ({
 
         {/* Landlord & Emergency Contacts */}
         <div className="space-y-3">
-          <h2 className="text-base font-bold font-grotesk text-slate-900 dark:text-white flex items-center gap-2">
+          <h2 className="title-card flex items-center gap-2">
             <UserCheck className="w-4 h-4 text-emerald-500" /> Property Contacts
           </h2>
 
-          <div className="p-5 rounded-2xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-4 text-xs">
+          <div className="card p-5 space-y-4 text-xs">
             <div className="space-y-1">
               <span className="text-xs font-mono text-slate-400 uppercase tracking-wider block">Landlord / Property Manager</span>
               <strong className="text-slate-900 dark:text-white block text-sm font-grotesk">

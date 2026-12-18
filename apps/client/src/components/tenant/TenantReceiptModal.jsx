@@ -29,12 +29,12 @@ export const TenantReceiptModal = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto print:p-0 print:static print:bg-white">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity animate-in fade-in duration-200 print:hidden"
+        className="fixed inset-0 print:hidden bg-slate-950/60 backdrop-blur-sm"
         onClick={onClose}
       />
 
       {/* Modal Card */}
-      <div className="relative w-full max-w-xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800/90 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 my-8 top-shade modal-enter modal-enter-active apple-glass print:shadow-none print:border-none print:rounded-none print:w-full print:max-w-none print:bg-white print:text-black">
+      <div className="card-pop relative w-full max-w-xl p-6 sm:p-8 z-10 my-8 modal-enter modal-enter-active print:shadow-none print:border-none print:rounded-none print:w-full print:max-w-none print:bg-white print:text-black">
         
         {/* Close & Print Buttons */}
         <div className="flex items-center justify-between pb-4 mb-6 border-b border-slate-200 dark:border-slate-800 print:hidden">
@@ -50,7 +50,7 @@ export const TenantReceiptModal = ({
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
-              className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 text-xs font-semibold btn-press flex items-center gap-1.5"
+              className="btn btn-secondary btn-sm"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Print</span>
@@ -58,7 +58,7 @@ export const TenantReceiptModal = ({
 
             <button
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center border border-slate-200 dark:border-slate-800 btn-press"
+              className="btn btn-ghost btn-icon"
               aria-label="Close dialog"
             >
               <X className="w-4 h-4" />
@@ -86,7 +86,7 @@ export const TenantReceiptModal = ({
             </div>
 
             <div className="sm:text-right font-mono text-xs">
-              <span className="badge badge-success uppercase tracking-wider inline-flex items-center gap-1 mb-1">
+              <span className="badge badge-success mb-1">
                 <CheckCircle2 className="w-3 h-3" /> Landlord approved
               </span>
               <p className="text-slate-400 font-mono text-xs">Date: {transaction.paidAt || (transaction.createdAt ? new Date(transaction.createdAt).toLocaleString() : '—')}</p>
@@ -95,7 +95,7 @@ export const TenantReceiptModal = ({
           </div>
 
           {/* Tenant & Unit Info */}
-          <div className="grid grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800/60 text-xs font-mono">
+          <div className="card-inset grid grid-cols-2 gap-4 p-4 text-xs font-mono">
             <div>
               <span className="text-slate-400 uppercase text-xs block">Resident / Billed To</span>
               <strong className="text-slate-900 dark:text-white text-sm">{tenant?.name || 'Tenant'}</strong>
@@ -143,7 +143,7 @@ export const TenantReceiptModal = ({
           </div>
 
           {/* Payment Method Details */}
-          <div className="flex items-center justify-between text-xs font-mono p-3 rounded-xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800/60">
+          <div className="card-inset flex items-center justify-between text-xs font-mono p-3">
             <span className="text-slate-400">Payment Instrument:</span>
             <span className="font-semibold text-slate-900 dark:text-white">{transaction.method || transaction.paymentMethod || 'Landlord-approved payment'}</span>
           </div>

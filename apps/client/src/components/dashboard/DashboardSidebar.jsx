@@ -69,14 +69,7 @@ export const DashboardSidebar = ({
               key={item.key}
               onClick={() => onChangeView(item.key)}
               title={collapsed ? (isDocItem && pendingDocCount > 0 ? `${item.label} (${pendingDocCount} pending)` : item.label) : undefined}
-              className={`
-                group w-full flex items-center gap-3 py-2.5 rounded-md text-sm font-medium transition-colors relative
-                ${collapsed ? 'justify-center px-0' : 'px-3'}
-                ${isActive
-                  ? 'bg-surface-hover text-ink-strong'
-                  : 'text-ink-muted hover:bg-surface-hover hover:text-ink-strong'
-                }
-              `}
+              className={`nav-item group w-full relative ${collapsed ? 'justify-center px-0' : ''} ${isActive ? 'is-active' : ''}`}
             >
               <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-cta' : 'text-ink-muted group-hover:text-ink-strong'}`} />
 
@@ -97,7 +90,7 @@ export const DashboardSidebar = ({
               key={item.key}
               onClick={() => onChangeView(item.key)}
               title={collapsed ? item.label : undefined}
-              className="group w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-ink-muted hover:bg-surface-hover hover:text-ink-strong transition-colors"
+              className="nav-item w-full"
             >
               <Icon className="w-4 h-4 shrink-0 text-ink-muted group-hover:text-ink-strong" />
               {!collapsed && <span className="whitespace-nowrap">{item.label}</span>}
@@ -110,7 +103,7 @@ export const DashboardSidebar = ({
         <button
           onClick={onLogout}
           title={collapsed ? 'Log out' : undefined}
-          className="group w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-ink-muted hover:bg-surface-hover hover:text-danger-ink transition-colors"
+          className="nav-item nav-item-danger w-full"
         >
           <LogOut className="w-4 h-4 shrink-0 text-ink-muted group-hover:text-danger-ink" />
           {!collapsed && <span className="whitespace-nowrap">Log out</span>}

@@ -94,7 +94,7 @@ export const RoleBreakdown = ({ onOpenLogin = () => {} }) => {
               role="tab"
               aria-selected={i === active}
               onClick={() => setActive(i)}
-              className={`flex items-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition-colors ${i === active ? 'bg-[var(--l-primary)] text-[var(--l-primary-ink)]' : 'text-[var(--l-muted)] hover:text-[var(--l-ink)]'}`}
+              className={`tab ${i === active ? 'is-active' : ''}`}
             >
               <r.icon className="h-4 w-4" /> {r.label}
             </button>
@@ -111,7 +111,7 @@ export const RoleBreakdown = ({ onOpenLogin = () => {} }) => {
                 </li>
               ))}
             </ul>
-            <button type="button" onClick={onOpenLogin} className="l-btn l-btn-secondary mt-8">
+            <button type="button" onClick={onOpenLogin} className="btn btn-secondary mt-8">
               Start with a free Starter plan <ArrowRight className="h-4 w-4" />
             </button>
           </div>

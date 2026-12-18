@@ -127,7 +127,7 @@ export const TicketsTab = ({
         );
       default:
         return (
-          <span className="px-2 py-0.5 rounded-full text-xs font-bold font-mono bg-slate-500/10 text-slate-600 dark:text-slate-400 border border-slate-500/20">
+          <span className="badge badge-neutral">
             Low Priority
           </span>
         );
@@ -138,19 +138,19 @@ export const TicketsTab = ({
     switch (status) {
       case 'resolved':
         return (
-          <span className="px-2.5 py-1 rounded-xl text-xs font-bold font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+          <span className="badge badge-success">
             <CheckCircle2 className="w-3.5 h-3.5" /> Resolved
           </span>
         );
       case 'in_progress':
         return (
-          <span className="px-2.5 py-1 rounded-xl text-xs font-bold font-mono bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center gap-1">
+          <span className="badge badge-info">
             <Clock className="w-3.5 h-3.5 animate-spin text-indigo-500" /> In Dispatch
           </span>
         );
       default:
         return (
-          <span className="px-2.5 py-1 rounded-xl text-xs font-bold font-mono bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center gap-1">
+          <span className="badge badge-warning">
             <Wrench className="w-3.5 h-3.5" /> Submitted
           </span>
         );
@@ -160,9 +160,9 @@ export const TicketsTab = ({
   return (
     <div className="space-y-4">
       {/* Header Banner & Status Filter Pills */}
-      <div className="p-4 sm:p-5 rounded-2xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-base font-bold font-grotesk text-slate-900 dark:text-white flex items-center gap-2">
+          <h2 className="title-card flex items-center gap-2">
             <Wrench className="w-4 h-4 text-indigo-500" />
             Maintenance Ticket Queue
           </h2>
@@ -171,17 +171,13 @@ export const TicketsTab = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900/80 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="segmented">
             {['all', 'submitted', 'in_progress', 'resolved'].map((filter) => (
               <button
                 key={filter}
                 onClick={() => setStatusFilter(filter)}
-                className={`px-3 py-1.5 rounded-lg font-mono text-xs capitalize btn-press transition-all ${
-                  statusFilter === filter
-                    ? 'bg-brand text-brand-ink shadow-xs font-bold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
+                className={`tab capitalize ${statusFilter === filter ? 'is-active' : ''}`}
               >
                 {filter.replace('_', ' ')}
               </button>
@@ -192,7 +188,7 @@ export const TicketsTab = ({
             <button
               type="button"
               onClick={onOpenNewTicket}
-              className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold font-grotesk btn-press flex items-center gap-1.5 shadow-sm"
+              className="btn btn-primary"
             >
               <Wrench className="w-3.5 h-3.5" />
               <span>+ New Ticket</span>
@@ -204,19 +200,19 @@ export const TicketsTab = ({
       {/* Tickets List */}
       <div className="space-y-3">
         {paginatedTickets.length === 0 ? (
-          <div className="p-12 text-center rounded-2xl border border-slate-200 dark:border-slate-800 apple-glass text-slate-500 dark:text-slate-400 text-xs">
+          <div className="card p-12 text-center text-slate-500 dark:text-slate-400 text-xs">
             No maintenance tickets match the active search or filter state.
           </div>
         ) : (
           paginatedTickets.map((t) => (
             <div
               key={t.id}
-              className="p-5 rounded-2xl apple-glass border border-slate-200 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700 transition-all top-shade shadow-xs space-y-4"
+              className="card p-5 hover:border-slate-300 dark:hover:border-slate-700 transition-all space-y-4"
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                    <span className="badge badge-neutral">
                       {shortRef(t.id)}
                     </span>
                     {getPriorityBadge(t.priority)}
@@ -224,14 +220,14 @@ export const TicketsTab = ({
                       Category: <strong className="text-slate-700 dark:text-slate-300">{t.category}</strong>
                     </span>
                   </div>
-                  <h3 className="text-base font-bold font-grotesk text-slate-900 dark:text-white">
+                  <h3 className="title-card">
                     {t.title}
                   </h3>
                   <p className="text-xs text-slate-600 dark:text-slate-300 max-w-2xl">
                     {t.description}
                   </p>
                   {(t.entryPreference || t.entryNote || t.petsPresent) && (
-                    <div className="mt-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-surface p-3 text-xs text-slate-600 dark:text-slate-300">
+                    <div className="card-inset mt-2 p-3 text-xs text-slate-600 dark:text-slate-300">
                       <strong className="text-slate-800 dark:text-slate-100">Resident visit preference:</strong>{' '}
                       {t.entryPreference === 'ok_if_not_home' ? 'May be away if the visit is confirmed' : t.entryPreference === 'custom' ? 'See resident visit note' : 'Resident wants to be present'}
                       {t.entryNote && <p className="mt-1">{t.entryNote}</p>}
@@ -262,7 +258,7 @@ export const TicketsTab = ({
                       type="button"
                       onClick={() => setDeletingTicket(t)}
                       title="Delete ticket"
-                      className="p-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-rose-500 hover:border-rose-500/30 btn-press transition-colors cursor-pointer"
+                      className="btn btn-ghost btn-ghost-danger btn-sm btn-icon"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -271,7 +267,7 @@ export const TicketsTab = ({
               </div>
 
               {/* Location, Tenant & Tech Assignment Bar */}
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800/60 text-xs flex flex-wrap items-center justify-between gap-3">
+              <div className="card-inset p-3 text-xs flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-4 flex-wrap">
                   <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
                     <Building2 className="w-3.5 h-3.5 text-indigo-500" />
@@ -292,7 +288,7 @@ export const TicketsTab = ({
                       value={String(t.assignedStaff?._id || t.assignedStaff || '')}
                       onChange={(event) => handleAssignTech(t.id || t._id, event.target.value)}
                       disabled={!technicians.some((tech) => (tech.propertyAssignments || []).some((property) => String(property._id || property) === String(t.propertyId)))}
-                      className="bg-white dark:bg-surface-hover border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-48"
+                      className="input input-sm max-w-48"
                       title="Assign an active technician account assigned to this property"
                     >
                       <option value="">{technicians.length ? 'Assign technician' : 'No active technicians'}</option>
@@ -306,7 +302,7 @@ export const TicketsTab = ({
                     <select
                       value={t.status}
                       onChange={(e) => handleUpdateStatus(t.id, e.target.value)}
-                      className="bg-white dark:bg-surface-hover border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+                      className="input input-sm cursor-pointer"
                     >
                       <option value="submitted">Submitted</option>
                       <option value="in_progress">In Progress</option>
@@ -353,7 +349,7 @@ export const TicketsTab = ({
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
-        <div className="p-3 rounded-2xl apple-glass border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
+        <div className="card p-3 flex items-center justify-between text-xs">
           <span className="text-slate-500 dark:text-slate-400 font-mono">
             Page {currentPage} of {totalPages} ({filteredTickets.length} total tickets)
           </span>
@@ -362,7 +358,7 @@ export const TicketsTab = ({
               type="button"
               disabled={currentPage <= 1}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 disabled:opacity-40 font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 btn-press"
+              className="btn btn-secondary btn-sm btn-icon"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -370,7 +366,7 @@ export const TicketsTab = ({
               type="button"
               disabled={currentPage >= totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 disabled:opacity-40 font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 btn-press"
+              className="btn btn-secondary btn-sm btn-icon"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

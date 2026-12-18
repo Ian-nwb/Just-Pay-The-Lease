@@ -190,13 +190,13 @@ export const UnitsTab = () => {
   return (
     <div className="space-y-6">
       {/* Top Banner & Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border border-line rounded-3xl p-6 shadow-xl">
+      <div className="card flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
               <Layers className="w-5 h-5" />
             </span>
-            <h2 className="text-xl font-bold font-grotesk text-ink-strong">Units Inventory</h2>
+            <h2 className="title-section">Units Inventory</h2>
           </div>
           <p className="text-xs text-ink-muted font-sans">
             Manage individual apartment units, suites, square footage, occupancy state, and assigned tenants.
@@ -206,14 +206,14 @@ export const UnitsTab = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={fetchUnitsData}
-            className="p-2.5 rounded-xl bg-surface hover:bg-surface-hover text-ink-soft border border-line transition btn-press cursor-pointer"
+            className="btn btn-secondary btn-icon"
             title="Refresh"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
           <button
             onClick={openCreateModal}
-            className="btn btn-primary font-grotesk text-xs flex items-center gap-2 cursor-pointer"
+            className="btn btn-primary"
           >
             <Plus className="w-4 h-4" />
             <span>Create Unit</span>
@@ -228,7 +228,7 @@ export const UnitsTab = () => {
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
-          <button onClick={() => setError('')} className="cursor-pointer text-ink-muted hover:text-ink-strong">
+          <button onClick={() => setError('')} className="btn btn-ghost btn-icon">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -240,14 +240,14 @@ export const UnitsTab = () => {
             <Check className="w-4 h-4 shrink-0" />
             <span>{successMsg}</span>
           </div>
-          <button onClick={() => setSuccessMsg('')} className="cursor-pointer text-ink-muted hover:text-ink-strong">
+          <button onClick={() => setSuccessMsg('')} className="btn btn-ghost btn-icon">
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
       {/* Filter Toolbar */}
-      <div className="flex flex-col sm:flex-row items-center gap-3 bg-surface border border-line rounded-2xl p-4">
+      <div className="card flex flex-col sm:flex-row items-center gap-3 p-4">
         <div className="relative flex-1 w-full">
           <Search className="w-4 h-4 absolute left-3 top-3 text-ink-muted" />
           <input
@@ -255,7 +255,7 @@ export const UnitsTab = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by unit label (e.g. Unit 14B)..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-surface-sunken border border-line text-xs text-ink-strong  focus:outline-none focus:ring-1 focus:ring-purple-500"
+            className="input w-full pl-9 pr-3"
           />
         </div>
 
@@ -263,7 +263,7 @@ export const UnitsTab = () => {
           <select
             value={propertyFilter}
             onChange={(e) => setPropertyFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-surface-sunken border border-line text-xs text-ink-soft focus:outline-none focus:ring-1 focus:ring-purple-500"
+            className="input"
           >
             <option value="">All Properties</option>
             {propertiesList.map((p) => (
@@ -274,7 +274,7 @@ export const UnitsTab = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-surface-sunken border border-line text-xs text-ink-soft focus:outline-none focus:ring-1 focus:ring-purple-500"
+            className="input"
           >
             <option value="">All Statuses</option>
             <option value="vacant">Vacant</option>
@@ -285,7 +285,7 @@ export const UnitsTab = () => {
       </div>
 
       {/* Units Table */}
-      <div className="bg-surface border border-line rounded-3xl overflow-hidden shadow-xl">
+      <div className="card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs font-mono">
             <thead className="bg-surface-sunken border-b border-line text-ink-muted uppercase text-[10px] tracking-wider">
@@ -356,7 +356,7 @@ export const UnitsTab = () => {
                       <div className="inline-flex items-center gap-2">
                         <button
                           onClick={() => openEditModal(unit)}
-                          className="p-1.5 rounded-lg bg-surface-hover hover:bg-slate-700 text-purple-400 transition cursor-pointer"
+                          className="btn btn-ghost btn-sm btn-icon"
                           title="Edit Unit"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
@@ -364,7 +364,7 @@ export const UnitsTab = () => {
                         <button
                           onClick={() => handleToggleActive(unit)}
                           disabled={changingStatusId === unit._id || (unit.isActive !== false && (Boolean(unit.tenant) || unit.status === 'occupied'))}
-                          className="p-1.5 rounded-lg bg-surface-hover hover:bg-amber-900/40 text-amber-300 transition cursor-pointer disabled:opacity-50"
+                          className="btn btn-ghost btn-sm btn-icon"
                           title={unit.isActive === false ? 'Reactivate Unit' : (unit.tenant || unit.status === 'occupied') ? 'Move out or unassign the tenant before deactivation' : 'Deactivate Unit'}
                         >
                           {unit.isActive === false ? <RotateCcw className="w-3.5 h-3.5" /> : <Power className="w-3.5 h-3.5" />}
@@ -372,7 +372,7 @@ export const UnitsTab = () => {
                         <button
                           onClick={() => handleDelete(unit)}
                           disabled={changingStatusId === unit._id || Boolean(unit.tenant) || unit.status === 'occupied'}
-                          className="p-1.5 rounded-lg bg-surface-hover hover:bg-red-900/40 text-red-300 transition cursor-pointer disabled:opacity-50"
+                          className="btn btn-ghost btn-ghost-danger btn-sm btn-icon"
                           title={unit.tenant || unit.status === 'occupied' ? 'Move out or unassign the tenant before deletion' : 'Permanently delete unit'}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -389,16 +389,16 @@ export const UnitsTab = () => {
 
       {/* Create / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-surface border border-line rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+          <div className="card-pop max-w-lg w-full p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <h3 className="text-base font-bold font-grotesk text-ink-strong flex items-center gap-2">
+              <h3 className="title-card flex items-center gap-2">
                 <Layers className="w-4 h-4 text-purple-400" />
                 <span>{editingUnit ? 'Edit Unit' : 'Create New Unit'}</span>
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-1 rounded-lg text-ink-muted hover:text-ink-strong cursor-pointer"
+                className="btn btn-ghost btn-sm btn-icon"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -407,24 +407,24 @@ export const UnitsTab = () => {
             <form onSubmit={handleSubmit} className="space-y-4 text-xs font-mono">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-ink-muted block font-semibold">Unit Label</label>
+                  <label className="label">Unit Label</label>
                   <input
                     type="text"
                     required
                     value={formData.label}
                     onChange={(e) => setFormData({ ...formData, label: e.target.value })}
                     placeholder="e.g. Unit 14B"
-                    className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong  focus:outline-none focus:ring-1 focus:ring-purple-500"
+                    className="input w-full"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-ink-muted block font-semibold">Parent Property</label>
+                  <label className="label">Parent Property</label>
                   <select
                     required
                     value={formData.property}
                     onChange={(e) => setFormData({ ...formData, property: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong focus:outline-none focus:ring-1 focus:ring-purple-500"
+                    className="input w-full"
                   >
                     <option value="">Select Property</option>
                     {propertiesList.map((p) => (
@@ -436,7 +436,7 @@ export const UnitsTab = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-ink-muted block font-semibold">Monthly Rent ($)</label>
+                  <label className="label">Monthly Rent ($)</label>
                   <input
                     type="number"
                     required
@@ -444,12 +444,12 @@ export const UnitsTab = () => {
                     value={formData.monthlyRent}
                     onChange={(e) => setFormData({ ...formData, monthlyRent: e.target.value })}
                     placeholder="e.g. 2400"
-                    className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong  focus:outline-none focus:ring-1 focus:ring-purple-500"
+                    className="input w-full"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-ink-muted block font-semibold">Square Footage</label>
+                  <label className="label">Square Footage</label>
                   <input
                     type="number"
                     required
@@ -457,40 +457,40 @@ export const UnitsTab = () => {
                     value={formData.sqft}
                     onChange={(e) => setFormData({ ...formData, sqft: e.target.value })}
                     placeholder="e.g. 850"
-                    className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong  focus:outline-none focus:ring-1 focus:ring-purple-500"
+                    className="input w-full"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1">
-                  <label className="text-ink-muted block font-semibold">Bedrooms</label>
+                  <label className="label">Bedrooms</label>
                   <input
                     type="number"
                     min={0}
                     value={formData.bedrooms}
                     onChange={(e) => setFormData({ ...formData, bedrooms: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong focus:outline-none focus:ring-1 focus:ring-purple-500"
+                    className="input w-full"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-ink-muted block font-semibold">Bathrooms</label>
+                  <label className="label">Bathrooms</label>
                   <input
                     type="number"
                     min={1}
                     value={formData.bathrooms}
                     onChange={(e) => setFormData({ ...formData, bathrooms: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong focus:outline-none focus:ring-1 focus:ring-purple-500"
+                    className="input w-full"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-ink-muted block font-semibold">Occupancy Status</label>
+                  <label className="label">Occupancy Status</label>
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong focus:outline-none focus:ring-1 focus:ring-purple-500"
+                    className="input w-full"
                   >
                     <option value="vacant">Vacant</option>
                     <option value="occupied">Occupied</option>
@@ -500,11 +500,11 @@ export const UnitsTab = () => {
               </div>
 
               <div className="space-y-1">
-                <label className="text-ink-muted block font-semibold">Assign Tenant (Optional)</label>
+                <label className="label">Assign Tenant (Optional)</label>
                 <select
                   value={formData.tenant}
                   onChange={(e) => setFormData({ ...formData, tenant: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-sunken border border-line text-ink-strong focus:outline-none focus:ring-1 focus:ring-purple-500"
+                  className="input w-full"
                 >
                   <option value="">No Assigned Resident</option>
                   {tenantsList.map((t) => (
@@ -519,14 +519,14 @@ export const UnitsTab = () => {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-surface-hover hover:bg-slate-700 text-ink-soft font-semibold cursor-pointer"
+                  className="btn btn-secondary"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="btn btn-primary font-grotesk cursor-pointer"
+                  className="btn btn-primary"
                 >
                   {submitting ? 'Saving...' : editingUnit ? 'Save Changes' : 'Create Unit'}
                 </button>

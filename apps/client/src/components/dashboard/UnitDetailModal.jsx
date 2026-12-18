@@ -20,17 +20,17 @@ export const UnitDetailModal = ({
       
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
         onClick={onClose}
       />
 
       {/* Modal Card with Emil's scale(0.95) entry */}
-      <div className="relative w-full max-w-lg bg-white dark:bg-surface border border-slate-200 dark:border-slate-800/90 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 my-8 top-shade modal-enter modal-enter-active">
+      <div className="card-pop modal-enter modal-enter-active relative w-full max-w-lg p-6 sm:p-8 z-10 my-8">
         
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center border border-slate-200 dark:border-slate-800 btn-press focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="btn btn-ghost btn-icon absolute top-4 right-4"
           aria-label="Close unit modal"
         >
           <X className="w-4 h-4" />
@@ -92,7 +92,7 @@ export const UnitDetailModal = ({
                   onClose();
                   onAddTenant(unit.propertyId, unit.id);
                 }}
-                className="btn btn-primary text-xs font-grotesk flex items-center gap-1.5 focus:outline-none focus:ring-2 active:scale-95"
+                className="btn btn-primary"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>Add tenant</span>
@@ -116,7 +116,7 @@ export const UnitDetailModal = ({
         <div className="flex justify-end gap-3 pt-2 border-t border-slate-800">
           <button
             onClick={onClose}
-            className="btn btn-secondary text-xs border"
+            className="btn btn-secondary"
           >
             Close
           </button>

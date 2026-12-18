@@ -200,7 +200,7 @@ export const LandlordSettingsTab = ({
       {/* ─── HEADER ─── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink-strong">
+          <h1 className="title-page">
             Landlord Profile & System Settings
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 font-sans">
@@ -216,7 +216,7 @@ export const LandlordSettingsTab = ({
           )}
           <button
             onClick={handleSave}
-            className="btn btn-primary font-grotesk text-xs flex items-center gap-2"
+            className="btn btn-primary"
           >
             <Check className="w-4 h-4" /> Save Settings
           </button>
@@ -224,7 +224,7 @@ export const LandlordSettingsTab = ({
       </div>
 
       {/* ─── SUB-NAV TABS ─── */}
-      <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-200/60 dark:bg-surface border border-slate-300/60 dark:border-slate-800 overflow-x-auto scrollbar-none">
+      <div className="segmented overflow-x-auto scrollbar-none">
         {subTabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeSubTab === tab.key;
@@ -232,15 +232,9 @@ export const LandlordSettingsTab = ({
             <button
               key={tab.key}
               onClick={() => setActiveSubTab(tab.key)}
-              className={`
-                flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-grotesk font-semibold whitespace-nowrap btn-press transition-all
-                ${isActive 
-                  ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200 dark:border-slate-800' 
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50'
-                }
-              `}
+              className={`tab ${isActive ? 'is-active' : ''}`}
             >
-              <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-indigo-500' : 'text-slate-400'}`} />
+              <Icon className="w-3.5 h-3.5" />
               <span>{tab.label}</span>
             </button>
           );
@@ -252,10 +246,10 @@ export const LandlordSettingsTab = ({
         <div className="space-y-6">
           
           {/* Avatar & Portfolio Banner */}
-          <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="card p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
             
             {/* Photo & Avatar Controls */}
-            <div className="flex flex-col items-center justify-center p-6 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800/60 text-center space-y-3">
+            <div className="card-inset flex flex-col items-center justify-center p-6 text-center space-y-3">
               <div className="relative group">
                 <div className="w-24 h-24 rounded-full bg-surface-hover border border-line text-ink-strong flex items-center justify-center text-2xl font-semibold overflow-hidden relative">
                   {avatarLoading ? (
@@ -266,7 +260,7 @@ export const LandlordSettingsTab = ({
                     ((landlordProfile.firstName?.[0] || '') + (landlordProfile.lastName?.[0] || '')).toUpperCase() || 'AV'
                   )}
                 </div>
-                <label className="absolute bottom-0 right-0 p-2 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg cursor-pointer btn-press disabled:opacity-50">
+                <label className="btn btn-brand btn-sm btn-icon absolute bottom-0 right-0">
                   <Camera className="w-4 h-4" />
                   <input
                     type="file"
@@ -298,7 +292,7 @@ export const LandlordSettingsTab = ({
               </div>
 
               <div>
-                <h3 className="text-sm font-bold font-grotesk text-slate-900 dark:text-white">
+                <h3 className="title-card">
                   {user?.name || [user?.firstName, user?.middleName, user?.lastName].filter(Boolean).join(' ') || landlordProfile.name || [landlordProfile.firstName, landlordProfile.middleName, landlordProfile.lastName].filter(Boolean).join(' ') || 'Landlord'}
                 </h3>
                 <span className="text-xs font-mono text-slate-500 dark:text-slate-400">Property Owner & Landlord</span>
@@ -327,7 +321,7 @@ export const LandlordSettingsTab = ({
                       setAvatarLoading(false);
                     }
                   }}
-                  className="text-xs font-mono text-rose-500 hover:underline disabled:opacity-50"
+                  className="btn-link btn-link-danger text-xs"
                 >
                   Remove custom photo
                 </button>
@@ -335,29 +329,29 @@ export const LandlordSettingsTab = ({
             </div>
 
             {/* Portfolio Overview Summary */}
-            <div className="lg:col-span-2 p-6 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800/60 space-y-4">
+            <div className="card-inset lg:col-span-2 p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-ink-strong flex items-center gap-1.5">
+                <h3 className="title-card flex items-center gap-1.5">
                   <Building2 className="w-4 h-4 text-ink-muted" /> Your portfolio
                 </h3>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
-                <div className="p-3 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800">
+                <div className="card p-3">
                   <span className="text-xs font-mono text-slate-400 block uppercase">Buildings</span>
                   <strong className="text-lg font-bold font-grotesk text-slate-900 dark:text-white">
                     {properties?.length || 0} Properties
                   </strong>
                 </div>
 
-                <div className="p-3 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800">
+                <div className="card p-3">
                   <span className="text-xs font-mono text-slate-400 block uppercase">Total Units</span>
                   <strong className="text-lg font-bold font-grotesk text-slate-900 dark:text-white">
                     {units?.length || 18} Units
                   </strong>
                 </div>
 
-                <div className="p-3 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800">
+                <div className="card p-3">
                   <span className="text-xs font-mono text-slate-400 block uppercase">Active Tenants</span>
                   <strong className="text-lg font-bold font-grotesk text-slate-900 dark:text-white">
                     {tenants?.length || 14} Residents
@@ -369,14 +363,14 @@ export const LandlordSettingsTab = ({
           </div>
 
           {/* Landlord Personal Info */}
-          <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-4">
-            <h2 className="text-base font-bold font-grotesk text-slate-900 dark:text-white flex items-center gap-2">
+          <div className="card p-6 space-y-4">
+            <h2 className="title-card flex items-center gap-2">
               <User className="w-4 h-4 text-indigo-500" /> Personal & Business Details
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs font-sans">
               <div>
-                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">First Name</label>
+                <label className="label">First Name</label>
                 <input
                   type="text"
                   value={landlordProfile.firstName || ''}
@@ -388,12 +382,12 @@ export const LandlordSettingsTab = ({
                       name: [first, p.middleName, p.lastName].filter(Boolean).join(' '),
                     }));
                   }}
-                  className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono"
+                  className="input w-full"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Middle Name <span className="text-slate-500 font-normal">(Opt)</span></label>
+                <label className="label">Middle Name <span className="text-slate-500 font-normal">(Opt)</span></label>
                 <input
                   type="text"
                   value={landlordProfile.middleName || ''}
@@ -405,12 +399,12 @@ export const LandlordSettingsTab = ({
                       name: [p.firstName, mid, p.lastName].filter(Boolean).join(' '),
                     }));
                   }}
-                  className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono"
+                  className="input w-full"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Last Name</label>
+                <label className="label">Last Name</label>
                 <input
                   type="text"
                   value={landlordProfile.lastName || ''}
@@ -422,47 +416,47 @@ export const LandlordSettingsTab = ({
                       name: [p.firstName, p.middleName, last].filter(Boolean).join(' '),
                     }));
                   }}
-                  className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono"
+                  className="input w-full"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Email Address</label>
+                <label className="label">Email Address</label>
                 <input
                   type="email"
                   value={landlordProfile.email}
                   onChange={(e) => setLandlordProfile((p) => ({ ...p, email: e.target.value }))}
-                  className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono"
+                  className="input w-full"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Direct Mobile</label>
+                <label className="label">Direct Mobile</label>
                 <input
                   type="text"
                   inputMode="numeric"
                   value={landlordProfile.phone}
                   onKeyDown={(e) => handleNumericKeyDown(e, false)}
                   onChange={(e) => setLandlordProfile((p) => ({ ...p, phone: onlyPhoneDigits(e.target.value) }))}
-                  className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono"
+                  className="input w-full"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Company / Holding Group</label>
+                <label className="label">Company / Holding Group</label>
                 <input
                   type="text"
                   value={landlordProfile.company}
                   onChange={(e) => setLandlordProfile((p) => ({ ...p, company: e.target.value }))}
-                  className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono"
+                  className="input w-full"
                 />
               </div>
             </div>
           </div>
 
           {/* Password & 2FA Security Preferences */}
-          <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-4">
-            <h2 className="text-base font-bold font-grotesk text-slate-900 dark:text-white flex items-center gap-2">
+          <div className="card p-6 space-y-4">
+            <h2 className="title-card flex items-center gap-2">
               <Lock className="w-4 h-4 text-indigo-500" /> Password & Login Preferences
             </h2>
 
@@ -477,12 +471,12 @@ export const LandlordSettingsTab = ({
                       placeholder="Current Password"
                       value={passwordForm.current}
                       onChange={(e) => setPasswordForm((p) => ({ ...p, current: e.target.value }))}
-                      className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono"
+                      className="input w-full"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-200"
+                      className="btn btn-ghost btn-sm btn-icon absolute right-2 top-1/2 -translate-y-1/2"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -493,7 +487,7 @@ export const LandlordSettingsTab = ({
                     placeholder="New Password"
                     value={passwordForm.newPass}
                     onChange={(e) => setPasswordForm((p) => ({ ...p, newPass: e.target.value }))}
-                    className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono"
+                    className="input w-full"
                   />
 
                   <input
@@ -501,7 +495,7 @@ export const LandlordSettingsTab = ({
                     placeholder="Confirm New Password"
                     value={passwordForm.confirm}
                     onChange={(e) => setPasswordForm((p) => ({ ...p, confirm: e.target.value }))}
-                    className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono"
+                    className="input w-full"
                   />
                   {passwordStatus.error && (
                     <div className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs">
@@ -517,7 +511,7 @@ export const LandlordSettingsTab = ({
                     type="button"
                     onClick={handleUpdatePassword}
                     disabled={passwordStatus.loading}
-                    className="btn btn-brand font-grotesk text-xs flex items-center justify-center gap-2 mt-2"
+                    className="btn btn-brand mt-2"
                   >
                     {passwordStatus.loading ? 'Updating...' : 'Update Password'}
                   </button>
@@ -528,9 +522,9 @@ export const LandlordSettingsTab = ({
           </div>
 
           {/* Building Access & Rules */}
-          <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-5">
+          <div className="card p-6 space-y-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold font-grotesk text-slate-900 dark:text-white flex items-center gap-2">
+              <h2 className="title-card flex items-center gap-2">
                 <Key className="w-4 h-4 text-indigo-500" /> Building Access &amp; Rules
               </h2>
               <div className="flex items-center gap-2">
@@ -542,7 +536,7 @@ export const LandlordSettingsTab = ({
                 <button
                   type="button"
                   onClick={handleSaveBuildingAccess}
-                  className="btn btn-primary font-grotesk text-xs flex items-center gap-1.5"
+                  className="btn btn-primary"
                 >
                   <Check className="w-3.5 h-3.5" /> Save Access &amp; Rules
                 </button>
@@ -550,13 +544,13 @@ export const LandlordSettingsTab = ({
             </div>
 
             {properties?.length > 0 && <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Property
-                <select value={selectedPropertyId} onChange={(event) => setSelectedPropertyId(event.target.value)} className="mt-1 w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white">
+              <label className="label">Property
+                <select value={selectedPropertyId} onChange={(event) => setSelectedPropertyId(event.target.value)} className="input mt-1 w-full">
                   {properties.map((property) => <option key={property._id || property.id} value={property._id || property.id}>{property.name}</option>)}
                 </select>
               </label>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Property timezone
-                <select value={propertyTimezone} onChange={(event) => setPropertyTimezone(event.target.value)} className="mt-1 w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white">
+              <label className="label">Property timezone
+                <select value={propertyTimezone} onChange={(event) => setPropertyTimezone(event.target.value)} className="input mt-1 w-full">
                   <option value="Asia/Manila">Philippines · Asia/Manila</option><option value="Asia/Singapore">Singapore · Asia/Singapore</option><option value="Asia/Tokyo">Japan · Asia/Tokyo</option><option value="UTC">UTC</option><option value="America/Los_Angeles">US Pacific · America/Los_Angeles</option><option value="America/New_York">US Eastern · America/New_York</option>
                 </select>
               </label>
@@ -571,7 +565,7 @@ export const LandlordSettingsTab = ({
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-sans">
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
+                  <label className="label flex items-center gap-1">
                     <Key className="w-3 h-3 text-indigo-500" /> Gate / Front Code
                   </label>
                   <input
@@ -579,11 +573,11 @@ export const LandlordSettingsTab = ({
                     value={buildingAccess.gateCode}
                     onChange={(e) => setBuildingAccess((p) => ({ ...p, gateCode: e.target.value }))}
                     placeholder="e.g. #8821"
-                    className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono tracking-widest"
+                    className="input w-full tracking-widest"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
+                  <label className="label flex items-center gap-1">
                     <Wifi className="w-3 h-3 text-indigo-500" /> WiFi Network (SSID)
                   </label>
                   <input
@@ -591,11 +585,11 @@ export const LandlordSettingsTab = ({
                     value={buildingAccess.wifiSsid}
                     onChange={(e) => setBuildingAccess((p) => ({ ...p, wifiSsid: e.target.value }))}
                     placeholder="e.g. Aura-Resident_5G"
-                    className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono"
+                    className="input w-full"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
+                  <label className="label flex items-center gap-1">
                     <Wifi className="w-3 h-3 text-indigo-500" /> WiFi Password
                   </label>
                   <div className="relative">
@@ -604,12 +598,12 @@ export const LandlordSettingsTab = ({
                       value={buildingAccess.wifiPassword}
                       onChange={(e) => setBuildingAccess((p) => ({ ...p, wifiPassword: e.target.value }))}
                       placeholder="e.g. sky@2026"
-                      className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 pr-9 text-slate-900 dark:text-white font-mono"
+                      className="input w-full pr-10"
                     />
                     <button
                       type="button"
                       onClick={() => setShowWifiPw((v) => !v)}
-                      className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-200"
+                      className="btn btn-ghost btn-sm btn-icon absolute right-2 top-1/2 -translate-y-1/2"
                     >
                       {showWifiPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -627,7 +621,7 @@ export const LandlordSettingsTab = ({
                 <button
                   type="button"
                   onClick={() => setBuildingRules((r) => [...r, ''])}
-                  className="text-xs font-mono text-indigo-500 hover:underline flex items-center gap-1"
+                  className="btn-link text-xs"
                 >
                   <Plus className="w-3 h-3" /> Add Rule
                 </button>
@@ -646,13 +640,13 @@ export const LandlordSettingsTab = ({
                         updated[i] = e.target.value;
                         setBuildingRules(updated);
                       }}
-                      className="flex-1 bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white font-sans"
+                      className="input flex-1"
                     />
                     {buildingRules.length > 1 && (
                       <button
                         type="button"
                         onClick={() => setBuildingRules((r) => r.filter((_, idx) => idx !== i))}
-                        className="shrink-0 mt-1.5 p-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-rose-500 hover:border-rose-500/30 transition-colors"
+                        className="btn btn-ghost btn-ghost-danger btn-sm btn-icon shrink-0 mt-1.5"
                         title="Remove rule"
                       >
                         <ShieldAlert className="w-3.5 h-3.5" />
@@ -668,13 +662,13 @@ export const LandlordSettingsTab = ({
           </div>
 
           {/* Portfolio Defaults */}
-          <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-4">
-            <h2 className="text-base font-bold font-grotesk text-slate-900 dark:text-white flex items-center gap-2">
+          <div className="card p-6 space-y-4">
+            <h2 className="title-card flex items-center gap-2">
               <Building2 className="w-4 h-4 text-indigo-500" /> Portfolio Defaults
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-mono">
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800">
+              <div className="card-inset p-4">
                 <span className="text-slate-400 block text-xs uppercase">Active Properties</span>
                 <strong className="text-xl font-extrabold font-grotesk text-slate-900 dark:text-white">
                   {properties?.length || 0} Buildings
@@ -682,7 +676,7 @@ export const LandlordSettingsTab = ({
                 <span className="text-xs text-slate-500 block mt-1">Multi-property routing active</span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800 sm:col-span-2">
+              <div className="card-inset p-4 sm:col-span-2">
                 <span className="text-slate-400 block text-xs uppercase">Currency</span>
                 <strong className="mt-1 block text-slate-900 dark:text-white">Philippine Peso (₱)</strong>
                 <span className="text-xs text-slate-500 block mt-1">Rent and payment summaries are displayed in PHP.</span>
@@ -694,16 +688,16 @@ export const LandlordSettingsTab = ({
       )}
 
       {activeSubTab === 'maintenance' && (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface-hover p-6 space-y-2">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">Maintenance routing</h2>
+        <div className="card p-6 space-y-2">
+          <h2 className="title-card">Maintenance routing</h2>
           <p className="text-sm text-slate-600 dark:text-slate-300">Assign technicians from Maintenance. Vendor auto-assignment, SLA timers, and approval rules are not configured in this workspace, so there are no settings here that imply they are active.</p>
         </div>
       )}
 
       {activeSubTab === 'payments' && (
         <div className="space-y-6">
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface-hover p-6 space-y-2">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">Payment setup</h2>
+          <div className="card p-6 space-y-2">
+            <h2 className="title-card">Payment setup</h2>
             <p className="text-sm text-slate-600 dark:text-slate-300">Manage tenant QR, bank, and e-wallet instructions from Rent Roll → Payment options.</p>
           </div>
           <BillingPanel />
@@ -714,9 +708,9 @@ export const LandlordSettingsTab = ({
       {activeSubTab === 'notifications' && (
         <div className="space-y-6">
           
-          <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-4">
+          <div className="card p-6 space-y-4">
             <div>
-              <h2 className="text-base font-bold font-grotesk text-slate-900 dark:text-white flex items-center gap-2">
+              <h2 className="title-card flex items-center gap-2">
                 <Bell className="w-4 h-4 text-indigo-500" /> Notification Triggers
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -726,7 +720,7 @@ export const LandlordSettingsTab = ({
 
             <div className="space-y-3 text-xs font-sans">
               
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div className="card-inset p-4 flex items-center justify-between">
                 <div>
                   <strong className="text-slate-900 dark:text-white block font-grotesk">New Maintenance Requests</strong>
                   <span className="text-slate-500 text-xs">Instant notification when a tenant logs a repair issue.</span>
@@ -735,7 +729,7 @@ export const LandlordSettingsTab = ({
                   type="checkbox"
                   checked={landlordAlerts.newTicket}
                   onChange={(e) => setLandlordAlerts((p) => ({ ...p, newTicket: e.target.checked }))}
-                  className="w-4 h-4 rounded text-indigo-600 cursor-pointer"
+                  className="checkbox"
                 />
               </div>
 
@@ -753,12 +747,12 @@ export const LandlordSettingsTab = ({
                     type="checkbox"
                     checked={landlordAlerts[item.key]}
                     onChange={(e) => setLandlordAlerts((p) => ({ ...p, [item.key]: e.target.checked }))}
-                    className="w-4 h-4 rounded text-indigo-600 cursor-pointer shrink-0"
+                    className="checkbox shrink-0"
                   />
                 </label>
               ))}
 
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-surface p-4 text-xs text-slate-600 dark:text-slate-300">
+              <div className="card-inset p-4 text-xs text-slate-600 dark:text-slate-300">
                 Ticket escalation timers are not available yet.
               </div>
 
@@ -772,10 +766,10 @@ export const LandlordSettingsTab = ({
       {activeSubTab === 'reporting' && (
         <div className="space-y-6">
           
-          <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-4">
+          <div className="card p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-base font-bold font-grotesk text-slate-900 dark:text-white flex items-center gap-2">
+                <h2 className="title-card flex items-center gap-2">
                   <Database className="w-4 h-4 text-indigo-500" /> Activity & Audit Trail
                 </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -784,7 +778,7 @@ export const LandlordSettingsTab = ({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-surface p-5 text-sm text-slate-600 dark:text-slate-300">
+            <div className="card-inset p-5 text-sm text-slate-600 dark:text-slate-300">
               Landlord audit-log browsing and retention controls are not connected yet. Recorded actions remain available to platform administrators.
             </div>
 
@@ -797,9 +791,9 @@ export const LandlordSettingsTab = ({
       {activeSubTab === 'security' && (
         <div className="space-y-6">
           
-          <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-6">
+          <div className="card p-6 space-y-6">
             <div>
-              <h2 className="text-base font-bold font-grotesk text-slate-900 dark:text-white flex items-center gap-2">
+              <h2 className="title-card flex items-center gap-2">
                 <Lock className="w-4 h-4 text-indigo-500" /> Account Security
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -807,7 +801,7 @@ export const LandlordSettingsTab = ({
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-surface p-5 text-sm text-slate-600 dark:text-slate-300">
+            <div className="card-inset p-5 text-sm text-slate-600 dark:text-slate-300">
               Session duration and database backups are managed by the platform and cannot be changed here.
             </div>
 

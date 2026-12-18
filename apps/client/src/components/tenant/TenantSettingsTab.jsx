@@ -209,7 +209,7 @@ export const TenantSettingsTab = ({
       {/* ─── HEADER ─── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink-strong">
+          <h1 className="title-page">
             Tenant Preferences & Portal Settings
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 font-sans">
@@ -226,7 +226,7 @@ export const TenantSettingsTab = ({
           )}
           <button
             onClick={handleSave}
-            className="btn btn-primary font-grotesk text-xs flex items-center gap-2"
+            className="btn btn-primary"
           >
             <Check className="w-4 h-4" /> Save All Preferences
           </button>
@@ -234,7 +234,7 @@ export const TenantSettingsTab = ({
       </div>
 
       {/* ─── SUB-NAV TABS ─── */}
-      <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-200/60 dark:bg-surface border border-slate-300/60 dark:border-slate-800 overflow-x-auto scrollbar-none">
+      <div className="segmented overflow-x-auto scrollbar-none">
         {subTabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeSubTab === tab.key;
@@ -242,15 +242,9 @@ export const TenantSettingsTab = ({
             <button
               key={tab.key}
               onClick={() => setActiveSubTab(tab.key)}
-              className={`
-                flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-grotesk font-semibold whitespace-nowrap btn-press transition-all
-                ${isActive 
-                  ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200 dark:border-slate-800' 
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50'
-                }
-              `}
+              className={`tab ${isActive ? 'is-active' : ''}`}
             >
-              <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-indigo-500' : 'text-slate-400'}`} />
+              <Icon className="w-3.5 h-3.5" />
               <span>{tab.label}</span>
             </button>
           );
@@ -262,10 +256,10 @@ export const TenantSettingsTab = ({
         <div className="space-y-6">
           
           {/* Avatar & Assigned Unit Banner */}
-          <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="card p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
             
             {/* Photo & Avatar Controls */}
-            <div className="flex flex-col items-center justify-center p-6 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800/60 text-center space-y-3">
+            <div className="card-inset flex flex-col items-center justify-center p-6 text-center space-y-3">
               <div className="relative group">
                 <div className="w-24 h-24 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-3xl font-extrabold font-grotesk shadow-xl overflow-hidden relative">
                   {avatarLoading ? (
@@ -276,7 +270,7 @@ export const TenantSettingsTab = ({
                     ((firstName?.[0] || '') + (lastName?.[0] || '')).toUpperCase() || 'IS'
                   )}
                 </div>
-                <label className="absolute bottom-0 right-0 p-2 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg cursor-pointer btn-press disabled:opacity-50">
+                <label className="btn btn-brand btn-sm btn-icon absolute bottom-0 right-0">
                   <Camera className="w-4 h-4" />
                   <input
                     type="file"
@@ -308,7 +302,7 @@ export const TenantSettingsTab = ({
               </div>
 
               <div>
-                <h3 className="text-sm font-bold font-grotesk text-slate-900 dark:text-white">{fullName}</h3>
+                <h3 className="title-card">{fullName}</h3>
                 <span className="text-xs font-mono text-slate-500 dark:text-slate-400">Resident Account</span>
               </div>
 
@@ -335,7 +329,7 @@ export const TenantSettingsTab = ({
                       setAvatarLoading(false);
                     }
                   }}
-                  className="text-xs font-mono text-rose-500 hover:underline disabled:opacity-50"
+                  className="btn-link btn-link-danger text-xs"
                 >
                   Remove custom photo
                 </button>
@@ -343,7 +337,7 @@ export const TenantSettingsTab = ({
             </div>
 
             {/* Assigned Property & Unit Summary */}
-            <div className="lg:col-span-2 p-6 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800/60 space-y-4">
+            <div className="card-inset lg:col-span-2 p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                   <Building2 className="w-4 h-4 text-indigo-500" /> Assigned Property & Unit
@@ -358,19 +352,19 @@ export const TenantSettingsTab = ({
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs font-mono">
-                <div className="p-3 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800">
+                <div className="card p-3">
                   <span className="text-xs text-slate-400 block">Property</span>
                   <strong className="text-slate-900 dark:text-white font-grotesk text-sm block truncate">
                     {property?.name || unit?.propertyName || (unit ? 'Assigned Property' : 'None Assigned')}
                   </strong>
                 </div>
-                <div className="p-3 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800">
+                <div className="card p-3">
                   <span className="text-xs text-slate-400 block">Assigned Unit</span>
                   <strong className="text-indigo-600 dark:text-indigo-400 font-grotesk text-sm block">
                     {unit?.label || 'Unassigned'}
                   </strong>
                 </div>
-                <div className="p-3 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 col-span-2 sm:col-span-1">
+                <div className="card p-3 col-span-2 sm:col-span-1">
                   <span className="text-xs text-slate-400 block">Lease Expiry</span>
                   <strong className="text-slate-900 dark:text-white font-grotesk text-sm block">
                     {(lease?.leaseType || unit?.leaseType) === 'indefinite' || (!(lease?.leaseEnd || unit?.leaseEnd) && Boolean(lease?.leaseStart || unit?.leaseStart))
@@ -395,89 +389,89 @@ export const TenantSettingsTab = ({
           </div>
 
           {/* Personal Info Form */}
-          <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-4">
-            <h2 className="text-base font-bold font-grotesk text-slate-900 dark:text-white flex items-center gap-2">
+          <div className="card p-6 space-y-4">
+            <h2 className="title-card flex items-center gap-2">
               <User className="w-4 h-4 text-indigo-500" /> Personal Details
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-sans">
               <div>
-                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">First Name</label>
+                <label className="label">First Name</label>
                 <input
                   type="text"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+                  className="input w-full"
                 />
               </div>
               <div>
-                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Middle Name <span className="text-slate-500 font-normal">(Opt)</span></label>
+                <label className="label">Middle Name <span className="text-slate-500 font-normal">(Opt)</span></label>
                 <input
                   type="text"
                   value={middleName}
                   onChange={(e) => setMiddleName(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+                  className="input w-full"
                 />
               </div>
               <div>
-                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Last Name</label>
+                <label className="label">Last Name</label>
                 <input
                   type="text"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+                  className="input w-full"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-sans">
               <div>
-                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Email Address</label>
+                <label className="label">Email Address</label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+                  className="input w-full"
                 />
               </div>
               <div>
-                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Contact Phone Number</label>
+                <label className="label">Contact Phone Number</label>
                 <input
                   type="tel"
                   inputMode="numeric"
                   value={phone}
                   onKeyDown={(e) => handleNumericKeyDown(e, false)}
                   onChange={(e) => setPhone(onlyPhoneDigits(e.target.value))}
-                  className="w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+                  className="input w-full"
                 />
               </div>
             </div>
           </div>
 
           {/* Emergency Contact */}
-          <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-4 text-xs">
+          <div className="card p-6 space-y-4 text-xs">
             <div>
-              <h2 className="text-base font-bold font-grotesk text-slate-900 dark:text-white">Emergency contact</h2>
+              <h2 className="title-card">Emergency contact</h2>
               <p className="text-slate-500 dark:text-slate-400">Your landlord can see this only while "Share emergency contact" is on in Privacy. Leave all fields empty to remove it.</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <label className="block font-semibold text-slate-700 dark:text-slate-300">Full name
-                <input type="text" maxLength={120} value={emergencyContact.name} onChange={(e) => setEmergencyContact((c) => ({ ...c, name: e.target.value }))} className="mt-1 w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <label className="label">Full name
+                <input type="text" maxLength={120} value={emergencyContact.name} onChange={(e) => setEmergencyContact((c) => ({ ...c, name: e.target.value }))} className="input mt-1 w-full" />
               </label>
-              <label className="block font-semibold text-slate-700 dark:text-slate-300">Relationship
-                <input type="text" maxLength={60} placeholder="e.g. Sister" value={emergencyContact.relationship} onChange={(e) => setEmergencyContact((c) => ({ ...c, relationship: e.target.value }))} className="mt-1 w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <label className="label">Relationship
+                <input type="text" maxLength={60} placeholder="e.g. Sister" value={emergencyContact.relationship} onChange={(e) => setEmergencyContact((c) => ({ ...c, relationship: e.target.value }))} className="input mt-1 w-full" />
               </label>
-              <label className="block font-semibold text-slate-700 dark:text-slate-300">Phone
-                <input type="tel" maxLength={30} value={emergencyContact.phone} onChange={(e) => setEmergencyContact((c) => ({ ...c, phone: e.target.value }))} className="mt-1 font-mono w-full bg-slate-50 dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <label className="label">Phone
+                <input type="tel" maxLength={30} value={emergencyContact.phone} onChange={(e) => setEmergencyContact((c) => ({ ...c, phone: e.target.value }))} className="input mt-1 w-full" />
               </label>
             </div>
           </div>
 
           {/* Registered Vehicles Manager */}
-          <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-4">
+          <div className="card p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold font-grotesk text-slate-900 dark:text-white flex items-center gap-2">
+                <h2 className="title-card flex items-center gap-2">
                   <Car className="w-4 h-4 text-indigo-500" /> Registered Vehicles & Parking Permits
                 </h2>
                 <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
@@ -487,7 +481,7 @@ export const TenantSettingsTab = ({
               <button
                 type="button"
                 onClick={() => setIsAddingVeh(true)}
-                className="text-xs font-bold font-grotesk text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 btn-press"
+                className="btn-link text-xs"
               >
                 <Plus className="w-3.5 h-3.5" /> Register Vehicle
               </button>
@@ -504,7 +498,7 @@ export const TenantSettingsTab = ({
                 {vehicles.map((v) => (
                   <div
                     key={v.id || v._id}
-                    className="p-3.5 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800/60 flex items-center justify-between text-xs font-mono"
+                    className="card-inset p-3.5 flex items-center justify-between text-xs font-mono"
                   >
                     <div className="space-y-0.5">
                       <strong className="text-slate-900 dark:text-white block font-grotesk text-sm">{v.make} ({v.color || 'Standard'})</strong>
@@ -513,7 +507,7 @@ export const TenantSettingsTab = ({
                     <button
                       type="button"
                       onClick={() => handleRemoveVehicle(v.id || v._id)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 btn-press"
+                      className="btn btn-ghost btn-ghost-danger btn-sm btn-icon"
                       title="Remove Vehicle"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -532,28 +526,28 @@ export const TenantSettingsTab = ({
                     placeholder="Make & Model (e.g. Honda Civic)"
                     value={newMake}
                     onChange={(e) => setNewMake(e.target.value)}
-                    className="bg-white dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono"
+                    className="input"
                   />
                   <input
                     type="text"
                     placeholder="License Plate #"
                     value={newPlate}
                     onChange={(e) => setNewPlate(e.target.value)}
-                    className="bg-white dark:bg-surface-sunken border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono"
+                    className="input"
                   />
                 </div>
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setIsAddingVeh(false)}
-                    className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-500"
+                    className="btn btn-secondary btn-sm"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={handleAddVehicle}
-                    className="btn btn-primary font-grotesk"
+                    className="btn btn-primary"
                   >
                     Save Vehicle
                   </button>
@@ -563,13 +557,13 @@ export const TenantSettingsTab = ({
           </div>
 
           {/* Password & Security Preferences */}
-          <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-4">
-            <h2 className="text-base font-bold font-grotesk text-slate-900 dark:text-white flex items-center gap-2">
+          <div className="card p-6 space-y-4">
+            <h2 className="title-card flex items-center gap-2">
               <Lock className="w-4 h-4 text-indigo-500" /> Password
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
-                         <div className="space-y-3 p-4 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200/80 dark:border-slate-800">
+                         <div className="card-inset space-y-3 p-4">
                 <h3 className="font-grotesk font-bold text-slate-900 dark:text-white">Change Account Password</h3>
                 <div>
                   <label className="block text-slate-500 mb-1">Current Password</label>
@@ -579,9 +573,9 @@ export const TenantSettingsTab = ({
                       placeholder="••••••••"
                       value={passwordForm.current}
                       onChange={(e) => setPasswordForm((p) => ({ ...p, current: e.target.value }))}
-                      className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 pr-10 text-slate-900 dark:text-white font-mono"
+                      className="input w-full pr-10"
                     />
-                    <button type="button" aria-label={visiblePasswordFields.current ? 'Hide current password' : 'Show current password'} onClick={() => setVisiblePasswordFields((p) => ({ ...p, current: !p.current }))} className="absolute right-3 top-2.5 text-slate-400 hover:text-indigo-500">
+                    <button type="button" aria-label={visiblePasswordFields.current ? 'Hide current password' : 'Show current password'} onClick={() => setVisiblePasswordFields((p) => ({ ...p, current: !p.current }))} className="btn btn-ghost btn-sm btn-icon absolute right-2 top-1/2 -translate-y-1/2">
                       {visiblePasswordFields.current ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
@@ -594,9 +588,9 @@ export const TenantSettingsTab = ({
                       placeholder="Minimum 8 characters"
                       value={passwordForm.newPass}
                       onChange={(e) => setPasswordForm((p) => ({ ...p, newPass: e.target.value }))}
-                      className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 pr-10 text-slate-900 dark:text-white font-mono"
+                      className="input w-full pr-10"
                     />
-                    <button type="button" aria-label={visiblePasswordFields.newPass ? 'Hide new password' : 'Show new password'} onClick={() => setVisiblePasswordFields((p) => ({ ...p, newPass: !p.newPass }))} className="absolute right-3 top-2.5 text-slate-400 hover:text-indigo-500">
+                    <button type="button" aria-label={visiblePasswordFields.newPass ? 'Hide new password' : 'Show new password'} onClick={() => setVisiblePasswordFields((p) => ({ ...p, newPass: !p.newPass }))} className="btn btn-ghost btn-sm btn-icon absolute right-2 top-1/2 -translate-y-1/2">
                       {visiblePasswordFields.newPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
@@ -609,13 +603,10 @@ export const TenantSettingsTab = ({
                     placeholder="Re-enter new password"
                     value={passwordForm.confirm}
                     onChange={(e) => setPasswordForm((p) => ({ ...p, confirm: e.target.value }))}
-                    className={`w-full bg-white dark:bg-surface border rounded-xl px-3 py-2 pr-10 text-slate-900 dark:text-white font-mono ${
-                      passwordForm.confirm && passwordForm.newPass !== passwordForm.confirm
-                        ? 'border-rose-500 focus:ring-rose-500'
-                        : 'border-slate-300 dark:border-slate-800'
-                    }`}
+                    aria-invalid={Boolean(passwordForm.confirm && passwordForm.newPass !== passwordForm.confirm)}
+                  className="input w-full pr-10"
                     />
-                    <button type="button" aria-label={visiblePasswordFields.confirm ? 'Hide confirmation password' : 'Show confirmation password'} onClick={() => setVisiblePasswordFields((p) => ({ ...p, confirm: !p.confirm }))} className="absolute right-3 top-2.5 text-slate-400 hover:text-indigo-500">
+                    <button type="button" aria-label={visiblePasswordFields.confirm ? 'Hide confirmation password' : 'Show confirmation password'} onClick={() => setVisiblePasswordFields((p) => ({ ...p, confirm: !p.confirm }))} className="btn btn-ghost btn-sm btn-icon absolute right-2 top-1/2 -translate-y-1/2">
                       {visiblePasswordFields.confirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
@@ -637,7 +628,7 @@ export const TenantSettingsTab = ({
                   type="button"
                   onClick={handleUpdatePassword}
                   disabled={passwordStatus.loading || (!!passwordForm.confirm && passwordForm.newPass !== passwordForm.confirm)}
-                  className="btn btn-brand font-grotesk flex items-center justify-center gap-2"
+                  className="btn btn-brand"
                 >
                   {passwordStatus.loading ? 'Updating...' : 'Update Password'}
                 </button>
@@ -656,9 +647,9 @@ export const TenantSettingsTab = ({
         <div className="space-y-6">
           
           {/* Channel Matrix Card */}
-          <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-4">
+          <div className="card p-6 space-y-4">
             <div>
-              <h2 className="text-base font-bold font-grotesk text-slate-900 dark:text-white flex items-center gap-2">
+              <h2 className="title-card flex items-center gap-2">
                 <Bell className="w-4 h-4 text-indigo-500" /> Multi-Channel Notification Matrix
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -688,7 +679,7 @@ export const TenantSettingsTab = ({
                         type="checkbox"
                         checked={notifChannels.maintenance.push}
                         onChange={() => handleToggleChannel('maintenance', 'push')}
-                        className="w-4 h-4 rounded text-indigo-600 cursor-pointer"
+                        className="checkbox"
                       />
                     </td>
                     <td className="py-4 px-4 text-center">
@@ -698,7 +689,7 @@ export const TenantSettingsTab = ({
                         onChange={() => handleToggleChannel('maintenance', 'email')}
                         disabled={!emailDigest}
                         aria-label="Include maintenance in daily email"
-                        className="w-4 h-4 rounded text-indigo-600 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                        className="checkbox"
                       />
                     </td>
                   </tr>
@@ -714,7 +705,7 @@ export const TenantSettingsTab = ({
                         type="checkbox"
                         checked={notifChannels.payments.push}
                         onChange={() => handleToggleChannel('payments', 'push')}
-                        className="w-4 h-4 rounded text-indigo-600 cursor-pointer"
+                        className="checkbox"
                       />
                     </td>
                     <td className="py-4 px-4 text-center">
@@ -724,7 +715,7 @@ export const TenantSettingsTab = ({
                         onChange={() => handleToggleChannel('payments', 'email')}
                         disabled={!emailDigest}
                         aria-label="Include payments in daily email"
-                        className="w-4 h-4 rounded text-indigo-600 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                        className="checkbox"
                       />
                     </td>
                   </tr>
@@ -740,7 +731,7 @@ export const TenantSettingsTab = ({
                         type="checkbox"
                         checked={notifChannels.lease.push}
                         onChange={() => handleToggleChannel('lease', 'push')}
-                        className="w-4 h-4 rounded text-indigo-600 cursor-pointer"
+                        className="checkbox"
                       />
                     </td>
                     <td className="py-4 px-4 text-center">
@@ -750,7 +741,7 @@ export const TenantSettingsTab = ({
                         onChange={() => handleToggleChannel('lease', 'email')}
                         disabled={!emailDigest}
                         aria-label="Include lease in daily email"
-                        className="w-4 h-4 rounded text-indigo-600 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                        className="checkbox"
                       />
                     </td>
                   </tr>
@@ -766,7 +757,7 @@ export const TenantSettingsTab = ({
                         type="checkbox"
                         checked={notifChannels.announcements.push}
                         onChange={() => handleToggleChannel('announcements', 'push')}
-                        className="w-4 h-4 rounded text-indigo-600 cursor-pointer"
+                        className="checkbox"
                       />
                     </td>
                     <td className="py-4 px-4 text-center">
@@ -776,7 +767,7 @@ export const TenantSettingsTab = ({
                         onChange={() => handleToggleChannel('announcements', 'email')}
                         disabled={!emailDigest}
                         aria-label="Include announcements in daily email"
-                        className="w-4 h-4 rounded text-indigo-600 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                        className="checkbox"
                       />
                     </td>
                   </tr>
@@ -786,13 +777,13 @@ export const TenantSettingsTab = ({
             </div>
           </div>
 
-          <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-4 text-xs">
+          <div className="card p-6 space-y-4 text-xs">
             <label className="flex items-center justify-between gap-4 cursor-pointer">
               <span>
                 <strong className="block font-grotesk text-sm text-slate-900 dark:text-white">Daily email summary</strong>
                 <span className="text-slate-500">One email each morning with the last day's updates from the categories ticked above.</span>
               </span>
-              <input type="checkbox" checked={emailDigest} onChange={(e) => setEmailDigest(e.target.checked)} className="w-4 h-4 rounded text-indigo-600 cursor-pointer shrink-0" />
+              <input type="checkbox" checked={emailDigest} onChange={(e) => setEmailDigest(e.target.checked)} className="checkbox shrink-0" />
             </label>
 
             <div className="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-3">
@@ -801,14 +792,14 @@ export const TenantSettingsTab = ({
                   <strong className="block font-grotesk text-sm text-slate-900 dark:text-white">Quiet hours</strong>
                   <span className="text-slate-500">Push alerts are held during these hours and sent when they end. In-app notifications still arrive right away.</span>
                 </span>
-                <input type="checkbox" checked={quietHours.enabled} onChange={(e) => setQuietHours((q) => ({ ...q, enabled: e.target.checked }))} className="w-4 h-4 rounded text-indigo-600 cursor-pointer shrink-0" />
+                <input type="checkbox" checked={quietHours.enabled} onChange={(e) => setQuietHours((q) => ({ ...q, enabled: e.target.checked }))} className="checkbox shrink-0" />
               </label>
               <div className="flex flex-wrap items-center gap-3">
                 <label className="flex items-center gap-2 text-slate-600 dark:text-slate-300">From
-                  <input type="time" value={quietHours.start} disabled={!quietHours.enabled} onChange={(e) => setQuietHours((q) => ({ ...q, start: e.target.value }))} className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-surface px-2 py-1 disabled:opacity-50" />
+                  <input type="time" value={quietHours.start} disabled={!quietHours.enabled} onChange={(e) => setQuietHours((q) => ({ ...q, start: e.target.value }))} className="input input-sm px-2" />
                 </label>
                 <label className="flex items-center gap-2 text-slate-600 dark:text-slate-300">To
-                  <input type="time" value={quietHours.end} disabled={!quietHours.enabled} onChange={(e) => setQuietHours((q) => ({ ...q, end: e.target.value }))} className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-surface px-2 py-1 disabled:opacity-50" />
+                  <input type="time" value={quietHours.end} disabled={!quietHours.enabled} onChange={(e) => setQuietHours((q) => ({ ...q, end: e.target.value }))} className="input input-sm px-2" />
                 </label>
               </div>
             </div>
@@ -818,9 +809,9 @@ export const TenantSettingsTab = ({
       )}
 
       {activeSubTab === 'maintenance' && (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface-hover p-6 space-y-5">
+        <div className="card p-6 space-y-5">
           <div className="space-y-1">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">Maintenance entry preference</h2>
+            <h2 className="title-card">Maintenance entry preference</h2>
             <p className="text-sm text-slate-600 dark:text-slate-300">This is a request for the landlord or assigned technician. It does not grant entry by itself; the visit must still be arranged and confirmed.</p>
           </div>
           <div className="space-y-3 text-sm">
@@ -838,7 +829,7 @@ export const TenantSettingsTab = ({
           {accessInstructions === 'custom' && (
             <label className="block text-sm text-slate-700 dark:text-slate-300">
               Visit note
-              <textarea rows={3} maxLength={500} value={customAccessNote} onChange={(event) => setCustomAccessNote(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-surface p-3 text-slate-900 dark:text-white" placeholder="Share a timing or pet-safety note" />
+              <textarea rows={3} maxLength={500} value={customAccessNote} onChange={(event) => setCustomAccessNote(event.target.value)} className="input mt-1 w-full" placeholder="Share a timing or pet-safety note" />
               <span className="mt-1 block text-xs text-slate-500">{customAccessNote.length}/500 characters</span>
             </label>
           )}
@@ -846,8 +837,8 @@ export const TenantSettingsTab = ({
       )}
 
       {activeSubTab === 'payments' && (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface-hover p-6 space-y-2">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">Rent payment options</h2>
+        <div className="card p-6 space-y-2">
+          <h2 className="title-card">Rent payment options</h2>
           <p className="text-sm text-slate-600 dark:text-slate-300">Open an invoice from Rent &amp; Payments, then upload your transfer receipt or choose Pay Onsite. The landlord confirms each submission. Saved cards, auto-pay, and email reminders are not available.</p>
         </div>
       )}
@@ -856,9 +847,9 @@ export const TenantSettingsTab = ({
       {activeSubTab === 'privacy' && (
         <div className="space-y-6">
           
-          <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-4">
+          <div className="card p-6 space-y-4">
             <div>
-              <h2 className="text-base font-bold font-grotesk text-slate-900 dark:text-white flex items-center gap-2">
+              <h2 className="title-card flex items-center gap-2">
                 <Shield className="w-4 h-4 text-indigo-500" /> Privacy & Landlord Data Visibility
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -868,7 +859,7 @@ export const TenantSettingsTab = ({
 
             <div className="space-y-3 text-xs font-sans">
               
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div className="card-inset p-4 flex items-center justify-between">
                 <div>
                   <strong className="text-slate-900 dark:text-white block font-grotesk">Phone Number Visible to Landlord</strong>
                   <span className="text-slate-500 text-xs">Allow your landlord to view your direct mobile phone in the tenant directory.</span>
@@ -877,11 +868,11 @@ export const TenantSettingsTab = ({
                   type="checkbox"
                   checked={privacySettings.showPhoneToLandlord}
                   onChange={(e) => setPrivacySettings((p) => ({ ...p, showPhoneToLandlord: e.target.checked }))}
-                  className="w-4 h-4 rounded text-indigo-600 cursor-pointer"
+                  className="checkbox"
                 />
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div className="card-inset p-4 flex items-center justify-between">
                 <div>
                   <strong className="text-slate-900 dark:text-white block font-grotesk">Third-Party Vendor Contact Sharing Consent</strong>
                   <span className="text-slate-500 text-xs">Allow sharing your contact number with assigned external vendors (plumbing, electrician) during active maintenance jobs.</span>
@@ -890,11 +881,11 @@ export const TenantSettingsTab = ({
                   type="checkbox"
                   checked={privacySettings.vendorDataSharing}
                   onChange={(e) => setPrivacySettings((p) => ({ ...p, vendorDataSharing: e.target.checked }))}
-                  className="w-4 h-4 rounded text-indigo-600 cursor-pointer"
+                  className="checkbox"
                 />
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div className="card-inset p-4 flex items-center justify-between">
                 <div>
                   <strong className="text-slate-900 dark:text-white block font-grotesk">Vehicle Registration Details Sharing</strong>
                   <span className="text-slate-500 text-xs">Share vehicle license plate with security desk & parking enforcement staff.</span>
@@ -903,11 +894,11 @@ export const TenantSettingsTab = ({
                   type="checkbox"
                   checked={privacySettings.showVehiclesToLandlord}
                   onChange={(e) => setPrivacySettings((p) => ({ ...p, showVehiclesToLandlord: e.target.checked }))}
-                  className="w-4 h-4 rounded text-indigo-600 cursor-pointer"
+                  className="checkbox"
                 />
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div className="card-inset p-4 flex items-center justify-between">
                 <div>
                   <strong className="text-slate-900 dark:text-white block font-grotesk">Share emergency contact</strong>
                   <span className="text-slate-500 text-xs">Let your landlord see the emergency contact saved in your profile.</span>
@@ -916,7 +907,7 @@ export const TenantSettingsTab = ({
                   type="checkbox"
                   checked={privacySettings.showEmergencyContactToLandlord !== false}
                   onChange={(e) => setPrivacySettings((p) => ({ ...p, showEmergencyContactToLandlord: e.target.checked }))}
-                  className="w-4 h-4 rounded text-indigo-600 cursor-pointer"
+                  className="checkbox"
                 />
               </div>
 

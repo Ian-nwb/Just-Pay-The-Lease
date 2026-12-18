@@ -453,7 +453,7 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
               >
                 <Search className="w-3.5 h-3.5 mr-2 shrink-0" />
                 <span className="flex-1 text-left">Search…</span>
-                <span className="font-mono text-xs bg-slate-200 dark:bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded">Ctrl K</span>
+                <span className="badge badge-neutral">Ctrl K</span>
               </button>
             </div>
 
@@ -464,7 +464,7 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
               <button
                 onClick={() => setIsNotificationOpen(true)}
                 aria-label="Open notifications"
-                className="relative btn btn-ghost btn-icon"
+                className="btn btn-ghost btn-icon relative"
               >
                 <Bell className="w-4 h-4" />
                 <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-indigo-500" />
@@ -483,7 +483,7 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
               <button
                 type="button"
                 onClick={() => setIsMobileNavOpen(true)}
-                className="flex items-center gap-2.5 pl-1 sm:pl-2 border-l border-slate-200 dark:border-slate-800 btn-press cursor-pointer"
+                className="flex items-center gap-2.5 pl-1 sm:pl-2 border-l border-slate-200 dark:border-slate-800 cursor-pointer"
                 aria-label="Open menu"
               >
                 <div className="w-8 h-8 rounded-full bg-surface-hover text-ink-strong border border-line flex items-center justify-center text-xs font-semibold overflow-hidden">

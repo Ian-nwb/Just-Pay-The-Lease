@@ -126,13 +126,13 @@ export const TenantDocumentsTab = ({
             <strong className="block font-grotesk text-sm">{liveExpirationReminder.title}</strong>
             <span className="text-xs">{liveExpirationReminder.body}</span>
           </div>
-          <button type="button" onClick={() => setLiveExpirationReminder(null)} className="text-xs underline">Dismiss</button>
+          <button type="button" onClick={() => setLiveExpirationReminder(null)} className="btn-link btn-link-muted text-xs">Dismiss</button>
         </div>
       )}
       
       {(policies.length > 0 || policyError) && (
-        <div className="p-5 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-3">
-          <h2 className="text-sm font-bold font-grotesk text-slate-900 dark:text-white">Building policies</h2>
+        <div className="card p-5 space-y-3">
+          <h2 className="title-card">Building policies</h2>
           {policyError && <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{policyError}</p>}
           <ul className="divide-y divide-slate-200 dark:divide-slate-800">
             {policies.map((policy) => (
@@ -141,7 +141,7 @@ export const TenantDocumentsTab = ({
                   <strong className="block text-slate-900 dark:text-white truncate">{policy.title}</strong>
                   <span className="text-slate-500">{policy.type} · posted {new Date(policy.publishedAt).toLocaleDateString()}</span>
                 </span>
-                <button type="button" onClick={() => openPolicy(policy)} className="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 flex items-center gap-1.5 shrink-0"><Eye className="w-3.5 h-3.5" /> View</button>
+                <button type="button" onClick={() => openPolicy(policy)} className="btn btn-secondary btn-sm shrink-0"><Eye className="w-3.5 h-3.5" /> View</button>
               </li>
             ))}
           </ul>
@@ -149,9 +149,9 @@ export const TenantDocumentsTab = ({
       )}
 
       {/* Header & Title */}
-      <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink-strong">
+          <h1 className="title-page">
             Documents & Verification Workspace
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">
@@ -162,7 +162,7 @@ export const TenantDocumentsTab = ({
         <button
           type="button"
           onClick={() => setIsSubmitModalOpen(true)}
-          className="btn btn-primary font-grotesk text-xs flex items-center gap-2 shrink-0"
+          className="btn btn-primary shrink-0"
         >
           <Plus className="w-4 h-4" /> Submit Document for Review
         </button>
@@ -176,13 +176,13 @@ export const TenantDocumentsTab = ({
 
         return (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-4 rounded-2xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-1">
+            <div className="card p-4 space-y-1">
               <span className="text-xs font-mono text-slate-400 uppercase tracking-wider block">My Total Documents</span>
               <strong className="text-xl text-slate-900 dark:text-white font-grotesk block">{tenantDocs.length}</strong>
               <span className="text-xs text-slate-500 font-mono">Personal & Building Files</span>
             </div>
 
-            <div className="p-4 rounded-2xl apple-glass top-shade border border-amber-500/30 bg-amber-500/5 space-y-1">
+            <div className="card p-4 border-amber-500/30 bg-amber-500/5 space-y-1">
               <span className="text-xs font-mono text-amber-600 dark:text-amber-400 font-bold uppercase tracking-wider block">
                 Pending Review
               </span>
@@ -190,7 +190,7 @@ export const TenantDocumentsTab = ({
               <span className="text-xs text-amber-700/80 dark:text-amber-400/80 font-mono">Submitted for Landlord Verification</span>
             </div>
 
-            <div className="p-4 rounded-2xl apple-glass top-shade border border-emerald-500/20 bg-emerald-500/5 space-y-1">
+            <div className="card p-4 border-emerald-500/20 bg-emerald-500/5 space-y-1">
               <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-wider block">
                 Verified Compliant
               </span>
@@ -198,7 +198,7 @@ export const TenantDocumentsTab = ({
               <span className="text-xs text-emerald-700/80 dark:text-emerald-400/80 font-mono">Approved Active Files</span>
             </div>
 
-            <div className="p-4 rounded-2xl apple-glass top-shade border border-rose-500/20 bg-rose-500/5 space-y-1">
+            <div className="card p-4 border-rose-500/20 bg-rose-500/5 space-y-1">
               <span className="text-xs font-mono text-rose-600 dark:text-rose-400 font-bold uppercase tracking-wider block">
                 Rejected / Needs Action
               </span>
@@ -210,9 +210,9 @@ export const TenantDocumentsTab = ({
       })()}
 
       {/* Filters & Search Toolbar (Matching Landlord layout) */}
-      <div className="p-4 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 flex flex-col md:flex-row items-center justify-between gap-3 text-xs font-mono">
+      <div className="card p-4 flex flex-col md:flex-row items-center justify-between gap-3 text-xs font-mono">
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1 p-1 rounded-2xl bg-slate-200/60 dark:bg-surface border border-slate-300/60 dark:border-slate-800 overflow-x-auto w-full md:w-auto">
+        <div className="segmented overflow-x-auto w-full md:w-auto">
           {[
             { key: 'all', label: `All (${tenantDocs.length})` },
             { key: 'Pending Review', label: `Pending (${tenantDocs.filter(d => d.status === 'Pending Review').length})` },
@@ -222,11 +222,7 @@ export const TenantDocumentsTab = ({
             <button
               key={t.key}
               onClick={() => setDocStatusFilter(t.key)}
-              className={`px-3 py-1.5 rounded-xl font-grotesk font-semibold transition-all whitespace-nowrap btn-press ${
-                docStatusFilter === t.key
-                  ? 'bg-brand text-brand-ink shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
+              className={`tab ${docStatusFilter === t.key ? 'is-active' : ''}`}
             >
               {t.label}
             </button>
@@ -242,14 +238,14 @@ export const TenantDocumentsTab = ({
               value={docSearchQuery}
               onChange={(e) => setDocSearchQuery(e.target.value)}
               placeholder="Search file title..."
-              className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-800 rounded-xl pl-8 pr-3 py-1.5 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 text-xs"
+              className="input input-sm w-full pl-8 pr-3"
             />
           </div>
 
           <select
             value={docCategoryFilter}
             onChange={(e) => setDocCategoryFilter(e.target.value)}
-            className="bg-white dark:bg-surface border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-1.5 text-slate-900 dark:text-white text-xs font-mono"
+            className="input input-sm"
           >
             <option value="all">All Document Types</option>
             <option value="Proof of Insurance">Renter Insurance</option>
@@ -275,7 +271,7 @@ export const TenantDocumentsTab = ({
         });
 
         return (
-          <div className="border border-slate-200 dark:border-slate-800/80 rounded-3xl overflow-hidden apple-glass top-shade shadow-xl">
+          <div className="card overflow-hidden">
             {docsLoading ? (
               <div className="p-12 text-center text-sm text-slate-500" role="status">Loading your documents…</div>
             ) : docsError ? (
@@ -318,7 +314,7 @@ export const TenantDocumentsTab = ({
                           <strong className="font-grotesk font-bold text-sm text-slate-900 dark:text-white truncate">
                             {docItem.name}
                           </strong>
-                          <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-mono border border-slate-200 dark:border-slate-700">
+                          <span className="badge badge-neutral">
                             {docItem.type}
                           </span>
                         </div>
@@ -358,7 +354,7 @@ export const TenantDocumentsTab = ({
                             <button
                               type="button"
                               onClick={() => setIsSubmitModalOpen(true)}
-                              className="btn btn-danger font-grotesk text-xs shrink-0 flex items-center gap-1.5"
+                              className="btn btn-danger btn-sm shrink-0"
                             >
                               <RefreshCw className="w-3.5 h-3.5" /> Upload Corrected File
                             </button>
@@ -383,20 +379,20 @@ export const TenantDocumentsTab = ({
                       <button
                         type="button"
                         onClick={() => setSelectedDocForInspection(docItem)}
-                        className="btn btn-brand font-grotesk text-xs flex items-center gap-1.5"
+                        className="btn btn-brand btn-sm"
                       >
                         <Eye className="w-3.5 h-3.5" /> Inspect
                       </button>
 
-                      {docItem.signaturePlacement?.placedAt && !docItem.signingRecord?.signedAt && <button type="button" onClick={() => { setSigningDoc(docItem); setSignedName(tenant?.name || ''); }} className="btn btn-primary text-xs">Sign PDF</button>}
+                      {docItem.signaturePlacement?.placedAt && !docItem.signingRecord?.signedAt && <button type="button" onClick={() => { setSigningDoc(docItem); setSignedName(tenant?.name || ''); }} className="btn btn-primary btn-sm">Sign PDF</button>}
                       {docItem.signingRecord?.signedAt && <span className="badge badge-success">You signed {new Date(docItem.signingRecord.signedAt).toLocaleDateString()}</span>}
                       {docItem.landlordSigningRecord?.signedAt && <span className="badge badge-success">Landlord signed</span>}
-                      {docItem.hasSignedCopy && <button type="button" onClick={async () => { try { const blob = await tenantApi.getTenantDocumentFile(docItem.id || docItem._id, 'signed'); window.open(URL.createObjectURL(blob), '_blank', 'noopener'); } catch (error) { setPolicyError(error.message || 'Could not open the signed copy.'); } }} className="flex items-center gap-1.5 rounded-xl border border-emerald-300 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:border-emerald-800 dark:text-emerald-300"><FileCheck size={14}/>Signed copy</button>}
+                      {docItem.hasSignedCopy && <button type="button" onClick={async () => { try { const blob = await tenantApi.getTenantDocumentFile(docItem.id || docItem._id, 'signed'); window.open(URL.createObjectURL(blob), '_blank', 'noopener'); } catch (error) { setPolicyError(error.message || 'Could not open the signed copy.'); } }} className="btn btn-success-soft btn-sm"><FileCheck size={14}/>Signed copy</button>}
 
                       <button
                         type="button"
                         onClick={() => alert(`Downloading official PDF for ${docItem.name}...`)}
-                        className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 btn-press"
+                        className="btn btn-secondary btn-sm btn-icon"
                         title="Download PDF"
                       >
                         <Download className="w-4 h-4" />
@@ -411,12 +407,12 @@ export const TenantDocumentsTab = ({
       })()}
 
       {/* Expiration Policy Lead Time Card */}
-      <div className="p-6 rounded-3xl apple-glass top-shade border border-slate-200 dark:border-slate-800/80 space-y-4">
-        <h3 className="text-sm font-bold font-grotesk text-slate-900 dark:text-white flex items-center gap-2">
+      <div className="card p-6 space-y-4">
+        <h3 className="title-card flex items-center gap-2">
           <ShieldAlert className="w-4 h-4 text-indigo-500" /> Automated Compliance Expiration Reminders
         </h3>
 
-        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-surface-sunken border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
+        <div className="card-inset p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
           <div>
             <strong className="text-slate-900 dark:text-white block font-grotesk text-sm">Expiration Reminder Notice Lead Time</strong>
             <span className="text-slate-500 text-xs">Automatically notify residents before their renter insurance policies or occupancy permits expire.</span>
@@ -443,7 +439,7 @@ export const TenantDocumentsTab = ({
           onReject={null} // Read-only for tenant
         />
       )}
-      {signingDoc && <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4"><form onSubmit={signDocument} className="card-pop w-full max-w-lg p-5"><h2 className="text-lg font-bold">Sign {signingDoc.name}</h2><p className="mt-2 text-sm text-ink-muted">Draw your signature or upload an image of it. It is placed in the box your landlord marked, with your name and the time.</p><div className="mt-4"><SignaturePad onChange={setSignatureImage} /></div><label className="mt-4 block text-xs font-semibold">Full name<input required maxLength={120} value={signedName} onChange={(event) => setSignedName(event.target.value)} className="mt-1 w-full rounded-lg border p-2.5 text-sm"/></label><p className="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600 dark:bg-slate-900 dark:text-slate-300">This records your acknowledgement in JPTL; it does not claim legal compliance or replace legal advice.</p><div className="mt-4 flex justify-end gap-2"><button type="button" onClick={() => setSigningDoc(null)} className="btn btn-secondary border text-sm">Cancel</button><button disabled={signingBusy || !signatureImage || !signedName.trim()} className="btn btn-primary text-sm">{signingBusy ? 'Saving…' : 'Sign document'}</button></div></form></div>}
+      {signingDoc && <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"><form onSubmit={signDocument} className="card-pop w-full max-w-lg p-5"><h2 className="title-section">Sign {signingDoc.name}</h2><p className="mt-2 text-sm text-ink-muted">Draw your signature or upload an image of it. It is placed in the box your landlord marked, with your name and the time.</p><div className="mt-4"><SignaturePad onChange={setSignatureImage} /></div><label className="label mt-4">Full name<input required maxLength={120} value={signedName} onChange={(event) => setSignedName(event.target.value)} className="input mt-1 w-full"/></label><p className="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600 dark:bg-slate-900 dark:text-slate-300">This records your acknowledgement in JPTL; it does not claim legal compliance or replace legal advice.</p><div className="mt-4 flex justify-end gap-2"><button type="button" onClick={() => setSigningDoc(null)} className="btn btn-secondary">Cancel</button><button disabled={signingBusy || !signatureImage || !signedName.trim()} className="btn btn-primary">{signingBusy ? 'Saving…' : 'Sign document'}</button></div></form></div>}
 
     </div>
   );

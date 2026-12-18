@@ -151,7 +151,7 @@ export function TestimonialsV2() {
       >
         <div className="flex flex-col items-center justify-center max-w-[540px] mx-auto mb-16 text-center">
 
-          <h2 id="testimonials-heading" className="font-grotesk text-3xl sm:text-5xl font-extrabold tracking-tight mt-4 text-slate-900 dark:text-white">
+          <h2 id="testimonials-heading" className="title-page sm:text-5xl mt-4">
             What our users say
           </h2>
           <p className="font-sans text-center mt-3 text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed max-w-md font-normal">
