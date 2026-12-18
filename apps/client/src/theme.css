@@ -307,7 +307,7 @@
     color: var(--ink-muted); cursor: pointer;
     transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
   }
-  .tab:hover:not(:disabled) { color: var(--ink-strong); }
+  .tab:hover:not(:disabled, .is-active) { color: var(--ink-strong); }
   .tab.is-active { background-color: var(--brand); color: var(--brand-ink); }
 
   /* Selectable choice (lease length, priority, payment channel) */
@@ -461,4 +461,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Printing a .print-sheet dialog (a direct child of body) prints only that sheet, black on white. */
+@media print {
+  body:has(> dialog.print-sheet[open]) > *:not(dialog.print-sheet) { display: none !important; }
+  dialog.print-sheet { position: absolute !important; inset: 0 auto auto 0 !important; margin: 0 !important; height: auto !important; width: 100% !important; max-width: none !important; max-height: none !important; overflow: visible !important; border: 0 !important; }
+  dialog.print-sheet, dialog.print-sheet * { background: #fff !important; color: #000 !important; }
+  dialog.print-sheet > header { position: static !important; }
 }

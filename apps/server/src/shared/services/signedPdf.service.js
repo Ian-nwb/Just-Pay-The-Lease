@@ -8,7 +8,7 @@ import zlib from 'zlib';
 import { fetchCloudinaryFile, getPrivatePaymentAssetUrl, uploadPaymentAssetToCloudinary } from '../config/cloudinary.js';
 
 let pdfLibPromise = null;
-async function loadPdfLib() {
+export async function loadPdfLib() {
   // pdf-lib is CommonJS: depending on interop, its exports sit on the namespace or on `default`.
   if (!pdfLibPromise) pdfLibPromise = import('pdf-lib').then((mod) => (mod.PDFDocument && mod.StandardFonts ? mod : mod.default)).catch(() => null);
   return pdfLibPromise;

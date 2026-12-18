@@ -266,6 +266,7 @@ export const UserManagementTab = () => {
             <option value="all">All Roles</option>
             <option value="landlord">Landlords</option>
             <option value="tenant">Tenants</option>
+            <option value="business">Companies</option>
             <option value="superadmin">Superadmins</option>
           </select>
 

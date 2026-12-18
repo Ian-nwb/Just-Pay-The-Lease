@@ -21,6 +21,7 @@ import Document from '../src/shared/models/document.model.js';
 import EvictionNotice from '../src/shared/models/evictionNotice.model.js';
 import PaymentOption from '../src/shared/models/paymentOption.model.js';
 import Notification from '../src/shared/models/notification.model.js';
+import { BusinessAccess, BusinessTenant, LandBill, LandDocument, LandInquiry, LandLease, LandParcel, LandPaymentProof, LandPermit, LandSite } from '../src/shared/models/land.model.js';
 import PushSubscription from '../src/shared/models/pushSubscription.model.js';
 import SessionLog from '../src/shared/models/sessionLog.model.js';
 
@@ -59,7 +60,7 @@ try {
     console.log(`No ${DEMO_EMAIL} demo account found; nothing was deleted.`);
     process.exitCode = 0;
   } else {
-    const linkedUsers = await User.find({ landlord: landlord._id, role: { $in: ['tenant', 'staff'] } }).select('_id').lean();
+    const linkedUsers = await User.find({ landlord: landlord._id, role: { $in: ['tenant', 'staff', 'business'] } }).select('_id').lean();
     const userIds = [landlord._id, ...linkedUsers.map(({ _id }) => _id)];
     const properties = await Property.find({ landlord: landlord._id }).select('_id').lean();
     const propertyIds = properties.map(({ _id }) => _id);
@@ -81,6 +82,16 @@ try {
       ['Payment options', PaymentOption.deleteMany({ landlord: landlord._id })],
       ['Leases', Lease.deleteMany({ _id: { $in: leaseIds } })],
       ['Tenant profiles', TenantProfile.deleteMany({ user: { $in: userIds } })],
+      ['Land documents', LandDocument.deleteMany({ owner: landlord._id })],
+      ['Land inquiries', LandInquiry.deleteMany({ owner: landlord._id })],
+      ['Land payment proofs', LandPaymentProof.deleteMany({ owner: landlord._id })],
+      ['Company logins', BusinessAccess.deleteMany({ $or: [{ owner: landlord._id }, { user: { $in: userIds } }] })],
+      ['Land bills', LandBill.deleteMany({ owner: landlord._id })],
+      ['Land permits', LandPermit.deleteMany({ owner: landlord._id })],
+      ['Land leases', LandLease.deleteMany({ owner: landlord._id })],
+      ['Land parcels', LandParcel.deleteMany({ owner: landlord._id })],
+      ['Land sites', LandSite.deleteMany({ owner: landlord._id })],
+      ['Business tenants', BusinessTenant.deleteMany({ owner: landlord._id })],
       ['Units', Unit.deleteMany({ _id: { $in: unitIds } })],
       ['Properties', Property.deleteMany({ _id: { $in: propertyIds } })],
       ['Demo users', User.deleteMany({ _id: { $in: userIds } })],

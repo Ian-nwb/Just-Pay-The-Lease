@@ -4,7 +4,7 @@ import crypto from 'crypto';
 
 const { Schema } = mongoose;
 
-const USER_ROLES = ['tenant', 'landlord', 'staff', 'superadmin'];
+const USER_ROLES = ['tenant', 'landlord', 'staff', 'business', 'superadmin'];
 
 const userSchema = new Schema(
   {

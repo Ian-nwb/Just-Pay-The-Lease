@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import * as rentRollService from './rentroll.service.js';
 import { getLandlordScopeId } from '../../../shared/utils/landlordScope.js';
 import { getStaffPropertyScope } from '../../../shared/utils/staffPropertyScope.js';
@@ -119,7 +120,7 @@ export async function getPaymentEvidence(req, res) {
     const safeName = evidence.name.replace(/[\r\n"\\]/g, '_');
     res.setHeader('Content-Type', evidence.mimeType);
     res.setHeader('Content-Disposition', `inline; filename="${safeName}"`);
-    evidence.stream.pipe(res);
+    Readable.fromWeb(evidence.stream).pipe(res);
   } catch (err) {
     return res.status(err.statusCode || 400).json({ success: false, message: err.message });
   }

@@ -17,7 +17,7 @@ const sessionLogSchema = new Schema(
     },
     role: {
       type: String,
-      enum: ['tenant', 'landlord', 'superadmin'],
+      enum: ['tenant', 'landlord', 'staff', 'business', 'superadmin'],
       required: true,
     },
     ip: {

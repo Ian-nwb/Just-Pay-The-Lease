@@ -26,6 +26,7 @@ import IOU from '../src/shared/models/iou.model.js';
 import MessageThread from '../src/shared/models/messageThread.model.js';
 import WorkspaceMessage from '../src/shared/models/workspaceMessage.model.js';
 import Notification from '../src/shared/models/notification.model.js';
+import { seedLand } from './seed-land.js';
 
 const PASSWORD = 'Password123!';
 const d = (iso) => new Date(`${iso}T00:00:00.000Z`); // calendar date, UTC midnight
@@ -290,6 +291,10 @@ try {
     { user: tenants.camille._id, title: 'Your lease ends soon', body: 'Your lease for Unit 12-10 ends on 31 December 2026. You can request a renewal from the Lease tab.', type: 'lease', createdAt: at('2026-12-01T08:00:00') },
   ]);
 
+  // ── Land leased to businesses ─────────────────────────────────────────────
+  await seedLand(landlord._id);
+
+  console.log('  land companies     company@jptl.dev, company2@jptl.dev');
   console.log(`Full demo data created (${TODAY}). Password for every account: ${PASSWORD}`);
   console.log(`  landlord           ${landlord.email}`);
   console.log(`  property managers  ${pmKristine.email}, ${pmJoaquin.email}`);

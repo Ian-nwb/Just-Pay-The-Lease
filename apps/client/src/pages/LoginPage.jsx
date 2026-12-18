@@ -125,13 +125,13 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
 
       setIsSubmitting(false);
       setIsSuccess(true);
-      setTargetPortal(isTenant ? 'Resident Portal' : 'Landlord Console');
+      setTargetPortal(isTenant ? 'Resident Portal' : userRole === 'business' ? 'Company Portal' : 'Landlord Console');
 
       // Navigate immediately with zero delay
       if (isTenant) {
         onNavigate('/tenant');
       } else {
-        onNavigate('/dashboard');
+        onNavigate(userRole === 'business' ? '/company' : '/dashboard');
       }
     }
   };
@@ -176,10 +176,10 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
           {/* Header Title */}
           <div className="mb-8">
             <h2 className="title-page">
-              {isTenantPortal ? 'Resident sign in' : 'Landlord and staff sign in'}
+              {isTenantPortal ? 'Resident sign in' : 'Landlord, staff and company sign in'}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5 font-sans">
-              {isTenantPortal ? 'Use the email your landlord invited you with.' : 'For landlords, property managers and technicians.'}
+              {isTenantPortal ? 'Use the email your landlord invited you with.' : 'For landlords, their staff, and companies that lease land.'}
             </p>
           </div>
 

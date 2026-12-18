@@ -155,6 +155,32 @@ export async function uploadPaymentAssetToCloudinary(fileBuffer, originalName, {
   });
 }
 
+/** Public listing photo. Re-encoded on upload, which also drops camera data such as GPS position. */
+export async function uploadListingPhotoToCloudinary(fileBuffer) {
+  const client = getCloudinaryClient();
+  if (!client) throw new Error('Photo storage is not configured. Set the Cloudinary keys first.');
+  return new Promise((resolve, reject) => {
+    client.uploader.upload_stream(
+      { folder: 'jptl_land_listings', resource_type: 'image', format: 'jpg', transformation: [{ width: 1600, height: 1600, crop: 'limit', quality: 'auto' }] },
+      (error, result) => (error ? reject(error) : resolve(result)),
+    ).end(fileBuffer);
+  });
+}
+
+/** Best effort: a photo left in storage is not worth failing the owner's action for. */
+export async function deleteListingPhotos(publicIds) {
+  const client = getCloudinaryClient();
+  if (!client) return;
+  await Promise.all(publicIds.map((id) => client.uploader.destroy(id).catch((error) => console.error('Listing photo not deleted:', error.message))));
+}
+
+/** Best effort removal of a private file. */
+export async function deletePrivateAsset(publicId, resourceType = 'image') {
+  const client = getCloudinaryClient();
+  if (!client || !publicId) return;
+  await client.uploader.destroy(publicId, { type: 'authenticated', resource_type: resourceType }).catch((error) => console.error('Private file not deleted:', error.message));
+}
+
 export async function getPrivatePaymentAssetUrl(publicId, format, resourceType = 'image') {
   const client = getCloudinaryClient();
   if (!client) return null;

@@ -53,6 +53,18 @@ export const authLimiter = rateLimit({
   },
 });
 
+/** Public inquiry form: 10 messages an hour per IP. */
+export const inquiryLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: safeKeyGenerator,
+  validate: { ip: false, default: false },
+  skip: shouldSkip,
+  message: { success: false, message: 'You sent several inquiries already. Please try again in an hour.' },
+});
+
 /**
  * Strict Action Limiter (applied to payments and document uploads)
  * 60 actions per 15 minutes per IP

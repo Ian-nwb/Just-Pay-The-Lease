@@ -453,6 +453,11 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
         
         {/* STEP 1: Select Your Tier (Matching Landing Page Pricing) */}
         {step === 1 && (
+          <p className="mb-6 rounded-lg border border-line bg-surface-sunken px-4 py-3 text-sm">
+            Only leasing out land? These steps are for homes. <button type="button" onClick={() => onNavigate('/dashboard-land')} className="btn-link">Go straight to Land</button>
+          </p>
+        )}
+        {step === 1 && (
           <div className="space-y-6 my-auto">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               

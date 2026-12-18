@@ -4,6 +4,7 @@
 //   - lease-expiration reminders (tenant + landlord)
 //   - opt-in daily email digests
 //   - compliance document expiry reminders
+//   - land bills, overdue land rent and land key dates (landlord)
 // Every send is keyed (Notification.dedupeKey / ScheduledDelivery.key), so a
 // repeated tick or several cluster workers cannot send the same thing twice.
 import Notification from '../models/notification.model.js';
@@ -15,6 +16,7 @@ import { deliverPush, sendPushToUsers } from './pushNotification.service.js';
 import { sendEmail } from './email.service.js';
 import { runComplianceExpirationReminders } from './complianceReminder.service.js';
 import { runSubscriptionLifecycle } from './paymongo/subscription.service.js';
+import { collectLandReminders } from '../../modules/landlord/land/landReminders.service.js';
 import { calendarDaysBetween, parseCalendarDate, propertyToday } from '../utils/propertyDatePolicy.js';
 import { localParts } from '../utils/quietHours.js';
 
@@ -181,6 +183,13 @@ export async function runLeaseExpiryReminders(now = new Date()) {
   return { created };
 }
 
+/** Create due land bills and remind owners about bills, key dates and permits. */
+export async function runLandReminders(now = new Date()) {
+  let created = 0;
+  for (const reminder of await collectLandReminders(now)) if (await notifyOnce(reminder)) created += 1;
+  return { created };
+}
+
 function wantsDigest(user) {
   if (user.role === 'tenant') return user.preferences?.emailDigest?.enabled === true;
   if (user.role === 'landlord') return user.preferences?.alerts?.dailySummaryEmail === true;
@@ -247,7 +256,7 @@ export async function runEmailDigests(now = new Date()) {
 }
 
 export async function runReminderTick(now = new Date()) {
-  const steps = { flushDeferredPushes, runRentReminders, runLeaseExpiryReminders, runComplianceExpirationReminders, runEmailDigests, runSubscriptionLifecycle };
+  const steps = { flushDeferredPushes, runRentReminders, runLeaseExpiryReminders, runComplianceExpirationReminders, runLandReminders, runEmailDigests, runSubscriptionLifecycle };
   const results = {};
   for (const [name, step] of Object.entries(steps)) {
     try {

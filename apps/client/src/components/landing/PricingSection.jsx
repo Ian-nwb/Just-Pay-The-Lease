@@ -10,7 +10,8 @@ const tiers = [
     period: '/ forever',
     description: 'Start managing your first properties with the tools that matter most.',
     features: [
-      'Up to 3 properties',
+      'Land listings, inquiries and leases',
+      'Up to 3 home properties',
       '5 maintenance tickets / month',
       'Tenant self-service portal',
       'Email notifications',
@@ -30,8 +31,9 @@ const tiers = [
     period: '/ month',
     description: 'The operational backbone for landlords scaling past a handful of units.',
     features: [
-      'Up to 10 properties',
-      'Up to 20 units total',
+      'Land listings, inquiries and leases',
+      'Up to 10 home properties',
+      'Up to 20 home units in total',
       'Unlimited maintenance tickets',
       'Rent payment tracking and review',
       'Real-time analytics dashboard',
@@ -39,7 +41,7 @@ const tiers = [
       'Priority support',
     ],
     cta: 'Start Professional',
-    tagline: 'This is the plan JPTL has been building toward.',
+    tagline: 'For landlords with more homes to run.',
     recommended: true,
     comingSoon: false,
     dotColor: 'bg-orange-500',
@@ -81,15 +83,15 @@ export const PricingSection = ({ onNavigate = () => {} }) => {
               className="font-grotesk font-extrabold tracking-[-0.03em] text-slate-900 dark:text-white leading-[1.05]"
               style={{ fontSize: 'clamp(2rem, 5vw, 3.8rem)' }}
             >
-              Pricing should close the argument, not restart it.
+              Start free.
             </h2>
           </div>
 
           {/* Right: Supporting text + pills */}
           <div className="reveal-init flex flex-col justify-end gap-6">
             <p className="font-sans text-sm sm:text-base text-slate-500 dark:text-slate-400 leading-relaxed max-w-lg">
-              The structure is simple on purpose: start free, step into the main operating tier
-              when your portfolio grows, and escalate only when coordination becomes the bottleneck.
+              Land listings, inquiries and leases are included in every plan. The limits below
+              apply to rental homes.
             </p>
 
             {/* Filter pills */}
