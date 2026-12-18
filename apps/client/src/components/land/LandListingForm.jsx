@@ -66,6 +66,7 @@ export const ListingForm = ({ site, parcel, reload, onClose, onSaved }) => {
   return (
     <LandDialog wide title="Public listing" description={`${parcel.label}, ${site.name}`} onClose={onClose}>
       <form onSubmit={form.submit} className="space-y-5">
+          {listing.blockedReason && <p role="alert" className="rounded-lg border border-warning-line bg-warning-bg p-3 text-sm text-warning-ink"><strong>JPTL took this listing down.</strong> {listing.blockedReason} Contact us to publish it again.</p>}
         <label className="flex items-start gap-2 rounded-lg border border-line bg-surface-sunken p-3 text-sm">
           <input {...toggle('published')} />
           <span><span className="font-medium text-ink-strong">Show this land to the public</span><span className="block text-ink-muted">Anyone can see it and send you an inquiry. It comes down by itself when you lease the parcel.</span></span>

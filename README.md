@@ -11,7 +11,7 @@ Franchise leasing
 | **Property managers** | Work the rent roll, tickets and tenant requests for the buildings they're assigned to. |
 | **Technicians** | See and update the maintenance tickets assigned to them, and message the landlord and the affected residents. |
 | **Residents (tenants)** | Pay rent (QR, bank, e-wallet or onsite, with receipt review), report repairs with photos, sign documents, request renewals or IOUs, and message their landlord and building staff. |
-| **Superadmin** | Oversees accounts, properties, sessions and the audit trail from a separate console. |
+| **Superadmin** | Oversees accounts, properties, land, sessions and the audit trail from a separate console, sends notices, and exports or imports all data. |
 
 ---
 
@@ -51,6 +51,7 @@ Franchise leasing
 - Free parcels can be listed publicly at `/land` with photos, size, zoning and asking rent. Title numbers, notes and the owner's contact details are never shown, and the listing comes down when the parcel is leased. Photos need the Cloudinary keys.
 - Companies send inquiries without an account. Owners follow each one from contact to visit, offer and lease, and the offer fills in the lease form. Inquiry emails need SMTP; the in-app notification doesn't.
 - Titles, contracts and permits are kept privately with a site or lease, and shared with the company only when the owner chooses. Both sides can sign a lease's PDF; the signed copy adds a signature page and leaves the original pages unchanged. This is not notarization. Files need the Cloudinary keys.
+- Superadmins see all land and can take a public listing down with a reason; the owner can't publish it again until it's allowed.
 - The Privacy Policy and Terms (`apps/client/src/pages/LegalPage.jsx`) are drafts that need a lawyer's review before launch.
 - When a lease ends early, the owner chooses whether to give back unused rent, and how much of it. Deposits are settled separately, with a reason for anything kept.
 - Companies get their own logins (`/company`) to see their leases, bills and permits and send proof of payment. Nothing counts as paid until the owner accepts it.

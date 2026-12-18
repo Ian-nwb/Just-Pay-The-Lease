@@ -8,6 +8,7 @@ export const MAX_PHOTOS = 8;
 
 export const formatListing = ({ listing = {} }) => ({
   published: listing.published || false,
+  blockedReason: listing.blockedReason || '',
   headline: listing.headline || '',
   description: listing.description || '',
   askingRate: listing.askingRate ?? null,
@@ -19,6 +20,7 @@ export const formatListing = ({ listing = {} }) => ({
 export async function saveListing(owner, parcelId, body = {}) {
   const parcel = await findOwned(LandParcel, owner, parcelId, 'Parcel', { status: 'active' });
   const published = body.published === true;
+  if (published && parcel.listing.blockedReason) throw new LandError(`JPTL took this listing down: ${parcel.listing.blockedReason} Contact us to publish it again.`, 409);
   if (published && await LandLease.exists({ parcel: parcel._id, occupiedUntil: { $gte: todayAsDate() } })) {
     throw new LandError(`${parcel.label} has a current or upcoming lease, so it can’t be advertised.`, 409);
   }
@@ -31,7 +33,7 @@ export async function saveListing(owner, parcelId, body = {}) {
   };
   if (published && !parcel.listing.published) changes['listing.publishedAt'] = new Date();
   // Booking a lease bumps leaseVersion and takes the advert down, so a lease saved meanwhile wins.
-  const updated = await LandParcel.findOneAndUpdate({ _id: parcel._id, status: 'active', leaseVersion: parcel.leaseVersion }, { $set: changes }, { returnDocument: 'after' }).lean();
+  const updated = await LandParcel.findOneAndUpdate({ _id: parcel._id, status: 'active', leaseVersion: parcel.leaseVersion, ...(published && { 'listing.blockedReason': { $in: ['', null] } }) }, { $set: changes }, { returnDocument: 'after' }).lean();
   if (!updated) throw new LandError('This parcel was just changed. Reload and try again.', 409);
   if (published !== parcel.listing.published) await audit(owner, published ? 'LAND_LISTING_PUBLISHED' : 'LAND_LISTING_UNPUBLISHED', 'LandParcel', parcel._id, parcel.label);
   return formatListing(updated);
