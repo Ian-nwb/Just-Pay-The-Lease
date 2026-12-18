@@ -97,6 +97,8 @@ export const SuperadminPortalPage = ({ onLogout = () => {}, theme = 'light', onT
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
 
+          <a href="/guides/superadmin.pdf" target="_blank" rel="noopener noreferrer" title="Open the user guide (PDF)" className="btn btn-ghost btn-sm">Help</a>
+
           <button
             type="button"
             onClick={onToggleTheme}

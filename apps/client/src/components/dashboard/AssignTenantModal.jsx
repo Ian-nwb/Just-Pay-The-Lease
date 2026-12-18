@@ -373,7 +373,7 @@ export const AssignTenantModal = ({
                   const isCurrent = tenant.unitId && (u.id === tenant.unitId || u._id === tenant.unitId);
                   return (
                     <option key={uId} value={uId}>
-                      {u.label} — ${u.monthlyRent}/mo {u.bedrooms ? `(${u.bedrooms} Bed, ${u.bathrooms} Bath)` : ''} {isCurrent ? '(Currently Assigned)' : ''}
+                      {u.label} — ₱{u.monthlyRent}/mo {u.bedrooms ? `(${u.bedrooms} Bed, ${u.bathrooms} Bath)` : ''} {isCurrent ? '(Currently Assigned)' : ''}
                     </option>
                   );
                 })}

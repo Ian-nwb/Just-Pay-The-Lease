@@ -39,6 +39,8 @@
 - Document upload and review; building policies published per property.
 - **Signatures for both sides:** drag signature boxes onto any PDF; landlord and resident draw or upload their signature; a signed copy is generated with the signatures stamped in, and the original is kept.
 - **Public home listings:** landlords advertise a vacant unit at `/homes` with photos, rent, rooms and size. The unit number, building name and contact details are never shown, and the listing comes down when a tenant is added. Superadmins can take one down with a reason.
+- **Listings page:** landlords see every vacant unit and free parcel in one place, with its status and inquiries, and can publish, edit or unpublish it.
+- **User guides:** PDFs for landlords, residents, staff, companies, people looking for a place, and superadmins, opened from each **Help** link. Edit `docs/guides/text`, then run `node docs/guides/build.cjs`.
 - **Inquiries without an account:** a renter's question arrives in the landlord's Messages (and in the messages of that building's property managers). The renter reads the answer and replies through a private link. Replies are also emailed when SMTP is set up; without it, the renter has to open their link.
 - **Messages:** one inbox for residents, staff and inquiries, with search, unread counts and live updates.
 

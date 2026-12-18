@@ -752,7 +752,7 @@ export const AddTenantModal = ({
                         const uId = u.id || u._id;
                         return (
                           <option key={uId} value={uId}>
-                            {u.label} (${u.monthlyRent}/mo)
+                            {u.label} (₱{u.monthlyRent}/mo)
                           </option>
                         );
                       })}

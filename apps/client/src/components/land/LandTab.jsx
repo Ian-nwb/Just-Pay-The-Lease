@@ -32,7 +32,7 @@ export const LandTab = () => {
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
-  const [view, setView] = useState('sites');
+  const [view, setView] = useState(() => (new URLSearchParams(window.location.search).get('view') === 'inquiries' ? 'inquiries' : 'sites'));
   const [dialog, setDialog] = useState(null); // { type, ...props }
   const [signing, setSigning] = useState(null);
   const [confirming, setConfirming] = useState(null); // { title, description, confirmText, run, success }

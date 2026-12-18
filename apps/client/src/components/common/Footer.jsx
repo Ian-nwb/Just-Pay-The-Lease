@@ -1,6 +1,7 @@
 import React from 'react';
 import { Building2 } from 'lucide-react';
 import { PublicLink } from '../public/PublicLink';
+import { guideUrl } from './HelpLink';
 
 export const CONTACT_EMAIL = 'inquiry@jptl.system';
 
@@ -9,6 +10,7 @@ const COLUMNS = [
   ['Homes', [['/homes', 'Find a home'], ['/login', 'Landlord and staff sign in'], ['/tenant-login', 'Resident sign in']]],
   ['JPTL', [['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Service'], [`mailto:${CONTACT_EMAIL}`, 'Contact us']]],
 ];
+const GUIDES = [['finding-a-place', 'Finding a home or land'], ['landlord', 'For landlords'], ['resident', 'For residents'], ['staff', 'For staff'], ['company', 'For companies']];
 const linkClass = 'text-[var(--l-muted)] hover:text-[var(--l-ink)] hover:underline';
 
 export const Footer = ({ onNavigate = () => {} }) => (
@@ -22,7 +24,7 @@ export const Footer = ({ onNavigate = () => {} }) => (
         <p className="max-w-sm leading-relaxed text-[var(--l-muted)]">For people who own property in the Philippines, and the people and businesses looking for it.</p>
         <p className="text-xs text-[var(--l-faint)]">&copy; {new Date().getFullYear()} JPTL</p>
       </div>
-      <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+      <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-4">
         {COLUMNS.map(([heading, links]) => (
           <div key={heading}>
             <h2 className="font-semibold text-[var(--l-ink)]">{heading}</h2>
@@ -31,6 +33,12 @@ export const Footer = ({ onNavigate = () => {} }) => (
             </ul>
           </div>
         ))}
+        <div>
+          <h2 className="font-semibold text-[var(--l-ink)]">User guides</h2>
+          <ul className="mt-3 space-y-2.5">
+            {GUIDES.map(([name, label]) => <li key={name}><a href={guideUrl(name)} target="_blank" rel="noopener noreferrer" className={linkClass}>{label}</a></li>)}
+          </ul>
+        </div>
       </nav>
     </div>
   </footer>

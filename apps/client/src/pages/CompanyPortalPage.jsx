@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Bell, LogOut, Moon, Sun } from 'lucide-react';
+import { HelpLink } from '../components/common/HelpLink';
 import { AppBrand } from '../components/common/AppBrand';
 import { RightNotificationSidebar } from '../components/dashboard/RightNotificationSidebar';
 import { BillBadge, BillSheet, PaidFields } from '../components/land/BillSheet';
@@ -149,9 +150,10 @@ export const CompanyPortalPage = ({ onNavigate = () => {} }) => {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <AppBrand label="Company portal" />
           <div className="flex items-center gap-1">
+            <HelpLink guide="company" compact className="btn btn-ghost btn-sm" />
             <button type="button" onClick={() => setShowNotifications(true)} aria-label="Notifications" className="btn btn-ghost btn-icon"><Bell className="h-4 w-4" /></button>
             <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Use light mode' : 'Use dark mode'} className="btn btn-ghost btn-icon">{theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
-            <button type="button" onClick={signOut} className="btn btn-secondary btn-sm"><LogOut className="h-3.5 w-3.5" />Sign out</button>
+            <button type="button" onClick={signOut} aria-label="Sign out" className="btn btn-secondary btn-sm"><LogOut className="h-3.5 w-3.5" /><span className="hidden sm:inline">Sign out</span></button>
           </div>
         </div>
       </header>

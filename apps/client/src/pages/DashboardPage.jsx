@@ -24,6 +24,7 @@ import { EvictionNoticesTab } from '../components/dashboard/EvictionNoticesTab';
 import { StaffManagementTab } from '../components/dashboard/StaffManagementTab';
 import { InventoryTab } from '../components/dashboard/InventoryTab';
 import { WorkspaceMessagesTab } from '../components/common/WorkspaceMessagesTab';
+import { ListingsTab } from '../components/dashboard/ListingsTab';
 import { HomeListingForm } from '../components/homes/HomeListingForm';
 import { useInbox } from '../services/inbox';
 import { DeletePropertyModal } from '../components/dashboard/DeletePropertyModal';
@@ -48,6 +49,7 @@ const LANDLORD_VIEW_ROUTES = {
   documents: '/dashboard-documents',
   reports: '/dashboard-reports',
   land: '/dashboard-land',
+  listings: '/dashboard-listings',
   settings: '/dashboard-settings',
   'lease-extensions': '/dashboard-lease-extensions',
   'eviction-notices': '/dashboard-eviction-notices',
@@ -64,6 +66,7 @@ function getViewFromPath(pathname) {
   if (clean === '/dashboard-units' || clean === '/dashboard/units' || clean === '/landlord-units' || clean === '/landlord/units' || clean === '/dashboard-properties' || clean === '/landlord-properties') return 'units';
   if (clean === '/dashboard-tenants' || clean === '/dashboard/tenants' || clean === '/landlord-tenants' || clean === '/landlord/tenants') return 'tenants';
   if (clean === '/dashboard-reports' || clean === '/dashboard/reports') return 'reports';
+  if (clean === '/dashboard-listings') return 'listings';
   if (clean === '/dashboard-land' || clean === '/dashboard/land') return 'land';
   if (clean === '/dashboard-documents' || clean === '/dashboard/documents' || clean === '/landlord-documents' || clean === '/landlord/documents') return 'documents';
   if (clean === '/dashboard-settings' || clean === '/dashboard/settings' || clean === '/landlord-settings' || clean === '/landlord/settings') return 'settings';
@@ -1339,7 +1342,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                               <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">{u.bedrooms} Bed &bull; {u.bathrooms} Bath &bull; {u.sqft} sqft</p>
                             </div>
                             <div className="card-inset p-3 text-xs font-mono">
-                              <div className="flex justify-between mb-1"><span className="text-slate-500">Rent:</span><span className="font-bold text-slate-900 dark:text-white">${u.monthlyRent}/mo</span></div>
+                              <div className="flex justify-between mb-1"><span className="text-slate-500">Rent:</span><span className="font-bold text-slate-900 dark:text-white">₱{Number(u.monthlyRent || 0).toLocaleString('en-PH')}/mo</span></div>
                               <div className="flex justify-between"><span className="text-slate-500">Occupant:</span><span className={isVacant ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-900 dark:text-slate-200 font-semibold'}>{isVacant ? 'None (Vacant)' : u.tenantName}</span></div>
                             </div>
                             <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
@@ -1466,7 +1469,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                               <div>
                                 <span className="text-slate-400 block text-xs uppercase tracking-wider font-semibold mb-0.5">Rent</span>
                                 {t.monthlyRent > 0 ? (
-                                  <strong className="text-emerald-600 dark:text-emerald-400 font-bold text-sm">${t.monthlyRent}/mo</strong>
+                                  <strong className="text-emerald-600 dark:text-emerald-400 font-bold text-sm">₱{Number(t.monthlyRent || 0).toLocaleString('en-PH')}/mo</strong>
                                 ) : (
                                   <span className="text-slate-400">—</span>
                                 )}
@@ -1542,6 +1545,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
 
               {/* ─── VIEW 7: DOCUMENTS & VERIFICATION ─── */}
               {activeView === 'land' && <LandTab />}
+              {activeView === 'listings' && <ListingsTab onNavigate={onNavigate} onHomeSaved={(unitId, listing) => setUnits((list) => list.map((unit) => (unit.id === unitId ? { ...unit, listing } : unit)))} />}
 
               {activeView === 'reports' && <ReportsTab properties={properties} />}
 
@@ -1697,10 +1701,12 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
         onClose={() => setIsMobileNavOpen(false)}
         user={user}
         roleTitle="Landlord"
+        guide="landlord"
         metaInfo="Property Admin"
         items={[
           { key: 'overview', label: 'Executive Dashboard', icon: LayoutDashboard },
           { key: 'land', label: 'Land', icon: LandPlot },
+          { key: 'listings', label: 'Listings', icon: Globe },
           { key: 'units', label: 'Properties & Units', icon: Building2 },
           { key: 'tenants', label: 'Tenants Directory', icon: Users },
           { key: 'payments', label: 'Rent Roll & Financials', icon: DollarSign },
@@ -1711,6 +1717,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
           { key: 'documents', label: 'Documents & Verification', icon: FileCheck, badge: documents.filter((d) => d.status === 'Pending Review').length || undefined },
           { key: 'lease-extensions', label: 'Lease Extensions', icon: CalendarClock },
           { key: 'eviction-notices', label: 'Eviction Notices', icon: ShieldAlert },
+          { key: 'inventory', label: 'Unit Inventory', icon: FileCheck },
           { key: 'staff', label: 'Staff', icon: Users },
           { key: 'settings', label: 'Console Settings', icon: Settings },
         ]}

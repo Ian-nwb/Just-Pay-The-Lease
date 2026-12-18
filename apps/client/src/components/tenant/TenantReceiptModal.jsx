@@ -126,13 +126,13 @@ export const TenantReceiptModal = ({
               {parkingFee > 0 && (
                 <div className="p-3 flex justify-between">
                   <span>Assigned Parking ({parkingSpot})</span>
-                  <span className="font-bold text-slate-900 dark:text-white">${parkingFee.toFixed(2)}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">₱{parkingFee.toFixed(2)}</span>
                 </div>
               )}
               {utilitiesFee > 0 && (
                 <div className="p-3 flex justify-between">
                 <span>Utilities</span>
-                  <span className="font-bold text-slate-900 dark:text-white">${utilitiesFee.toFixed(2)}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">₱{utilitiesFee.toFixed(2)}</span>
                 </div>
               )}
               <div className="p-3.5 bg-emerald-500/5 flex justify-between text-sm font-bold text-slate-900 dark:text-white">

@@ -29,7 +29,7 @@ export const CommandPaletteModal = ({
 
   const unitItems = units
     .filter((u) => u.label.toLowerCase().includes(query.toLowerCase()) || u.propertyName.toLowerCase().includes(query.toLowerCase()))
-    .map((u) => ({ type: 'unit', id: u.id, title: `${u.label} (${u.propertyName})`, subtitle: `$${u.monthlyRent}/mo • ${u.status}`, icon: Home, raw: u }));
+    .map((u) => ({ type: 'unit', id: u.id, title: `${u.label} (${u.propertyName})`, subtitle: `₱${u.monthlyRent}/mo • ${u.status}`, icon: Home, raw: u }));
 
   const tenantItems = tenants
     .filter((t) => t.name.toLowerCase().includes(query.toLowerCase()) || t.email.toLowerCase().includes(query.toLowerCase()))

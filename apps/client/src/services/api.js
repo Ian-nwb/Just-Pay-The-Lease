@@ -342,6 +342,9 @@ export const homeApi = {
   sendMessage: (key, body) => api.post(`/homes/inquiries/${encodeURIComponent(key)}/messages`, { body }),
 };
 
+/** Every home and parcel the landlord can advertise. */
+export const getMyListings = () => api.get('/landlord/listings');
+
 /** The landlord's advert for one unit. */
 export const homeListingApi = {
   get: (unitId) => api.get(`/landlord/properties/units/${unitId}/listing`),

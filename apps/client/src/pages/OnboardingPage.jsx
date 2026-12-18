@@ -649,7 +649,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
                           <optgroup label="Available Vacant Units">
                             {vacantUnits.map((u) => (
                               <option key={u.id} value={u.id}>
-                                ${u.monthlyRent}/mo &mdash; {u.label} ({u.propertyName})
+                                ₱{u.monthlyRent}/mo &mdash; {u.label} ({u.propertyName})
                               </option>
                             ))}
                           </optgroup>
@@ -667,7 +667,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
                         value={member.securityDeposit ?? ''}
                         onKeyDown={(e) => handleNumericKeyDown(e, true)}
                         onChange={(e) => handleUpdateMember(member.id, 'securityDeposit', onlyDecimal(e.target.value))}
-                        placeholder="Deposit ($)"
+                        placeholder="Deposit (₱)"
                         title="Security Deposit Amount"
                         className="input w-full min-w-0"
                       />
@@ -789,7 +789,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
                             <span className="text-slate-500 dark:text-slate-400 text-xs">{m.email}</span>
                           </div>
                           <span className="badge badge-info">
-                            {unit ? `${unit.label} ($${unit.monthlyRent}/mo)` : 'Pre-added (Unassigned)'}
+                            {unit ? `${unit.label} (₱${unit.monthlyRent}/mo)` : 'Pre-added (Unassigned)'}
                           </span>
                         </div>
                       );

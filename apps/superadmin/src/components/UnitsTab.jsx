@@ -331,7 +331,7 @@ export const UnitsTab = () => {
                       </div>
                     </td>
                     <td className="py-3.5 px-5 text-emerald-400 font-bold">
-                      ${Number(unit.monthlyRent || 0).toLocaleString()} /mo
+                      ₱{Number(unit.monthlyRent || 0).toLocaleString()} /mo
                     </td>
                     <td className="py-3.5 px-5 text-ink-muted">
                       <span>{unit.sqft} sqft &bull; {unit.bedrooms}b/{unit.bathrooms}ba</span>
@@ -436,7 +436,7 @@ export const UnitsTab = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="label">Monthly Rent ($)</label>
+                  <label className="label">Monthly Rent (₱)</label>
                   <input
                     type="number"
                     required

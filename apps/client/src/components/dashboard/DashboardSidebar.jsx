@@ -1,11 +1,13 @@
 import React from 'react';
-import { LayoutDashboard, Building2, Users, Wrench, DollarSign, Settings, LogOut, ChevronLeft, ChevronRight, Megaphone, CalendarClock, FileCheck, ShieldAlert, ClipboardList, MessageCircle, FileSpreadsheet, LandPlot } from 'lucide-react';
+import { LayoutDashboard, Building2, Users, Wrench, DollarSign, Settings, LogOut, ChevronLeft, ChevronRight, Megaphone, CalendarClock, FileCheck, ShieldAlert, ClipboardList, MessageCircle, FileSpreadsheet, LandPlot, Globe } from 'lucide-react';
 import { AppBrand } from '../common/AppBrand';
+import { HelpLink } from '../common/HelpLink';
 import { UnreadCount } from '../common/UnreadCount';
 
 const NAV_ITEMS = [
   { key: 'overview', label: 'Dashboard', icon: LayoutDashboard },
   { key: 'land', label: 'Land', icon: LandPlot },
+  { key: 'listings', label: 'Listings', icon: Globe },
   { key: 'announcements', label: 'Announcements', icon: Megaphone },
   { key: 'payments', label: 'Rent Roll', icon: DollarSign },
   { key: 'reports', label: 'Reports', icon: FileSpreadsheet },
@@ -101,6 +103,8 @@ export const DashboardSidebar = ({
             </button>
           );
         })}
+
+        <HelpLink guide="landlord" collapsed={collapsed} />
 
         {/* Log Out */}
 

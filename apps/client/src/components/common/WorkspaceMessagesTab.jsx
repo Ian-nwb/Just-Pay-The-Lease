@@ -129,7 +129,7 @@ export function WorkspaceMessagesTab() {
   const { items, error } = useInbox(user);
   const [openKey, setOpenKey] = useState('');
   const [picking, setPicking] = useState(false);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('q') || '');
   const term = search.trim().toLowerCase();
   const open = items?.find((item) => item.key === openKey);
   const shown = (items || []).filter((item) => matches(term, item.title, item.tag, item.place, item.preview));

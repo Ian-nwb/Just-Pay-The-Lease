@@ -692,6 +692,7 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
         onClose={() => setIsMobileNavOpen(false)}
         user={currentTenant}
         roleTitle="Resident"
+        guide="resident"
         metaInfo={unitLabel}
         items={[
           { key: 'overview', label: 'Home Overview', icon: LayoutDashboard },

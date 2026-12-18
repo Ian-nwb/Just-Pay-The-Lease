@@ -14,6 +14,7 @@ export const PublishPolicyModal = ({
   const [selectedFile, setSelectedFile] = useState(null);
   const [isDragOver, setIsDragOver] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   if (!isOpen) return null;
 
@@ -30,8 +31,6 @@ export const PublishPolicyModal = ({
       setSelectedFile(e.dataTransfer.files[0]);
     }
   };
-
-  const [submitError, setSubmitError] = useState('');
 
   // Waits for the server; the form stays open with an error if publishing fails.
   const handleSubmit = async (e) => {
@@ -204,7 +203,7 @@ export const PublishPolicyModal = ({
                       Click to browse or drag and drop official document PDF
                     </span>
                     <span className="text-xs text-slate-400 block mt-0.5">
-                      Supports PDF, PNG, JPG (Max file size: 15MB)
+                      PDF only, up to 15 MB
                     </span>
                   </div>
                 </div>

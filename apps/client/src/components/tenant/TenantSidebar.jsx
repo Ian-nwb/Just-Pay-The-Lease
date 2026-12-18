@@ -1,5 +1,6 @@
 import React from 'react';
 import { LayoutDashboard, CreditCard, Wrench, FileText, Megaphone, Settings, LogOut, ChevronLeft, ChevronRight, FileCheck, FileWarning, ClipboardList, MessageCircle } from 'lucide-react';
+import { HelpLink } from '../common/HelpLink';
 import { AppBrand } from '../common/AppBrand';
 import { UnreadCount } from '../common/UnreadCount';
 
@@ -95,6 +96,8 @@ export const TenantSidebar = ({
             </button>
           );
         })}
+
+        <HelpLink guide="resident" collapsed={collapsed} className={`nav-item group w-full ${collapsed ? 'justify-center px-0' : ''}`} />
 
         <button
           onClick={onLogout}

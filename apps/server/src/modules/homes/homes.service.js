@@ -76,7 +76,7 @@ export async function getHome(id) {
 
 /* ---------- Landlord ---------- */
 
-const formatListing = ({ listing = {} }) => ({
+export const formatHomeListing = ({ listing = {} }) => ({
   published: listing.published || false,
   blockedReason: listing.blockedReason || '',
   headline: listing.headline || '',
@@ -94,7 +94,7 @@ async function findOwnedUnit(owner, unitId) {
   return unit;
 }
 
-export const getHomeListing = async (owner, unitId) => formatListing(await findOwnedUnit(owner, unitId));
+export const getHomeListing = async (owner, unitId) => formatHomeListing(await findOwnedUnit(owner, unitId));
 
 export async function saveHomeListing(owner, unitId, body = {}) {
   const unit = await findOwnedUnit(owner, unitId);
@@ -120,7 +120,7 @@ export async function saveHomeListing(owner, unitId, body = {}) {
   if (published !== Boolean(unit.listing?.published)) {
     await AuditLog.create({ actor: owner, actorRole: 'landlord', action: published ? 'HOME_LISTING_PUBLISHED' : 'HOME_LISTING_UNPUBLISHED', entityKind: 'Unit', entityId: unit._id, reason: unit.label });
   }
-  return formatListing(updated);
+  return formatHomeListing(updated);
 }
 
 export async function addHomePhoto(owner, unitId, file) {
@@ -141,7 +141,7 @@ export async function addHomePhoto(owner, unitId, file) {
     await deleteListingPhotos([stored.public_id]);
     throw full;
   }
-  return formatListing(updated);
+  return formatHomeListing(updated);
 }
 
 export async function removeHomePhoto(owner, unitId, photoId) {
@@ -150,5 +150,5 @@ export async function removeHomePhoto(owner, unitId, photoId) {
   if (!photo) throw new RequestError('Photo not found.', 404);
   const updated = await Unit.findOneAndUpdate({ _id: unit._id }, { $pull: { 'listing.photos': { _id: photo._id } } }, { returnDocument: 'after' }).lean();
   await deleteListingPhotos([photo.publicId]);
-  return formatListing(updated);
+  return formatHomeListing(updated);
 }

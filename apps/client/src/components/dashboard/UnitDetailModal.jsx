@@ -63,7 +63,7 @@ export const UnitDetailModal = ({
           <div className="flex flex-col items-center justify-center text-center p-2">
             <DollarSign className="w-4 h-4 text-emerald-400 mb-1" />
             <span className="text-xs text-slate-400 font-medium">Rent</span>
-            <span className="text-sm font-bold text-white">${unit.monthlyRent}/mo</span>
+            <span className="text-sm font-bold text-white">₱{Number(unit.monthlyRent || 0).toLocaleString('en-PH')}/mo</span>
           </div>
           <div className="flex flex-col items-center justify-center text-center p-2 border-x border-slate-800">
             <Bed className="w-4 h-4 text-blue-400 mb-1" />

@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { X, Sun, Moon, LogOut, ChevronRight } from 'lucide-react';
+import { HelpLink } from './HelpLink';
 
 export const MobileNavDrawer = ({
   isOpen,
@@ -11,6 +12,7 @@ export const MobileNavDrawer = ({
   activeKey,
   onSelect,
   onLogout,
+  guide,
   theme,
   toggleTheme,
 }) => {
@@ -98,7 +100,7 @@ export const MobileNavDrawer = ({
                 className={`nav-item w-full ${isActive ? 'is-active' : ''}`}
               >
                 <div className="flex items-center gap-3">
-                  <div className={`p-2 rounded-xl ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'}`}>
+                  <div className={`p-2 rounded-xl ${isActive ? 'bg-surface text-cta' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'}`}>
                     <Icon className="w-4 h-4" />
                   </div>
                   <span className="font-grotesk text-sm">{item.label}</span>
@@ -110,7 +112,7 @@ export const MobileNavDrawer = ({
                       {item.badge}
                     </span>
                   )}
-                  <ChevronRight className={`w-4 h-4 ${isActive ? 'text-brand-ink' : 'text-slate-400'}`} />
+                  <ChevronRight className={`w-4 h-4 ${isActive ? 'text-cta' : 'text-slate-400'}`} />
                 </div>
               </button>
             );
@@ -132,6 +134,8 @@ export const MobileNavDrawer = ({
               {theme === 'dark' ? 'Dark' : 'Light'}
             </button>
           </div>
+
+          {guide && <HelpLink guide={guide} className="btn btn-secondary w-full" />}
 
           {/* Log Out */}
           <button
