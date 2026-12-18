@@ -1,3 +1,4 @@
+import { csvRow } from '../../shared/utils/csv.js';
 import { BusinessAccess, LandSite } from '../../shared/models/land.model.js';
 import Property from '../../shared/models/property.model.js';
 import Unit from '../../shared/models/unit.model.js';
@@ -527,8 +528,8 @@ export async function deleteUser(id, actorId, ipAddress = '') {
 export async function getAuditLogs({
   page = 1, limit = 50, actorRole = '', action = '',
   entityKind = '', search = '', startDate = '', endDate = '',
-} = {}) {
-  const safeLimit = Math.min(Number(limit) || 50, 200);
+} = {}, maxLimit = 200) {
+  const safeLimit = Math.min(Number(limit) || 50, maxLimit);
   const skip = (Math.max(Number(page) || 1, 1) - 1) * safeLimit;
   const filter = {};
   if (actorRole) filter.actorRole = actorRole;
@@ -575,22 +576,10 @@ export async function getAuditLogs({
 }
 
 export async function exportAuditLogsCsv(filters = {}) {
-  const { logs } = await getAuditLogs({ ...filters, page: 1, limit: 5000 });
-  const headers = ['Timestamp', 'Actor Name', 'Actor Email', 'Role', 'Action', 'Entity Type', 'Entity ID', 'IP Address'];
-  const csvLines = [headers.join(',')];
-  for (const log of logs) {
-    csvLines.push([
-      `"${new Date(log.timestamp).toISOString()}"`,
-      `"${log.actor?.name || ''}"`,
-      `"${log.actor?.email || ''}"`,
-      `"${log.actorRole}"`,
-      `"${log.action}"`,
-      `"${log.entityKind}"`,
-      `"${log.entityId || ''}"`,
-      `"${log.ipAddress}"`,
-    ].join(','));
-  }
-  return { filename: `Audit_Trail_${new Date().toISOString().slice(0, 10)}.csv`, csv: csvLines.join('\n'), count: logs.length };
+  const { logs } = await getAuditLogs({ ...filters, page: 1, limit: 5000 }, 5000);
+  const headers = ['Timestamp', 'Actor Name', 'Actor Email', 'Role', 'Action', 'Reason', 'Entity Type', 'Entity ID', 'IP Address'];
+  const rows = logs.map((log) => [new Date(log.timestamp), log.actor?.name, log.actor?.email, log.actorRole, log.action, log.reason, log.entityKind, log.entityId, log.ipAddress]);
+  return { filename: `Audit_Trail_${new Date().toISOString().slice(0, 10)}.csv`, csv: [headers, ...rows].map(csvRow).join(''), count: logs.length };
 }
 
 export async function exportSessionLogsCsv({ role = '', search = '' } = {}) {
@@ -600,21 +589,9 @@ export async function exportSessionLogsCsv({ role = '', search = '' } = {}) {
 
   const sessions = await SessionLog.find(filter).sort({ loginAt: -1 }).limit(5000).lean();
   const headers = ['Login At', 'Logout At', 'Duration (min)', 'Email', 'Role', 'IP', 'User Agent', 'Status'];
-  const csvLines = [headers.join(',')];
-  for (const s of sessions) {
-    const loginAt = s.loginAt ? new Date(s.loginAt) : null;
-    const logoutAt = s.logoutAt ? new Date(s.logoutAt) : null;
-    const durationMin = loginAt && logoutAt ? Math.round((logoutAt - loginAt) / 60000) : '';
-    csvLines.push([
-      `"${loginAt ? loginAt.toISOString() : ''}"`,
-      `"${logoutAt ? logoutAt.toISOString() : ''}"`,
-      `"${durationMin}"`,
-      `"${s.email}"`,
-      `"${s.role}"`,
-      `"${s.ip}"`,
-      `"${(s.userAgent || '').replace(/"/g, "'")}"`,
-      `"${s.isActive ? 'Active' : 'Ended'}"`,
-    ].join(','));
-  }
-  return { filename: `Session_Logs_${new Date().toISOString().slice(0, 10)}.csv`, csv: csvLines.join('\n'), count: sessions.length };
+  const rows = sessions.map((session) => {
+    const minutes = session.loginAt && session.logoutAt ? Math.round((session.logoutAt - session.loginAt) / 60000) : '';
+    return [session.loginAt, session.logoutAt, minutes, session.email, session.role, session.ip, session.userAgent, session.isActive ? 'Active' : 'Ended'];
+  });
+  return { filename: `Session_Logs_${new Date().toISOString().slice(0, 10)}.csv`, csv: [headers, ...rows].map(csvRow).join(''), count: sessions.length };
 }

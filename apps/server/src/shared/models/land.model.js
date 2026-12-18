@@ -50,6 +50,7 @@ const landParcelSchema = new Schema({
   // The public advert. Booking a lease unpublishes it.
   listing: {
     published: { type: Boolean, default: false },
+    blockedReason: { type: String, default: '' }, // set when a superadmin takes the listing down
     publishedAt: { type: Date, default: null },
     headline: { type: String, default: '' },
     description: { type: String, default: '' },

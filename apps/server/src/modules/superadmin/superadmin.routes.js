@@ -3,6 +3,10 @@ import * as superadminController from './superadmin.controller.js';
 import { requireAuth, requireRole } from '../../shared/middleware/auth.middleware.js';
 import { getMaintenanceState, setMaintenanceState } from '../../shared/services/systemState.service.js';
 import * as superadminService from './superadmin.service.js';
+import * as backup from './backup.service.js';
+import * as platform from './platform.service.js';
+import { handle, singleUpload } from '../landlord/land/landInput.js';
+import { authLimiter } from '../../shared/middleware/rateLimiter.middleware.js';
 
 const router = express.Router();
 
@@ -437,6 +441,7 @@ router.route('/system/maintenance')
   .post(async (req, res) => {
     const { enabled, message } = req.body;
     const updated = await setMaintenanceState(enabled, message);
+    await platform.auditSystem(req.user._id || req.user.id, updated.enabled ? 'MAINTENANCE_ON' : 'MAINTENANCE_OFF', '', req.ip);
     return res.status(200).json({ success: true, ...updated });
   });
 
@@ -462,5 +467,23 @@ router.get('/audit-logs/export', async (req, res) => {
     return res.status(500).json({ success: false, message: err.message });
   }
 });
+
+// ─── PLATFORM OVERVIEW, LAND AND NOTICES ───
+router.get('/overview', handle(() => platform.getOverview()));
+router.get('/land', handle(() => platform.getLand()));
+router.patch('/land/:id/listing', handle((actor, req) => platform.blockListing(actor, req.params.id, req.body, req.ip)));
+router.post('/notices', handle((actor, req) => platform.sendNotice(actor, req.body, req.ip), 201));
+
+// ─── DATA EXPORT AND IMPORT ───
+const withPassword = (fn) => handle(async (actor, req) => {
+  await platform.confirmPassword(actor, req.body?.password);
+  return fn(actor, req);
+});
+const backupUpload = singleUpload('file', 100);
+router.get('/data', handle(() => backup.listTables()));
+router.get('/data/:name.csv', handle((actor, req) => backup.sendCsv(req.res, actor, req.params.name, req.ip)));
+router.post('/data/export', authLimiter, withPassword((actor, req) => backup.sendBackup(req.res, actor, req.ip)));
+router.post('/data/import/preview', authLimiter, backupUpload, handle((actor, req) => backup.restoreBackup(actor, req.file, req.body, { preview: true })));
+router.post('/data/import', authLimiter, backupUpload, withPassword((actor, req) => backup.restoreBackup(actor, req.file, req.body, { ip: req.ip })));
 
 export default router;

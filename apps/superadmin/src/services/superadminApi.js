@@ -19,7 +19,7 @@ export function clearAuthSession() {
 async function request(endpoint, options = {}) {
   const token = getAuthToken();
   const headers = {
-    'Content-Type': 'application/json',
+    ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
     ...(options.headers || {}),
   };
 
@@ -39,6 +39,7 @@ async function request(endpoint, options = {}) {
     throw new Error(errorData.message || 'Session expired. Please log in again.');
   }
 
+  if (options.file && response.ok) return response.blob();
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     throw new Error(data.message || `Request failed (${response.status})`);
@@ -257,13 +258,8 @@ export async function getAuditLogs({ page = 1, limit = 50, actorRole = '', actio
   return request(`/superadmin/audit-logs?${params.toString()}`);
 }
 
-async function downloadCsv(endpoint, filename) {
-  const token = getAuthToken();
-  const res = await fetch(`${API_BASE}${endpoint}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  if (!res.ok) throw new Error('CSV export failed');
-  const blob = await res.blob();
+async function download(endpoint, filename, options = {}) {
+  const blob = await request(endpoint, { ...options, file: true });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -276,10 +272,30 @@ async function downloadCsv(endpoint, filename) {
 
 export async function exportAuditLogsCsv(filters = {}) {
   const params = new URLSearchParams(filters);
-  await downloadCsv(`/superadmin/audit-logs/export?${params.toString()}`, `Audit_Trail_${new Date().toISOString().slice(0, 10)}.csv`);
+  await download(`/superadmin/audit-logs/export?${params.toString()}`, `Audit_Trail_${new Date().toISOString().slice(0, 10)}.csv`);
 }
 
 export async function exportSessionLogsCsv(filters = {}) {
   const params = new URLSearchParams(filters);
-  await downloadCsv(`/superadmin/sessions/export?${params.toString()}`, `Session_Logs_${new Date().toISOString().slice(0, 10)}.csv`);
+  await download(`/superadmin/sessions/export?${params.toString()}`, `Session_Logs_${new Date().toISOString().slice(0, 10)}.csv`);
 }
+
+// ─── OVERVIEW, LAND, NOTICES AND DATA ───
+const data = (promise) => promise.then((response) => response.data);
+const backupForm = (fields) => Object.entries(fields).reduce((form, [key, value]) => { form.append(key, value); return form; }, new FormData());
+
+export const getOverview = () => data(request('/superadmin/overview'));
+export const sendNotice = (notice) => data(request('/superadmin/notices', { method: 'POST', body: JSON.stringify(notice) }));
+
+export const landApi = {
+  list: () => data(request('/superadmin/land')),
+  setListing: (id, body) => data(request(`/superadmin/land/${id}/listing`, { method: 'PATCH', body: JSON.stringify(body) })),
+};
+
+export const dataApi = {
+  tables: () => data(request('/superadmin/data')),
+  csv: (name) => download(`/superadmin/data/${name}.csv`, `jptl-${name}-${new Date().toISOString().slice(0, 10)}.csv`),
+  exportAll: (password) => download('/superadmin/data/export', `jptl-backup-${new Date().toISOString().slice(0, 10)}.jsonl.gz`, { method: 'POST', body: JSON.stringify({ password }) }),
+  preview: (file) => data(request('/superadmin/data/import/preview', { method: 'POST', body: backupForm({ file }) })),
+  restore: (file, mode, password) => data(request('/superadmin/data/import', { method: 'POST', body: backupForm({ mode, password, file }) })),
+};

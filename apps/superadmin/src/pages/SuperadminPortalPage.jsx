@@ -1,8 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { DataTab } from '../components/DataTab';
+import { LandTab } from '../components/LandTab';
+import { NoticesTab } from '../components/NoticesTab';
+import { OverviewTab } from '../components/OverviewTab';
 import { SecurityTab } from '../components/SecurityTab';
 import {
   ShieldCheck, Activity, Users, Building2, Layers,
-  AlertTriangle, RefreshCw, HardDrive, LogOut, ExternalLink, Sliders, Power, ClipboardList, Sun, Moon
+  AlertTriangle, RefreshCw, HardDrive, LogOut, ExternalLink, Sliders, Power, ClipboardList, Sun, Moon, Database, LandPlot, Megaphone
 } from 'lucide-react';
 import { UserManagementTab } from '../components/UserManagementTab';
 import { PropertiesTab } from '../components/PropertiesTab';
@@ -12,7 +16,7 @@ import { AuditTrailTab } from '../components/AuditTrailTab';
 import { getMaintenanceStatus, setMaintenanceMode } from '../services/superadminApi';
 
 export const SuperadminPortalPage = ({ onLogout = () => {}, theme = 'light', onToggleTheme = () => {} }) => {
-  const [activeTab, setActiveTab] = useState('properties'); // Default to properties management
+  const [activeTab, setActiveTab] = useState('overview')
   const [maintenanceModeEnabled, setMaintenanceModeEnabled] = useState(false);
   const [togglingMaintenance, setTogglingMaintenance] = useState(false);
 
@@ -48,7 +52,7 @@ export const SuperadminPortalPage = ({ onLogout = () => {}, theme = 'light', onT
     <div className="min-h-screen bg-surface-sunken text-ink-strong font-sans flex flex-col">
       
       {/* ─── TOP CONTROL HEADER ─── */}
-      <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-line px-6 py-4 flex items-center justify-between">
+      <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-line px-6 py-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand text-brand-ink">
             <ShieldCheck className="h-4 w-4" />
@@ -59,7 +63,7 @@ export const SuperadminPortalPage = ({ onLogout = () => {}, theme = 'light', onT
         </div>
 
         {/* Global Controls & Logout */}
-        <div className="flex items-center gap-3 font-mono text-xs">
+        <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
           {/* Maintenance Mode Interactive Toggle */}
           <button
             onClick={handleToggleMaintenance}
@@ -83,7 +87,7 @@ export const SuperadminPortalPage = ({ onLogout = () => {}, theme = 'light', onT
 
           {/* Swagger API Docs Quick Link */}
           <a
-            href="http://localhost:8000/api/docs"
+            href={`${import.meta.env.VITE_API_URL || '/api'}/docs`}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-secondary btn-sm"
@@ -116,12 +120,15 @@ export const SuperadminPortalPage = ({ onLogout = () => {}, theme = 'light', onT
       {/* ─── NAVIGATION MODULE TABS ─── */}
       <div className="bg-surface border-b border-line px-6 py-2 flex items-center gap-2 overflow-x-auto text-xs font-grotesk font-semibold">
         {[
+          { key: 'overview', label: 'Overview', icon: HardDrive },
+          { key: 'land', label: 'Land', icon: LandPlot },
           { key: 'properties', label: 'Properties Registry', icon: Building2 },
           { key: 'units', label: 'Units Inventory', icon: Layers },
           { key: 'live-monitor', label: 'Live Login Monitor', icon: Activity },
           { key: 'users', label: 'User & Tenant Hierarchy', icon: Users },
           { key: 'audit-trail', label: 'Audit Trail', icon: ClipboardList },
-          { key: 'overview', label: 'System Overview', icon: HardDrive },
+          { key: 'notices', label: 'Notices', icon: Megaphone },
+          { key: 'data', label: 'Data', icon: Database },
           { key: 'security', label: 'Security', icon: ShieldCheck },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -157,39 +164,15 @@ export const SuperadminPortalPage = ({ onLogout = () => {}, theme = 'light', onT
         {/* 5. AUDIT TRAIL */}
         {activeTab === 'audit-trail' && <AuditTrailTab />}
 
-        {/* 6. SYSTEM OVERVIEW */}
         {activeTab === 'security' && <SecurityTab />}
+        {activeTab === 'land' && <LandTab />}
+        {activeTab === 'notices' && <NoticesTab />}
+        {activeTab === 'data' && <DataTab />}
 
         {activeTab === 'overview' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-mono">
-              <div className="card p-5 space-y-2">
-                <span className="text-ink-muted block text-[10px] uppercase">Platform Role</span>
-                <strong className="text-xl font-grotesk font-extrabold text-ink-strong block">Superadmin Root</strong>
-                <span className="text-emerald-400 text-[10px]">Unrestricted scope</span>
-              </div>
-
-              <div className="card p-5 space-y-2">
-                <span className="text-ink-muted block text-[10px] uppercase">API Status</span>
-                <strong className="text-xl font-grotesk font-extrabold text-emerald-400 block">REST + SSE Live</strong>
-                <span className="text-emerald-400 text-[10px]">Telemetry active</span>
-              </div>
-
-              <div className="card p-5 space-y-2">
-                <span className="text-ink-muted block text-[10px] uppercase">Documentation</span>
-                <strong className="text-xl font-grotesk font-extrabold text-indigo-400 block">Swagger 3.0</strong>
-                <span className="text-indigo-400 text-[10px]">Interactive UI at /api/docs</span>
-              </div>
-
-              <div className="card p-5 space-y-2">
-                <span className="text-ink-muted block text-[10px] uppercase">Real-Time Engine</span>
-                <strong className="text-xl font-grotesk font-extrabold text-purple-400 block">SSE Streaming</strong>
-                <span className="text-purple-400 text-[10px]">Instant login notifications</span>
-              </div>
-            </div>
-
+          <OverviewTab maintenance={maintenanceModeEnabled}>
             <div className="card p-6 space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="title-card flex items-center gap-2">
                   <Sliders className="w-4 h-4 text-amber-400" /> Platform Maintenance Toggle
                 </h2>
@@ -212,7 +195,7 @@ export const SuperadminPortalPage = ({ onLogout = () => {}, theme = 'light', onT
                 Controls maintenance lockdown state. In maintenance mode, non-admin logins can be suspended.
               </p>
             </div>
-          </div>
+          </OverviewTab>
         )}
 
       </main>
