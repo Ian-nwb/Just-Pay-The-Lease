@@ -54,7 +54,7 @@ Franchise leasing
 - Superadmins see all land and can take a public listing down with a reason; the owner can't publish it again until it's allowed.
 - The Privacy Policy and Terms (`apps/client/src/pages/LegalPage.jsx`) are drafts that need a lawyer's review before launch.
 - When a lease ends early, the owner chooses whether to give back unused rent, and how much of it. Deposits are settled separately, with a reason for anything kept.
-- Companies get their own logins (`/company`) to see their leases, bills and permits and send proof of payment. Nothing counts as paid until the owner accepts it.
+- Companies get their own logins (`/company`) to see their leases, bills and permits, send proof of payment and keep their contact details current. Only the owner can change a company's registered name, TIN and registration number. Companies can also record leases from owners who aren't on JPTL; those stay private and have no bills. Nothing counts as paid until the owner accepts it.
 - Track each company's permits and insurance. Owners are reminded about bills, overdue rent, rent increases, renewal deadlines, lease ends and expiring permits.
 
 **Maintenance and communication**

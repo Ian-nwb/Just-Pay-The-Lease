@@ -234,6 +234,20 @@ const landDocumentSchema = new Schema({
 landDocumentSchema.index({ owner: 1, createdAt: -1 });
 landDocumentSchema.index({ lease: 1 });
 
+/** A land lease a company records itself, for an owner who isn't on JPTL. Private to that login. */
+const companyLeaseSchema = new Schema({
+  user: ref('User'),
+  location: { type: String, required: true },
+  landowner: { type: String, required: true },
+  landownerContact: { type: String, default: '' },
+  areaSqm: { type: Number, default: null },
+  monthlyRent: { type: Number, default: null },
+  startDate: { type: Date, required: true },
+  endDate: { type: Date, required: true },
+  notes: { type: String, default: '' },
+}, { timestamps: true });
+companyLeaseSchema.index({ user: 1, endDate: 1 });
+
 export const LandSite = mongoose.model('LandSite', landSiteSchema);
 export const LandParcel = mongoose.model('LandParcel', landParcelSchema);
 export const BusinessTenant = mongoose.model('BusinessTenant', businessTenantSchema);
@@ -244,3 +258,4 @@ export const BusinessAccess = mongoose.model('BusinessAccess', businessAccessSch
 export const LandPaymentProof = mongoose.model('LandPaymentProof', landPaymentProofSchema);
 export const LandInquiry = mongoose.model('LandInquiry', landInquirySchema);
 export const LandDocument = mongoose.model('LandDocument', landDocumentSchema);
+export const CompanyLease = mongoose.model('CompanyLease', companyLeaseSchema);

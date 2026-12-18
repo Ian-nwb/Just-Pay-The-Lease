@@ -21,7 +21,7 @@ import Document from '../src/shared/models/document.model.js';
 import EvictionNotice from '../src/shared/models/evictionNotice.model.js';
 import PaymentOption from '../src/shared/models/paymentOption.model.js';
 import Notification from '../src/shared/models/notification.model.js';
-import { BusinessAccess, BusinessTenant, LandBill, LandDocument, LandInquiry, LandLease, LandParcel, LandPaymentProof, LandPermit, LandSite } from '../src/shared/models/land.model.js';
+import { BusinessAccess, BusinessTenant, CompanyLease, LandBill, LandDocument, LandInquiry, LandLease, LandParcel, LandPaymentProof, LandPermit, LandSite } from '../src/shared/models/land.model.js';
 import PushSubscription from '../src/shared/models/pushSubscription.model.js';
 import SessionLog from '../src/shared/models/sessionLog.model.js';
 
@@ -82,6 +82,7 @@ try {
       ['Payment options', PaymentOption.deleteMany({ landlord: landlord._id })],
       ['Leases', Lease.deleteMany({ _id: { $in: leaseIds } })],
       ['Tenant profiles', TenantProfile.deleteMany({ user: { $in: userIds } })],
+      ['Company leases', CompanyLease.deleteMany({ user: { $in: userIds } })],
       ['Land documents', LandDocument.deleteMany({ owner: landlord._id })],
       ['Land inquiries', LandInquiry.deleteMany({ owner: landlord._id })],
       ['Land payment proofs', LandPaymentProof.deleteMany({ owner: landlord._id })],

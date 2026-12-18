@@ -260,21 +260,28 @@ export async function removeParcel(owner, id) {
 
 /* ── Business tenants ───────────────────────────────────────────────────── */
 
-function readBusiness(body = {}) {
-  const tin = text(body.tin, 'TIN', { max: 30 }).replace(/[\s-]/g, '');
-  if (tin && !/^(\d{9}|\d{12}|\d{14})$/.test(tin)) throw new LandError('Enter a TIN with 9 digits, or 12 or 14 with the branch code.');
+/** The part a company may change itself. Its legal identity stays with the landowner. */
+export function readBusinessContact(body = {}) {
   const contactEmail = text(body.contactEmail, 'Contact email', { max: 254 }).toLowerCase();
   if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) throw new LandError('Enter a valid contact email.');
   return {
-    legalName: text(body.legalName, 'Registered company name', { required: true, max: 200 }),
     tradeName: text(body.tradeName, 'Trade name', { max: 200 }),
     industry: text(body.industry, 'Industry', { max: 120 }),
-    tin,
-    registrationNumber: text(body.registrationNumber, 'Registration number', { max: 80 }),
     contactName: text(body.contactName, 'Contact person', { required: true, max: 120 }),
     contactEmail,
     contactPhone: text(body.contactPhone, 'Contact phone', { max: 40 }),
     address: text(body.address, 'Business address', { max: 300 }),
+  };
+}
+
+function readBusiness(body = {}) {
+  const tin = text(body.tin, 'TIN', { max: 30 }).replace(/[\s-]/g, '');
+  if (tin && !/^(\d{9}|\d{12}|\d{14})$/.test(tin)) throw new LandError('Enter a TIN with 9 digits, or 12 or 14 with the branch code.');
+  return {
+    ...readBusinessContact(body),
+    legalName: text(body.legalName, 'Registered company name', { required: true, max: 200 }),
+    tin,
+    registrationNumber: text(body.registrationNumber, 'Registration number', { max: 80 }),
   };
 }
 
