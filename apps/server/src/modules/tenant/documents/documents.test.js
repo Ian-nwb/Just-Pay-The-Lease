@@ -8,6 +8,7 @@ import Property from '../../../shared/models/property.model.js';
 import Unit from '../../../shared/models/unit.model.js';
 import Document from '../../../shared/models/document.model.js';
 import Notification from '../../../shared/models/notification.model.js';
+import { createActiveTenancy } from '../../../shared/testing/activeTenancy.js';
 import { runComplianceExpirationReminders } from '../../../shared/services/complianceReminder.service.js';
 
 let mongoServer;
@@ -78,6 +79,7 @@ beforeAll(async () => {
     sqft: 1150,
     status: 'occupied',
   });
+  await createActiveTenancy({ tenant: tenantUser, landlord: landlordUser, property, unit });
 });
 
 afterAll(async () => {

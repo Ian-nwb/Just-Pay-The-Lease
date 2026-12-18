@@ -7,6 +7,7 @@ import User from '../../../shared/models/user.model.js';
 import Property from '../../../shared/models/property.model.js';
 import Unit from '../../../shared/models/unit.model.js';
 import Payment from '../../../shared/models/payment.model.js';
+import { createActiveTenancy, daysFromToday } from '../../../shared/testing/activeTenancy.js';
 
 let mongoServer;
 let landlordToken;
@@ -70,6 +71,7 @@ beforeAll(async () => {
     sqft: 1150,
     status: 'occupied',
   });
+  await createActiveTenancy({ tenant: tenantUser, landlord: landlordUser, property, unit });
 });
 
 afterAll(async () => {
@@ -87,8 +89,7 @@ describe('Rent Roll Module API (/api/landlord/rentroll)', () => {
       .send({
         unitId: unit._id,
         amount: 2400,
-        dueDate: '2026-10-01',
-        description: 'October 2026 Monthly Rent',
+        dueDate: daysFromToday(10).toISOString().slice(0, 10),
       });
 
     expect(res.status).toBe(201);
@@ -151,15 +152,25 @@ describe('Rent Roll Module API (/api/landlord/rentroll)', () => {
     expect(Array.isArray(res.body.data)).toBe(true);
   });
 
-  it('DELETE /api/landlord/rentroll/:id - should delete / void payment record', async () => {
+  it('DELETE /api/landlord/rentroll/:id - refuses to delete an invoice with payment activity', async () => {
     const res = await request(app)
       .delete(`/api/landlord/rentroll/${createdPaymentId}`)
+      .set('Cookie', [`token=${landlordToken}`]);
+
+    expect(res.status).toBe(409);
+    expect(await Payment.findById(createdPaymentId)).not.toBeNull();
+  });
+
+  it('DELETE /api/landlord/rentroll/:id - should delete an unpaid invoice', async () => {
+    const unpaid = await Payment.create({ tenant: tenantUser._id, unit: unit._id, property: property._id, amount: 2400, dueDate: daysFromToday(40) });
+    const res = await request(app)
+      .delete(`/api/landlord/rentroll/${unpaid._id}`)
       .set('Cookie', [`token=${landlordToken}`]);
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
 
-    const paymentInDb = await Payment.findById(createdPaymentId);
+    const paymentInDb = await Payment.findById(unpaid._id);
     expect(paymentInDb).toBeNull();
   });
 });

@@ -24,7 +24,7 @@ beforeAll(async () => {
   landlordToken = jwt.sign({ id: String(landlord._id), role: 'landlord' }, process.env.JWT_SECRET);
   property = await Property.create({ landlord: landlord._id, name: 'Test Homes', address: '1 Main Street', city: 'Manila' });
   unit = await Unit.create({ property: property._id, label: 'Unit 1', monthlyRent: 12000, sqft: 35, status: 'vacant' });
-  staff = await User.create({ firstName: 'Sam', lastName: 'Staff', email: 'sam.staff@example.com', password: 'JPTL-a1b2c3d4e5f6', role: 'staff', landlord: landlord._id });
+  staff = await User.create({ firstName: 'Sam', lastName: 'Staff', email: 'sam.staff@example.com', password: 'JPTL-a1b2c3d4e5f6', role: 'staff', staffType: 'property_manager', propertyAssignments: [property._id], landlord: landlord._id });
   staffToken = jwt.sign({ id: String(staff._id), role: 'staff', landlord: String(landlord._id) }, process.env.JWT_SECRET);
 });
 
@@ -38,7 +38,7 @@ describe('Landlord staff management and scoped access', () => {
     const invited = await request(app)
       .post('/api/landlord/staff')
       .set('Authorization', `Bearer ${landlordToken}`)
-      .send({ firstName: 'Casey', lastName: 'Manager', email: 'casey.manager@example.com' });
+      .send({ firstName: 'Casey', lastName: 'Manager', email: 'casey.manager@example.com', propertyIds: [property._id] });
     expect(invited.status).toBe(201);
     expect(invited.body.data.invitationSent).toBe(true);
     expect(invited.body.data.email).toBe('casey.manager@example.com');
@@ -60,10 +60,16 @@ describe('Landlord staff management and scoped access', () => {
     const tickets = await request(app).get('/api/landlord/tickets').set('Authorization', `Bearer ${staffToken}`);
     expect(tickets.status).toBe(200);
 
+    const unscoped = await request(app)
+      .post('/api/landlord/announcements')
+      .set('Authorization', `Bearer ${staffToken}`)
+      .send({ title: 'Water shutoff', content: 'Sent without choosing a building.' });
+    expect(unscoped.status).toBe(403);
+
     const announcement = await request(app)
       .post('/api/landlord/announcements')
       .set('Authorization', `Bearer ${staffToken}`)
-      .send({ title: 'Water shutoff', content: 'Water service will pause briefly.', category: 'Maintenance' });
+      .send({ title: 'Water shutoff', content: 'Water service will pause briefly.', category: 'Maintenance', propertyId: property._id });
     expect(announcement.status).toBe(201);
 
     const properties = await request(app).get('/api/landlord/properties').set('Authorization', `Bearer ${staffToken}`);

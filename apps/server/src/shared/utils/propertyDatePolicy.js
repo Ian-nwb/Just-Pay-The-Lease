@@ -67,7 +67,7 @@ export function calendarDaysBetween(fromDate, toDate) {
 export function getRenewalWindow({ leaseEnd, renewalWindowDays = 60, timezone = 'Asia/Manila', now = new Date() }) {
   const leaseEndDate = parseCalendarDate(leaseEnd, timezone);
   const today = propertyToday(now, timezone);
-  if (!leaseEndDate || !today) return { leaseEndDate: null, opensOn: null, daysRemaining: null, isOpen: false };
+  if (!leaseEndDate || !today) return { leaseEndDate: null, opensOn: null, daysRemaining: null, isExpired: false, isOpen: false };
   const opensOn = addCalendarDays(leaseEndDate, -Number(renewalWindowDays));
   const isExpired = today > leaseEndDate;
   return {

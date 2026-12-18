@@ -7,6 +7,7 @@ import User from '../../shared/models/user.model.js';
 import Property from '../../shared/models/property.model.js';
 import Unit from '../../shared/models/unit.model.js';
 import Lease from '../../shared/models/lease.model.js';
+import TenantProfile from '../../shared/models/tenantProfile.model.js';
 import Payment from '../../shared/models/payment.model.js';
 import InventoryItem from '../../shared/models/inventoryItem.model.js';
 import WorkspaceMessage from '../../shared/models/workspaceMessage.model.js';
@@ -38,6 +39,7 @@ beforeAll(async () => {
   property = await Property.create({ name: 'Phase 3-4 House', address: '1 Test Street', city: 'Manila', landlord: landlord._id });
   unit = await Unit.create({ label: 'Unit Test 1', property: property._id, tenant: tenant._id, monthlyRent: 1000, sqft: 400, status: 'occupied', utilityBilling: [{ utilityType: 'water', billingMode: 'shared_meter', monthlyShare: 100 }] });
   await Lease.create({ tenant: tenant._id, landlord: landlord._id, property: property._id, unit: unit._id, leaseStart: new Date(Date.now() - 86400000), leaseEnd: new Date(Date.now() + 180 * 86400000), monthlyRent: 1000, status: 'active' });
+  await TenantProfile.create({ user: tenant._id, property: property._id, unit: unit._id, monthlyRent: 1000, status: 'active' });
   payment = await Payment.create({ tenant: tenant._id, unit: unit._id, property: property._id, amount: 1100, dueDate: new Date(Date.now() + 86400000), status: 'pending', period: 'Phase 3-4 test rent' });
 });
 

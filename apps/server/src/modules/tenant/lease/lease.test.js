@@ -6,7 +6,8 @@ import app from '../../../../app.js';
 import User from '../../../shared/models/user.model.js';
 import Property from '../../../shared/models/property.model.js';
 import Unit from '../../../shared/models/unit.model.js';
-import Lease from '../../../shared/models/lease.model.js';
+import { createActiveTenancy, daysFromToday } from '../../../shared/testing/activeTenancy.js';
+import { addCalendarMonths, calendarDateAsUTCDate, parseCalendarDate } from '../../../shared/utils/propertyDatePolicy.js';
 
 let mongoServer;
 let landlordToken;
@@ -75,9 +76,10 @@ beforeAll(async () => {
     bathrooms: 2,
     sqft: 1150,
     status: 'occupied',
-    leaseStart: new Date('2026-01-15'),
-    leaseEnd: new Date('2027-01-14'),
+    leaseStart: daysFromToday(-335),
+    leaseEnd: daysFromToday(30),
   });
+  await createActiveTenancy({ tenant: tenantUser, landlord: landlordUser, property, unit });
 });
 
 afterAll(async () => {
@@ -109,7 +111,7 @@ describe('Digital Lease & Extension Workflow API (Tenant & Landlord)', () => {
       .set('Cookie', [`token=${tenantToken}`])
       .send({
         termMonths: 12,
-        proposedStartDate: '2027-01-15',
+        proposedStartDate: daysFromToday(31).toISOString().slice(0, 10),
         notes: 'Requesting to renew for another 12 months with same terms.',
       });
 
@@ -158,7 +160,8 @@ describe('Digital Lease & Extension Workflow API (Tenant & Landlord)', () => {
 
     // Verify Unit leaseEnd was extended
     const updatedUnit = await Unit.findById(unit._id);
-    expect(new Date(updatedUnit.leaseEnd).getFullYear()).toBe(2028);
+    const expectedEnd = calendarDateAsUTCDate(addCalendarMonths(parseCalendarDate(daysFromToday(31)), 12));
+    expect(updatedUnit.leaseEnd).toEqual(expectedEnd);
   });
 });
 

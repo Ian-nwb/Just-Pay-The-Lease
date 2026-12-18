@@ -113,7 +113,7 @@ describe('Authentication Module API (/api/auth)', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.user.company).toBe('Harbor Rentals');
-    expect(res.body.user.preferences.alerts).toEqual({ newTicket: false });
+    expect(res.body.user.preferences.alerts).toEqual({ newTicket: false, dailySummaryEmail: true });
     expect(res.body.user.preferences.onboardingCompleted).toBeUndefined();
     const persisted = await User.findOne({ email: 'vance.landlord@example.com' }).lean();
     expect(persisted.preferences.timezone).toBe('Asia/Manila');

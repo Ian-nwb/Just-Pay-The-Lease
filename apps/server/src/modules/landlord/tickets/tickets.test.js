@@ -7,6 +7,7 @@ import User from '../../../shared/models/user.model.js';
 import Property from '../../../shared/models/property.model.js';
 import Unit from '../../../shared/models/unit.model.js';
 import Ticket from '../../../shared/models/ticket.model.js';
+import { createActiveTenancy } from '../../../shared/testing/activeTenancy.js';
 
 let mongoServer;
 let landlordToken;
@@ -15,6 +16,7 @@ let landlordUser;
 let tenantUser;
 let property;
 let unit;
+let technician;
 
 beforeAll(async () => {
   mongoServer = await MongoMemoryServer.create();
@@ -76,6 +78,19 @@ beforeAll(async () => {
     sqft: 1150,
     status: 'occupied',
   });
+  await createActiveTenancy({ tenant: tenantUser, landlord: landlordUser, property, unit });
+
+  technician = await User.create({
+    firstName: 'Marco',
+    lastName: 'Rossi',
+    email: 'marco.rossi@example.com',
+    password: 'Password123!',
+    role: 'staff',
+    staffType: 'technician',
+    landlord: landlordUser._id,
+    propertyAssignments: [property._id],
+    status: 'active',
+  });
 });
 
 afterAll(async () => {
@@ -134,15 +149,22 @@ describe('Maintenance Ticketing API (Landlord & Tenant)', () => {
     expect(res.body.metrics.submitted).toBe(1);
   });
 
+  it('PATCH /api/landlord/tickets/:id/assign - rejects a technician who is not a staff account', async () => {
+    const res = await request(app)
+      .patch(`/api/landlord/tickets/${createdTicketId}/assign`)
+      .set('Cookie', [`token=${landlordToken}`])
+      .send({ name: 'Marco Rossi', phone: '+1 (555) 438-9201' });
+
+    expect(res.status).toBe(400);
+  });
+
   // 4. Landlord assigns technician
   it('PATCH /api/landlord/tickets/:id/assign - landlord assigns technician & transitions status to in_progress', async () => {
     const res = await request(app)
       .patch(`/api/landlord/tickets/${createdTicketId}/assign`)
       .set('Cookie', [`token=${landlordToken}`])
       .send({
-        name: 'Marco Rossi',
-        phone: '+1 (555) 438-9201',
-        company: 'Apex Plumbing Solutions',
+        staffId: technician._id,
         eta: 'Tomorrow, 9:00 AM - 12:00 PM',
       });
 

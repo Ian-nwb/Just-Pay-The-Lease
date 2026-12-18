@@ -90,9 +90,11 @@ describe('Superadmin Authentication & Platform Management API', () => {
       const res = await request(app)
         .post('/api/auth/superadmin/login')
         .send({ email: 'marcus.vance@example.com', password: 'admin123' })
-        .expect(403);
+        .expect(401);
 
       expect(res.body.success).toBe(false);
+      // Same answer as a wrong password, so it never reveals that the account exists.
+      expect(res.body.message).toBe('Invalid email or password');
     });
 
     it('rejects invalid password', async () => {

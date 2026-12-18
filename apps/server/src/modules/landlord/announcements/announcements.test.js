@@ -6,6 +6,7 @@ import app from '../../../../app.js';
 import User from '../../../shared/models/user.model.js';
 import Property from '../../../shared/models/property.model.js';
 import Announcement from '../../../shared/models/announcements.model.js';
+import TenantProfile from '../../../shared/models/tenantProfile.model.js';
 
 let mongoServer;
 let landlordToken;
@@ -51,6 +52,8 @@ beforeAll(async () => {
     landlord: landlordUser._id,
     status: 'active',
   });
+
+  await TenantProfile.create({ user: tenantUser._id, property: property._id, status: 'active' });
 
   tenantToken = jwt.sign(
     { _id: tenantUser._id, id: tenantUser._id, role: 'tenant', email: tenantUser.email },
