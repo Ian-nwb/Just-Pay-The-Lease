@@ -1,3 +1,4 @@
+import { BusinessAccess, LandSite } from '../../shared/models/land.model.js';
 import Property from '../../shared/models/property.model.js';
 import Unit from '../../shared/models/unit.model.js';
 import User from '../../shared/models/user.model.js';
@@ -501,17 +502,19 @@ export async function deleteUser(id, actorId, ipAddress = '') {
   if (user.role === 'superadmin') {
     throw Object.assign(new Error('Superadmin accounts cannot be permanently deleted here.'), { statusCode: 409 });
   }
-  const [ownedProperty, assignedUnit, leaseHistory] = await Promise.all([
+  const [ownedProperty, assignedUnit, leaseHistory, ownedLand] = await Promise.all([
     Property.exists({ landlord: id }),
     Unit.exists({ tenant: id }),
     Lease.exists({ $or: [{ tenant: id }, { landlord: id }] }),
+    LandSite.exists({ owner: id }),
   ]);
-  if (ownedProperty || assignedUnit || leaseHistory) {
-    throw Object.assign(new Error('Cannot permanently delete this account while it is linked to properties, units, or lease history. Deactivate it to preserve those records.'), { statusCode: 409 });
+  if (ownedProperty || assignedUnit || leaseHistory || ownedLand) {
+    throw Object.assign(new Error('Cannot permanently delete this account while it is linked to properties, units, land, or lease history. Deactivate it to preserve those records.'), { statusCode: 409 });
   }
 
   await AuditLog.create({ actor: actorId, actorRole: 'superadmin', action: 'USER_DELETED', entityKind: 'User', entityId: user._id, ipAddress });
   await SessionLog.updateMany({ userId: id }, { isActive: false, logoutAt: new Date() });
+  await BusinessAccess.deleteMany({ user: id });
   await user.deleteOne();
   return { message: 'User deleted successfully' };
 }

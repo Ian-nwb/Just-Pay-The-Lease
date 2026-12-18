@@ -1,10 +1,50 @@
 import React, { useState } from 'react';
-import { Building2, Smartphone, Wrench, Check, ArrowRight } from 'lucide-react';
+import { Briefcase, Building2, LandPlot, Smartphone, Wrench, Check, ArrowRight } from 'lucide-react';
 
 const ROLES = [
   {
+    id: 'landowner',
+    label: 'Landowners',
+    icon: LandPlot,
+    title: 'Know what every lot earns, and what comes next.',
+    points: [
+      'List free parcels and collect inquiries in one place',
+      'Set rent increases once and see the full schedule',
+      'Bills with VAT and withholding tax, ready to print',
+      'Choose the refund when a lease ends early',
+    ],
+    preview: {
+      heading: 'Inquiries',
+      rows: [
+        ['Parcel delivery company', 'Yard 2 · 9,000 sqm', 'New', 'attention'],
+        ['Grocery', 'Pad 3 · visit on Friday', 'Site visit', 'neutral'],
+        ['Builders supply', 'Yard 2 · ₱28 per sqm', 'Offer', 'positive'],
+      ],
+    },
+  },
+  {
+    id: 'company',
+    label: 'Companies',
+    icon: Briefcase,
+    title: 'Find a site, then keep its lease and bills in order.',
+    points: [
+      'Search land by place, size and zoning',
+      'Ask the owner directly, without an account',
+      'See your lease terms, rent schedule and permits',
+      'Send proof of payment and see when it’s accepted',
+    ],
+    preview: {
+      heading: 'Drive-through restaurant',
+      rows: [
+        ['January rent', '₱134,820 after withholding', 'Unpaid', 'attention'],
+        ['December rent', 'Sent by bank transfer', 'Paid', 'positive'],
+        ['Business permit', 'Until Dec 31', 'Valid', 'neutral'],
+      ],
+    },
+  },
+  {
     id: 'landlord',
-    label: 'Landlords',
+    label: 'Home landlords',
     icon: Building2,
     title: 'See every property, unit and peso in one console.',
     points: [
@@ -80,14 +120,14 @@ export const RoleBreakdown = ({ onOpenLogin = () => {} }) => {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <h2 className="font-grotesk text-3xl font-semibold tracking-tight text-[var(--l-ink)] sm:text-4xl [text-wrap:balance]">
-            One system, a view for everyone who runs the building.
+            A view for everyone involved.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-[var(--l-muted)]">
-            Each person signs in to the tools for their job, and only sees the properties and records they are responsible for.
+            Each person signs in to the tools for their job, and only sees the land, homes and records they are responsible for.
           </p>
         </div>
 
-        <div role="tablist" aria-label="Roles" className="mt-10 inline-flex rounded-lg border border-[var(--l-line)] bg-[var(--l-card)] p-1">
+        <div role="tablist" aria-label="Roles" className="mt-10 inline-flex flex-wrap rounded-lg border border-[var(--l-line)] bg-[var(--l-card)] p-1">
           {ROLES.map((r, i) => (
             <button
               key={r.id}

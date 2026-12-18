@@ -1,9 +1,10 @@
 import React from 'react';
-import { LayoutDashboard, Building2, Users, Wrench, DollarSign, Settings, LogOut, ChevronLeft, ChevronRight, Megaphone, CalendarClock, FileCheck, ShieldAlert, ClipboardList, MessageCircle, FileSpreadsheet } from 'lucide-react';
+import { LayoutDashboard, Building2, Users, Wrench, DollarSign, Settings, LogOut, ChevronLeft, ChevronRight, Megaphone, CalendarClock, FileCheck, ShieldAlert, ClipboardList, MessageCircle, FileSpreadsheet, LandPlot } from 'lucide-react';
 import { AppBrand } from '../common/AppBrand';
 
 const NAV_ITEMS = [
   { key: 'overview', label: 'Dashboard', icon: LayoutDashboard },
+  { key: 'land', label: 'Land', icon: LandPlot },
   { key: 'announcements', label: 'Announcements', icon: Megaphone },
   { key: 'payments', label: 'Rent Roll', icon: DollarSign },
   { key: 'reports', label: 'Reports', icon: FileSpreadsheet },

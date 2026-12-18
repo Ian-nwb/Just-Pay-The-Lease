@@ -18,6 +18,7 @@
     "env:decrypt": "openssl aes-256-cbc -d -pbkdf2 -in .env.enc -out .env -k",
     "seed:demo": "SEED_DEMO_CONFIRM=1 node scripts/seed-demo.js --execute",
     "seed:full": "SEED_DEMO_CONFIRM=1 node scripts/seed-full.js --execute",
+    "seed:land": "SEED_DEMO_CONFIRM=1 node scripts/seed-land.js --execute",
     "seed:minimal": "SEED_DEMO_CONFIRM=1 node scripts/seed-minimal.js --execute",
     "reset:dry-run": "node scripts/reset-except-superadmin.js"
   },

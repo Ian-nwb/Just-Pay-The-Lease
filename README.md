@@ -39,6 +39,20 @@
 - Document upload and review; building policies published per property.
 - **Signatures for both sides:** drag signature boxes onto any PDF; landlord and resident draw or upload their signature; a signed copy is generated with the signatures stamped in, and the original is kept.
 
+**Land leased to businesses** (landlords only)
+
+> This is a land lease, not a rental lease: it covers the land only, not a house, apartment or building. The rental features above are separate.
+
+- Record titled lots, split them into parcels, keep company details, and lease each parcel with fixed or per-sqm rent, scheduled increases, rent-free months and renewal options.
+- Bills are created 14 days before they are due, with VAT and withholding tax set per lease. Record part or full payments, track BIR Form 2307, print a billing statement and download everything as CSV. Statements are not BIR invoices and can't be used to claim input VAT: owners issue their own registered invoice and note its number on the bill.
+- Free parcels can be listed publicly at `/land` with photos, size, zoning and asking rent. Title numbers, notes and the owner's contact details are never shown, and the listing comes down when the parcel is leased. Photos need the Cloudinary keys.
+- Companies send inquiries without an account. Owners follow each one from contact to visit, offer and lease, and the offer fills in the lease form. Inquiry emails need SMTP; the in-app notification doesn't.
+- Titles, contracts and permits are kept privately with a site or lease, and shared with the company only when the owner chooses. Both sides can sign a lease's PDF; the signed copy adds a signature page and leaves the original pages unchanged. This is not notarization. Files need the Cloudinary keys.
+- The Privacy Policy and Terms (`apps/client/src/pages/LegalPage.jsx`) are drafts that need a lawyer's review before launch.
+- When a lease ends early, the owner chooses whether to give back unused rent, and how much of it. Deposits are settled separately, with a reason for anything kept.
+- Companies get their own logins (`/company`) to see their leases, bills and permits and send proof of payment. Nothing counts as paid until the owner accepts it.
+- Track each company's permits and insurance. Owners are reminded about bills, overdue rent, rent increases, renewal deadlines, lease ends and expiring permits.
+
 **Maintenance and communication**
 - Repair tickets with photos, priority, technician assignment and status history.
 - Messaging scoped to who should talk: residents reach their landlord, their building's property managers and the technicians on their tickets.
@@ -159,7 +173,7 @@ npm run seed:full
 
 ## Demo accounts
 
-`npm run seed:full` (in `apps/server`, on an empty database) creates a working demo: four condominium buildings, six months of rent history for the reports, overdue / partial / in-review invoices, a shared water bill, tickets, messages and announcements. Every account uses the password `Password123!`:
+`npm run seed:full` (in `apps/server`, on an empty database) creates a working demo: four condominium buildings, six months of rent history for the reports, overdue / partial / in-review invoices, a shared water bill, tickets, messages, announcements, and four land sites leased to businesses, with bills, payments, a refund and permits. Every account uses the password `Password123!`:
 
 | Role | Name | Email | Sign in at |
 | --- | --- | --- | --- |
@@ -169,7 +183,9 @@ npm run seed:full
 | Residents | Andrea Reyes, Paolo Mendoza, Camille Garcia, Jerome Santos, Patricia Ramos, Miguel Aquino, Bea Castillo, Carlo Navarro, Jasmine Flores, Enrique Lopez, Danica Torres | `<first name>@jptl.dev`, e.g. `andrea@jptl.dev` | `/tenant-login` |
 | Superadmin | | `superadmin@jptl.sys`, password from `SUPERADMIN_PASSWORD` when you run `create-superadmin.js` | Superadmin app |
 
-`npm run seed:minimal` creates one account per role instead.
+The land companies sign in at `/login` with `company@jptl.dev` and `company2@jptl.dev`.
+
+`npm run seed:minimal` creates one account per role instead. `npm run seed:land` adds only the demo land to an existing `landlord@jptl.dev` account; add `-- --replace` to delete that account's land records and start again.
 
 --- | --- | --- |
 | Landlord | `landlord@jptl.dev` | `/login` |

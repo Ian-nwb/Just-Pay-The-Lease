@@ -1,15 +1,20 @@
 import React, { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import { PublicLink } from '../public/PublicLink';
 import { Building2, Menu, X, Sun, Moon } from 'lucide-react';
 
 const LINKS = [
   ['features', 'Product'],
   ['roles', 'Who it’s for'],
-  ['testimonials', 'Customers'],
   ['pricing', 'Pricing'],
 ];
 
 export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
   const [open, setOpen] = useState(false);
+
+  const { isAuthenticated } = useAuth();
+  const onLanding = window.location.pathname === '/';
+  const links = onLanding ? LINKS : []; // these are sections of the landing page
 
   const go = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -23,7 +28,7 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         <button
           type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          onClick={() => (onLanding ? window.scrollTo({ top: 0, behavior: 'smooth' }) : onNavigate('/'))}
           className="flex items-center gap-2.5 rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-4"
           aria-label="JPTL home"
         >
@@ -34,7 +39,8 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
         </button>
 
         <nav className="hidden flex-1 items-center gap-1 md:flex" aria-label="Main">
-          {LINKS.map(([id, label]) => (
+          <PublicLink href="/land" onNavigate={onNavigate} className="btn btn-ghost btn-sm">Find land</PublicLink>
+          {links.map(([id, label]) => (
             <button key={id} type="button" onClick={() => go(id)} className="btn btn-ghost btn-sm">
               {label}
             </button>
@@ -45,15 +51,13 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
           <button type="button" onClick={onToggleTheme} aria-label={themeLabel} title={themeLabel} className="btn btn-ghost btn-sm btn-icon">
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
-          <button type="button" onClick={() => onNavigate('/tenant-login')} className="btn btn-ghost btn-sm">
-            Resident login
-          </button>
-          <button type="button" onClick={() => onNavigate('/login')} className="btn btn-ghost btn-sm">
-            Landlord &amp; staff login
-          </button>
-          <button type="button" onClick={() => onNavigate('/register')} className="btn btn-brand btn-sm ml-1.5">
-            Landlord sign up
-          </button>
+          {isAuthenticated ? <button type="button" onClick={() => onNavigate('/')} className="btn btn-brand btn-sm ml-1.5">Back to my account</button> : (
+            <>
+              <button type="button" onClick={() => onNavigate('/tenant-login')} className="btn btn-ghost btn-sm">Resident sign in</button>
+              <button type="button" onClick={() => onNavigate('/login')} className="btn btn-ghost btn-sm">Sign in</button>
+              <button type="button" onClick={() => onNavigate('/register')} className="btn btn-brand btn-sm ml-1.5">List your land</button>
+            </>
+          )}
         </div>
 
         <div className="flex items-center gap-1 md:hidden">
@@ -69,16 +73,21 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
       {open && (
         <div className="border-t border-[var(--l-line)] bg-[var(--l-bg)] px-4 pb-4 pt-2 md:hidden">
           <nav className="flex flex-col" aria-label="Mobile">
-            {LINKS.map(([id, label]) => (
+            <PublicLink href="/land" onNavigate={(path) => { setOpen(false); onNavigate(path); }} className="border-b border-[var(--l-line)] py-3 text-left text-[15px] text-[var(--l-ink-soft)]">Find land</PublicLink>
+            {links.map(([id, label]) => (
               <button key={id} type="button" onClick={() => go(id)} className="py-3 text-left text-[15px] text-[var(--l-ink-soft)] border-b border-[var(--l-line)]">
                 {label}
               </button>
             ))}
           </nav>
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => { onNavigate('/tenant-login'); setOpen(false); }} className="btn btn-secondary">Resident login</button>
-            <button type="button" onClick={() => { onNavigate('/login'); setOpen(false); }} className="btn btn-secondary">Landlord &amp; staff login</button>
-            <button type="button" onClick={() => { onNavigate('/register'); setOpen(false); }} className="btn btn-brand col-span-2">Landlord sign up</button>
+            {isAuthenticated ? <button type="button" onClick={() => onNavigate('/')} className="btn btn-brand col-span-2">Back to my account</button> : (
+              <>
+                <button type="button" onClick={() => onNavigate('/tenant-login')} className="btn btn-secondary">Resident sign in</button>
+                <button type="button" onClick={() => onNavigate('/login')} className="btn btn-secondary">Sign in</button>
+                <button type="button" onClick={() => onNavigate('/register')} className="btn btn-brand col-span-2">List your land</button>
+              </>
+            )}
           </div>
         </div>
       )}

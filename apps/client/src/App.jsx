@@ -11,6 +11,10 @@ const OnboardingPage = lazy(() => import('./pages/OnboardingPage').then(m => ({ 
 const LoginPage = lazy(() => import('./pages/LoginPage').then(m => ({ default: m.LoginPage })));
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then(m => ({ default: m.DashboardPage })));
 const StaffPortalPage = lazy(() => import('./pages/StaffPortalPage').then(m => ({ default: m.StaffPortalPage })));
+const ListingsPage = lazy(() => import('./pages/ListingsPage').then(m => ({ default: m.ListingsPage })));
+const ListingPage = lazy(() => import('./pages/ListingPage').then(m => ({ default: m.ListingPage })));
+const LegalPage = lazy(() => import('./pages/LegalPage').then(m => ({ default: m.LegalPage })));
+const CompanyPortalPage = lazy(() => import('./pages/CompanyPortalPage').then(m => ({ default: m.CompanyPortalPage })));
 const TenantPortalPage = lazy(() => import('./pages/TenantPortalPage').then(m => ({ default: m.TenantPortalPage })));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage').then(m => ({ default: m.ForgotPasswordPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
@@ -136,6 +140,13 @@ export const isLandlordRoute = (path) => {
 
 export const isStaffRoute = (path) => Boolean(path && path.toLowerCase().split('?')[0].replace(/\/$/, '') === '/staff');
 
+/** Open to everyone, signed in or not. */
+const isOpenPage = (path) => /^\/(land|privacy|terms)(\/|$)/.test(path);
+
+const HOME = { tenant: '/tenant', staff: '/staff', business: '/company' };
+const homeFor = (role) => HOME[role] || '/dashboard';
+export const isCompanyRoute = (path) => Boolean(path && path.toLowerCase().split('?')[0].replace(/\/$/, '') === '/company');
+
 function RouteLoadingFallback({ currentPath }) {
   if (isTenantRoute(currentPath)) {
     return (
@@ -202,6 +213,7 @@ function AppRouter() {
   useEffect(() => {
     if (loading) return;
     if (DevPreviewPage && currentPath === '/preview') return; // local account switcher manages its own session
+    if (isOpenPage(currentPath)) return;
     const role = user?.role;
     const isStaff = isStaffRoute(currentPath);
 
@@ -212,6 +224,7 @@ function AppRouter() {
       const isProtected =
         isTenantRoute(currentPath) ||
         isLandlordRoute(currentPath) ||
+        isCompanyRoute(currentPath) ||
         currentPath.startsWith('/onboarding');
       if (!isPublic && isProtected) {
         window.history.replaceState({}, '', '/login');
@@ -222,9 +235,16 @@ function AppRouter() {
 
     // Authenticated
     if (currentPath === '/login' || currentPath === '/tenant-login' || currentPath === '/') {
-      const target = role === 'tenant' ? '/tenant' : role === 'staff' ? '/staff' : '/dashboard';
+      const target = homeFor(role);
       window.history.replaceState({}, '', target);
       setCurrentPath(target);
+      return;
+    }
+
+    // Companies only have their portal, and nobody else can open it.
+    if ((role === 'business') !== isCompanyRoute(currentPath)) {
+      window.history.replaceState({}, '', homeFor(role));
+      setCurrentPath(homeFor(role));
       return;
     }
 
@@ -299,7 +319,7 @@ function AppRouter() {
   if (!isAuthenticated) {
     // /login and /tenant-login are both rendered below, in the same tree position, so
     // switching between them keeps one LoginPage mounted and its panels can animate.
-    const protectedPrefixes = ['/dashboard', '/tenant', '/staff', '/onboarding'];
+    const protectedPrefixes = ['/dashboard', '/tenant', '/staff', '/company', '/onboarding'];
     // '/tenant-login' starts with '/tenant' but is public.
     const isProtected = currentPath !== '/tenant-login' && protectedPrefixes.some(p => currentPath.startsWith(p));
     if (isProtected) {
@@ -321,12 +341,16 @@ function AppRouter() {
       )}
       {(() => {
         if (DevPreviewPage && currentPath === '/preview') return <DevPreviewPage onNavigate={navigate} />;
+        if (currentPath === '/land' || currentPath === '/land/') return <ListingsPage onNavigate={navigate} />;
+        if (currentPath.startsWith('/land/')) return <ListingPage id={currentPath.split('/')[2]} onNavigate={navigate} />;
+        if (currentPath === '/privacy' || currentPath === '/terms') return <LegalPage path={currentPath} onNavigate={navigate} />;
         if (currentPath === '/register') return <RegisterPage onNavigate={navigate} />;
         if (currentPath === '/onboarding' || currentPath.startsWith('/onboarding')) return <OnboardingPage onNavigate={navigate} />;
         if (currentPath === '/tenant-login') return <LoginPage portal="tenant" onNavigate={navigate} />;
         if (currentPath === '/login') return <LoginPage onNavigate={navigate} />;
         if (currentPath === '/forgot-password' || currentPath.startsWith('/reset-password')) return <ForgotPasswordPage onNavigate={navigate} />;
         if (isTenantRoute(currentPath)) return <TenantPortalPage currentPath={currentPath} onNavigate={navigate} />;
+        if (isCompanyRoute(currentPath)) return <CompanyPortalPage onNavigate={navigate} />;
         if (isStaffRoute(currentPath)) return <StaffPortalPage onNavigate={navigate} />;
         if (isLandlordRoute(currentPath)) return <DashboardPage currentPath={currentPath} onNavigate={navigate} />;
         if (currentPath === '/') return <LandingPage onNavigate={navigate} />;

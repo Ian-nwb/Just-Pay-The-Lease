@@ -297,6 +297,88 @@ export const prefetchStore = {
 /* -------------------------------------------------------------
  * Landlord API
  * ------------------------------------------------------------- */
+/** Fetch a file with the signed-in user's token. */
+async function fetchFile(endpoint) {
+  const token = tokenStorage.getToken();
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, { headers: token ? { Authorization: `Bearer ${token}` } : {}, credentials: 'include' });
+  if (!response.ok) throw new Error((await response.json().catch(() => ({}))).message || 'Could not load the file');
+  return response;
+}
+
+/** The portal for companies that lease land. */
+export const companyApi = {
+  getPortal: () => api.get('/business'),
+  getDocumentFile: async (id, signed) => (await fetchFile(`/business/documents/${id}/file${signed ? '?signed=1' : ''}`)).blob(),
+  signDocument: (id, data) => api.post(`/business/documents/${id}/sign`, data),
+  sendProof: (billId, formData) => api.post(`/business/bills/${billId}/proofs`, formData),
+  getProofReceipt: async (id) => (await fetchFile(`/business/proofs/${id}/receipt`)).blob(),
+};
+
+/** Land that owners advertise publicly. Needs no sign-in. */
+export const listingApi = {
+  search: (filters = {}) => api.get(`/listings?${new URLSearchParams(Object.entries(filters).filter(([, value]) => value !== '' && value != null))}`),
+  get: (id) => api.get(`/listings/${encodeURIComponent(id)}`),
+  inquire: (id, data) => api.post(`/listings/${encodeURIComponent(id)}/inquiries`, data),
+};
+
+export const landApi = {
+  uploadDocument: (formData) => api.post('/landlord/land/documents', formData),
+  updateDocument: (id, data) => api.put(`/landlord/land/documents/${id}`, data),
+  removeDocument: (id) => api.delete(`/landlord/land/documents/${id}`),
+  getDocumentFile: async (id, signed) => (await fetchFile(`/landlord/land/documents/${id}/file${signed ? '?signed=1' : ''}`)).blob(),
+  requestSigning: (id) => api.post(`/landlord/land/documents/${id}/signing`),
+  withdrawSigning: (id) => api.delete(`/landlord/land/documents/${id}/signing`),
+  signDocument: (id, data) => api.post(`/landlord/land/documents/${id}/sign`, data),
+  saveListing: (parcelId, data) => api.put(`/landlord/land/parcels/${parcelId}/listing`, data),
+  addListingPhoto: (parcelId, file) => {
+    const body = new FormData();
+    body.append('photo', file);
+    return api.post(`/landlord/land/parcels/${parcelId}/photos`, body);
+  },
+  removeListingPhoto: (parcelId, photoId) => api.delete(`/landlord/land/parcels/${parcelId}/photos/${photoId}`),
+  createInquiry: (data) => api.post('/landlord/land/inquiries', data),
+  updateInquiry: (id, data) => api.put(`/landlord/land/inquiries/${id}`, data),
+  removeInquiry: (id) => api.delete(`/landlord/land/inquiries/${id}`),
+  addInquiryNote: (id, data) => api.post(`/landlord/land/inquiries/${id}/notes`, data),
+  companyFromInquiry: (id) => api.post(`/landlord/land/inquiries/${id}/company`),
+  getPortfolio: () => api.get('/landlord/land'),
+  createSite: (data) => api.post('/landlord/land/sites', data),
+  updateSite: (id, data) => api.put(`/landlord/land/sites/${id}`, data),
+  removeSite: (id) => api.delete(`/landlord/land/sites/${id}`),
+  createParcel: (siteId, data) => api.post(`/landlord/land/sites/${siteId}/parcels`, data),
+  updateParcel: (id, data) => api.put(`/landlord/land/parcels/${id}`, data),
+  removeParcel: (id) => api.delete(`/landlord/land/parcels/${id}`),
+  createBusiness: (data) => api.post('/landlord/land/businesses', data),
+  updateBusiness: (id, data) => api.put(`/landlord/land/businesses/${id}`, data),
+  previewLease: (data) => api.post('/landlord/land/leases/preview', data),
+  createLease: (data) => api.post('/landlord/land/leases', data),
+  updateLease: (id, data) => api.put(`/landlord/land/leases/${id}`, data),
+  terminateLease: (id, data) => api.post(`/landlord/land/leases/${id}/terminate`, data),
+  cancelLease: (id) => api.delete(`/landlord/land/leases/${id}`),
+  addBillPayment: (id, data) => api.post(`/landlord/land/bills/${id}/payments`, data),
+  removeBillPayment: (id, paymentId) => api.delete(`/landlord/land/bills/${id}/payments/${paymentId}`),
+  setBillCertificate: (id, received) => api.put(`/landlord/land/bills/${id}/certificate`, { received }),
+  cancelBill: (id, data) => api.post(`/landlord/land/bills/${id}/cancel`, data),
+  reissueBill: (id) => api.post(`/landlord/land/bills/${id}/reissue`, {}),
+  exportBills: async () => {
+    const response = await fetchFile('/landlord/land/bills/export');
+    return { blob: await response.blob(), filename: /filename="([^"]+)"/.exec(response.headers.get('content-disposition') || '')?.[1] || 'land-bills.csv' };
+  },
+  recordRefund: (id, data) => api.put(`/landlord/land/bills/${id}/refund`, data),
+  undoRefund: (id) => api.delete(`/landlord/land/bills/${id}/refund`),
+  setBillInvoice: (id, data) => api.put(`/landlord/land/bills/${id}/invoice`, data),
+  previewTermination: (id, data) => api.post(`/landlord/land/leases/${id}/terminate/preview`, data),
+  returnDeposit: (id, data) => api.put(`/landlord/land/leases/${id}/deposit-return`, data),
+  undoDepositReturn: (id) => api.delete(`/landlord/land/leases/${id}/deposit-return`),
+  inviteLogin: (businessId, data) => api.post(`/landlord/land/businesses/${businessId}/logins`, data),
+  removeLogin: (id) => api.delete(`/landlord/land/logins/${id}`),
+  reviewProof: (id, data) => api.post(`/landlord/land/proofs/${id}/review`, data),
+  getProofReceipt: async (id) => (await fetchFile(`/landlord/land/proofs/${id}/receipt`)).blob(),
+  createPermit: (leaseId, data) => api.post(`/landlord/land/leases/${leaseId}/permits`, data),
+  updatePermit: (id, data) => api.put(`/landlord/land/permits/${id}`, data),
+  removePermit: (id) => api.delete(`/landlord/land/permits/${id}`),
+};
+
 export const landlordApi = {
   getDashboard: () => api.get('/landlord/dash'),
   

@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import asyncHandler from '../../../shared/middleware/asyncHandler.middleware.js';
 import * as tenantPaymentService from './payments.service.js';
 import { createTenantIou, getTenantIous } from '../../../shared/services/iou.service.js';
@@ -51,7 +52,7 @@ export const getPaymentEvidence = asyncHandler(async (req, res) => {
   const safeName = evidence.name.replace(/[\r\n"\\]/g, '_');
   res.setHeader('Content-Type', evidence.mimeType);
   res.setHeader('Content-Disposition', `inline; filename="${safeName}"`);
-  evidence.stream.pipe(res);
+  Readable.fromWeb(evidence.stream).pipe(res);
 });
 
 export async function getPaymentReceipt(req, res) {

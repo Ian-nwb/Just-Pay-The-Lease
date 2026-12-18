@@ -15,6 +15,7 @@ jest.unstable_mockModule('../../../shared/models/tenantProfile.model.js', () => 
 }));
 jest.unstable_mockModule('../../../shared/middleware/auth.middleware.js', () => ({
   requireAuth: (req, _res, next) => { req.user = { id: 'user-1' }; next(); },
+  requireRole: () => (_req, _res, next) => next(),
 }));
 
 const { default: vehicleService } = await import('./vehicle.service.js');

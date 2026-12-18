@@ -11,6 +11,7 @@ export const RightNotificationSidebar = ({
 }) => {
   const { user } = useAuth();
   const isTenant = user?.role === 'tenant';
+  const isCompany = user?.role === 'business'; // land only: no building announcements or repairs
 
   const [notifs, setNotifs] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -96,7 +97,9 @@ export const RightNotificationSidebar = ({
       markSingleRead(n.id);
     }
     // Navigate user directly to related section
-    if (n.type === 'announcement') {
+    if (n.refModel?.startsWith('Land')) {
+      navigateTo(user?.role === 'business' ? '/company' : '/dashboard-land');
+    } else if (n.type === 'announcement') {
       navigateTo(isTenant ? '/tenant-announcements' : '/dashboard-announcements');
     } else if (n.type === 'maintenance') {
       navigateTo(isTenant ? '/tenant-maintenance' : '/dashboard-tickets');
@@ -155,7 +158,7 @@ export const RightNotificationSidebar = ({
         <div className="flex-1 p-4 space-y-3.5 overflow-y-auto">
           
           {/* Quick Module Shortcuts: Where to find Announcements & Maintenance */}
-          <div className="space-y-1.5">
+          {!isCompany && <div className="space-y-1.5">
             <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 font-semibold block">
               Quick Portals & Live Updates
             </span>
@@ -192,7 +195,7 @@ export const RightNotificationSidebar = ({
                 </div>
               </button>
             </div>
-          </div>
+          </div>}
 
           {/* Category Filters: All | Announcements | Maintenance | Unread */}
           <div className="space-y-1.5 pt-1 border-t border-slate-100 dark:border-slate-800/60">
@@ -228,20 +231,20 @@ export const RightNotificationSidebar = ({
               >
                 All ({notifs.length})
               </button>
-              <button
+              {!isCompany && <button
                 type="button"
                 onClick={() => setFilter('announcement')}
                 className={`tab ${filter === 'announcement' ? 'is-active' : ''}`}
               >
                 Announcements {announcementCount > 0 ? `(${announcementCount})` : ''}
-              </button>
-              <button
+              </button>}
+              {!isCompany && <button
                 type="button"
                 onClick={() => setFilter('maintenance')}
                 className={`tab ${filter === 'maintenance' ? 'is-active' : ''}`}
               >
                 Maintenance {maintenanceCount > 0 ? `(${maintenanceCount})` : ''}
-              </button>
+              </button>}
               <button
                 type="button"
                 onClick={() => setFilter('unread')}
@@ -269,10 +272,10 @@ export const RightNotificationSidebar = ({
                   <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed font-sans mt-0.5">
                     {filter !== 'all' 
                       ? `No ${filter} notifications found.`
-                      : 'You have cleared all alerts. Jump directly to live modules:'}
+                      : isCompany ? 'New bills and payment updates appear here.' : 'You have cleared all alerts. Jump directly to live modules:'}
                   </p>
                 </div>
-                <div className="pt-1 flex flex-col gap-2">
+                {!isCompany && <div className="pt-1 flex flex-col gap-2">
                   <button
                     type="button"
                     onClick={() => navigateTo(announcementsRoute)}
@@ -287,7 +290,7 @@ export const RightNotificationSidebar = ({
                   >
                     <Wrench className="w-3.5 h-3.5" /> Go to Maintenance Queue
                   </button>
-                </div>
+                </div>}
               </div>
             ) : (
               filtered.map((n) => (

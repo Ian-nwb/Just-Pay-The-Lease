@@ -1,7 +1,7 @@
 {
   "short_name": "JPTL",
-  "name": "JPTL Property Management & Resident Portal",
-  "description": "Integrated Home Rental & Property Maintenance Platform",
+  "name": "JPTL Land and Property Management",
+  "description": "Lease land to businesses and manage rental homes",
   "icons": [
     {
       "src": "/icon-192.png",

@@ -23,6 +23,14 @@ const GROUPS = [
     ],
   },
   {
+    title: 'Companies leasing land',
+    portal: 'landlord',
+    accounts: [
+      { email: 'company@jptl.dev', name: 'Aileen Robles', role: 'Overdue, payment in review', home: '/company' },
+      { email: 'company2@jptl.dev', name: 'Teresa Gomez', role: 'Partly paid, payment not accepted', home: '/company' },
+    ],
+  },
+  {
     title: 'Residents',
     portal: 'tenant',
     accounts: [

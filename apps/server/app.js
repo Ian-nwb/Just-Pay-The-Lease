@@ -13,6 +13,9 @@ import landlordTenantDirectoryRoutes from './src/modules/landlord/tenantdirector
 import landlordRentRollRoutes from './src/modules/landlord/rentroll/rentroll.routes.js';
 import landlordPaymentOptionsRoutes from './src/modules/landlord/paymentOptions/paymentOptions.routes.js';
 import landlordPropertyRoutes from './src/modules/landlord/properties/properties.routes.js';
+import listingRoutes from './src/modules/listings/listings.routes.js';
+import businessRoutes from './src/modules/business/business.routes.js';
+import landlordLandRoutes from './src/modules/landlord/land/land.routes.js';
 import landlordTicketRoutes from './src/modules/landlord/tickets/tickets.routes.js';
 import landlordLeaseRoutes from './src/modules/landlord/lease/lease.routes.js';
 import landlordLeaseExtensionRoutes from './src/modules/landlord/leaseExtensions/leaseExtensions.routes.js';
@@ -55,7 +58,7 @@ app.use(compression({
 }));
 // PayMongo webhooks need the raw body for signature checks, so they go before express.json().
 app.post('/api/webhooks/paymongo', express.raw({ type: 'application/json', limit: '1mb' }), paymongoWebhook);
-app.use(express.json());
+app.use(express.json({ limit: '500kb' })); // a signature image can be about 400 KB as text
 app.use(cookieParser());
 
 // Swagger Documentation UI (Accessible at /api/docs)
@@ -109,6 +112,7 @@ app.use('/api/superadmin', superadminRoutes);
 app.use('/api/landlord/dash', landlordDashRoutes);
 app.use('/api/landlord/onboarding', landlordOnboardingRoutes);
 app.use('/api/landlord/properties', landlordPropertyRoutes);
+app.use('/api/landlord/land', landlordLandRoutes);
 app.use('/api/landlord/tickets', landlordTicketRoutes);
 app.use('/api/landlord/lease', landlordLeaseRoutes);
 app.use('/api/landlord/lease-extensions', landlordLeaseExtensionRoutes);
@@ -136,6 +140,8 @@ app.use('/api/tenant/vehicles', vehicleRoutes);
 app.use('/api/tenant/inventory', tenantInventoryRoutes);
 
 // Limited staff portal data. All write actions remain under the scoped landlord modules.
+app.use('/api/business', businessRoutes);
+app.use('/api/listings', listingRoutes);
 app.use('/api/staff', staffRoutes);
 app.use('/api/workspace/messages', workspaceMessageRoutes);
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Building2, UserPlus, Users, Search, Home, LogOut, ArrowUpRight, Sun, Moon, Megaphone, Wrench, DollarSign, X, Bell, ArrowRight, CheckCircle2, Clock, Trash2, Layers, MapPin, Key, Camera, Eye } from 'lucide-react';
 import { PropertyDetailsModal } from '../components/dashboard/PropertyDetailsModal';
+import { LandTab } from '../components/land/LandTab';
 import { ReportsTab } from '../components/dashboard/ReportsTab';
 import { useTheme } from '../hooks/useTheme';
 
@@ -28,7 +29,7 @@ import { AddPropertyOrUnitModal } from '../components/dashboard/AddPropertyOrUni
 import { MobileNavBar } from '../components/common/MobileNavBar';
 import { MobileNavDrawer } from '../components/common/MobileNavDrawer';
 import { ConfirmationModal } from '../components/common/ConfirmationModal';
-import { LayoutDashboard, FileCheck, Settings, CalendarClock, ShieldAlert } from 'lucide-react';
+import { LayoutDashboard, FileCheck, Settings, CalendarClock, ShieldAlert, LandPlot } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { landlordApi } from '../services/api';
 import { DashboardSkeleton } from '../components/ui/SkeletonLoader';
@@ -44,6 +45,7 @@ const LANDLORD_VIEW_ROUTES = {
   tenants: '/dashboard-tenants',
   documents: '/dashboard-documents',
   reports: '/dashboard-reports',
+  land: '/dashboard-land',
   settings: '/dashboard-settings',
   'lease-extensions': '/dashboard-lease-extensions',
   'eviction-notices': '/dashboard-eviction-notices',
@@ -60,6 +62,7 @@ function getViewFromPath(pathname) {
   if (clean === '/dashboard-units' || clean === '/dashboard/units' || clean === '/landlord-units' || clean === '/landlord/units' || clean === '/dashboard-properties' || clean === '/landlord-properties') return 'units';
   if (clean === '/dashboard-tenants' || clean === '/dashboard/tenants' || clean === '/landlord-tenants' || clean === '/landlord/tenants') return 'tenants';
   if (clean === '/dashboard-reports' || clean === '/dashboard/reports') return 'reports';
+  if (clean === '/dashboard-land' || clean === '/dashboard/land') return 'land';
   if (clean === '/dashboard-documents' || clean === '/dashboard/documents' || clean === '/landlord-documents' || clean === '/landlord/documents') return 'documents';
   if (clean === '/dashboard-settings' || clean === '/dashboard/settings' || clean === '/landlord-settings' || clean === '/landlord/settings') return 'settings';
   if (clean === '/dashboard-lease-extensions' || clean === '/landlord-lease-extensions') return 'lease-extensions';
@@ -1528,6 +1531,8 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
               )}
 
               {/* ─── VIEW 7: DOCUMENTS & VERIFICATION ─── */}
+              {activeView === 'land' && <LandTab />}
+
               {activeView === 'reports' && <ReportsTab properties={properties} />}
 
               {activeView === 'documents' && (
@@ -1675,6 +1680,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
         metaInfo="Property Admin"
         items={[
           { key: 'overview', label: 'Executive Dashboard', icon: LayoutDashboard },
+          { key: 'land', label: 'Land', icon: LandPlot },
           { key: 'units', label: 'Properties & Units', icon: Building2 },
           { key: 'tenants', label: 'Tenants Directory', icon: Users },
           { key: 'payments', label: 'Rent Roll & Financials', icon: DollarSign },

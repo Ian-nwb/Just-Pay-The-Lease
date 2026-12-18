@@ -1,3 +1,4 @@
+import { isReceiptFile } from '../../../shared/utils/receiptFile.js';
 import mongoose from 'mongoose';
 import User from '../../../shared/models/user.model.js';
 import TenantProfile from '../../../shared/models/tenantProfile.model.js';
@@ -18,16 +19,6 @@ class TenantPaymentError extends Error {
     this.statusCode = statusCode;
   }
 }
-
-const isValidReceiptFile = (file) => {
-  if (!file?.buffer) return false;
-  const b = file.buffer;
-  const png = b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-  const jpeg = b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
-  const webp = b.length >= 12 && b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP';
-  const pdf = b.length >= 5 && b.toString('ascii', 0, 5) === '%PDF-';
-  return png || jpeg || webp || pdf;
-};
 
 function monthlySharedUtilityTotal(unit, profile) {
   // Utilities billed from actual source bills are invoiced separately, never inside rent.
@@ -312,7 +303,7 @@ export async function submitPaymentEvidence(tenantId, paymentId, data = {}, file
   if (!option) throw new TenantPaymentError('Payment option is unavailable for this invoice', 404);
   const expectedOptionType = { qr_transfer: 'qr', bank_transfer: 'bank_account', ewallet_transfer: 'ewallet' }[data.channel];
   if (option.optionType !== expectedOptionType) throw new TenantPaymentError('Payment channel does not match the selected option', 400);
-  if (!file?.buffer || !isValidReceiptFile(file)) throw new TenantPaymentError('Upload a valid PNG, JPG, WebP, or PDF transfer receipt', 400);
+  if (!file?.buffer || !isReceiptFile(file)) throw new TenantPaymentError('Upload a valid PNG, JPG, WebP, or PDF transfer receipt', 400);
   if (file.size > 8 * 1024 * 1024) throw new TenantPaymentError('Receipt file must be 8 MB or smaller', 400);
   const reference = String(data.transferReference || '').trim();
   const note = String(data.note || '').trim();
