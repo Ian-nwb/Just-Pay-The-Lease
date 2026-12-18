@@ -22,9 +22,13 @@ async function requireAuth(req, res, next) {
 
   try {
     const accountId = decoded.id || decoded._id;
-    const account = await User.findById(accountId).select('status role landlord staffType propertyAssignments').lean();
+    const account = await User.findById(accountId).select('status role landlord staffType propertyAssignments +passwordChangedAt').lean();
     if (!account || account.status !== 'active') {
       return res.status(401).json({ success: false, message: 'Authentication failed.' });
+    }
+    // Mobile logins last for weeks, so a password change has to end the older ones.
+    if (decoded.client === 'mobile' && account.passwordChangedAt && decoded.iat < Math.floor(account.passwordChangedAt.getTime() / 1000)) {
+      return res.status(401).json({ success: false, message: 'Your password was changed. Please sign in again.' });
     }
     // Use current database role and staff scope so deactivation and role changes
     // take effect for already-issued JWTs as well as future logins.

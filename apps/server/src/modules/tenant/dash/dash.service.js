@@ -5,6 +5,7 @@ import Property from '../../../shared/models/property.model.js';
 import Ticket from '../../../shared/models/ticket.model.js';
 import Payment from '../../../shared/models/payment.model.js';
 import Announcement from '../../../shared/models/announcements.model.js';
+import { UNPAID_STATUSES, getOutstandingBalance, getPaidAmount, isPaymentOverdue, isUnpaid } from '../../../shared/utils/paymentDueState.js';
 
 class TenantDashError extends Error {
   constructor(message, statusCode = 400) {
@@ -24,6 +25,15 @@ async function resolveTenantContext(tenantId) {
     .lean();
 
   return profile;
+}
+
+/**
+ * Split invoices (sorted by due date) into what is overdue and what is due next.
+ */
+function summarizeDue(payments, timezone) {
+  const overdue = payments.filter((p) => isPaymentOverdue(p, timezone));
+  const upcoming = payments.find((p) => isUnpaid(p) && !isPaymentOverdue(p, timezone)) || null;
+  return { overdue, upcoming };
 }
 
 /**
@@ -73,12 +83,9 @@ async function getTenantDashboard(tenantId) {
 
   // 4. Payment KPIs
   const now = new Date();
-  const upcomingPayment = payments.find(
-    (p) => p.status === 'pending' && new Date(p.dueDate) >= now
-  ) || null;
-  const overduePayments = payments.filter((p) => p.status === 'overdue');
+  const { overdue: overduePayments, upcoming: upcomingPayment } = summarizeDue(payments, profile?.property?.timezone);
   const paidPayments = payments.filter((p) => p.status === 'paid');
-  const totalPaid = paidPayments.reduce((sum, p) => sum + (p.amount || 0), 0);
+  const totalPaid = payments.reduce((sum, p) => sum + getPaidAmount(p), 0);
 
   // 5. Ticket KPIs
   const openTickets = tickets.filter((t) => !['resolved', 'cancelled'].includes(t.status));
@@ -211,12 +218,13 @@ async function getTenantDashboard(tenantId) {
         ? {
             id: upcomingPayment._id,
             amount: upcomingPayment.amount,
+            outstandingBalance: getOutstandingBalance(upcomingPayment),
             dueDate: upcomingPayment.dueDate,
             status: upcomingPayment.status,
           }
         : null,
       overdueCount: overduePayments.length,
-      totalOverdueAmount: overduePayments.reduce((s, p) => s + (p.amount || 0), 0),
+      totalOverdueAmount: overduePayments.reduce((s, p) => s + getOutstandingBalance(p), 0),
       totalPaidAllTime: totalPaid,
       paidCount: paidPayments.length,
       recent: recentPayments,
@@ -235,21 +243,27 @@ async function getTenantDashboard(tenantId) {
  * @param {string} tenantId
  */
 async function getTenantKpi(tenantId) {
-  const profile = await TenantProfile.findOne({ user: tenantId }).select('status monthlyRent').lean();
+  const profile = await TenantProfile.findOne({ user: tenantId })
+    .select('status monthlyRent property')
+    .populate('property', 'timezone')
+    .lean();
 
-  const [openTickets, overduePayments, upcomingPayment] = await Promise.all([
+  const [openTickets, unpaid] = await Promise.all([
     Ticket.countDocuments({ tenant: tenantId, status: { $nin: ['resolved', 'cancelled'] } }),
-    Payment.countDocuments({ tenant: tenantId, status: 'overdue' }),
-    Payment.findOne({ tenant: tenantId, status: 'pending' }).sort({ dueDate: 1 }).select('amount dueDate').lean(),
+    Payment.find({ tenant: tenantId, status: { $in: UNPAID_STATUSES } })
+      .sort({ dueDate: 1 })
+      .select('amount paidAmount dueDate status')
+      .lean(),
   ]);
+  const { overdue, upcoming } = summarizeDue(unpaid, profile?.property?.timezone);
 
   return {
     leaseStatus: profile?.status ?? 'pre_added',
     monthlyRent: profile?.monthlyRent ?? 0,
     openTickets,
-    overduePayments,
-    nextPayment: upcomingPayment
-      ? { amount: upcomingPayment.amount, dueDate: upcomingPayment.dueDate }
+    overduePayments: overdue.length,
+    nextPayment: upcoming
+      ? { amount: upcoming.amount, outstandingBalance: getOutstandingBalance(upcoming), dueDate: upcoming.dueDate }
       : null,
   };
 }

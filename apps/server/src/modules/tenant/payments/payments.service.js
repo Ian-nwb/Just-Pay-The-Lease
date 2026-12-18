@@ -8,7 +8,7 @@ import Lease from '../../../shared/models/lease.model.js';
 import AuditLog from '../../../shared/models/auditLog.model.js';
 import PaymentOption from '../../../shared/models/paymentOption.model.js';
 import { createNotification } from '../../../shared/services/notification.service.js';
-import { parseCalendarDate, propertyToday } from '../../../shared/utils/propertyDatePolicy.js';
+import { getOutstandingBalance, getPaidAmount, isPaymentOverdue, isUnpaid } from '../../../shared/utils/paymentDueState.js';
 import { assertTenantHasActiveLease } from '../../../shared/services/tenantLeaseAccess.service.js';
 import { uploadPaymentAssetToCloudinary, getPrivatePaymentAssetUrl } from '../../../shared/config/cloudinary.js';
 
@@ -41,11 +41,6 @@ function assertSubmittable(payment) {
   if (payment.status === 'draft' && payment.isAdvancePayment) return;
   if (!['pending', 'overdue', 'partially_paid'].includes(payment.status)) throw new TenantPaymentError('Only due or partially paid rent invoices can receive a payment submission', 409);
   if (payment.reviewStatus === 'pending_review') throw new TenantPaymentError('This payment is already waiting for landlord review', 409);
-}
-
-function getOutstandingBalance(payment) {
-  const paidAmount = Number(payment.paidAmount || (payment.status === 'paid' ? payment.amount : 0));
-  return Math.max(0, Number(payment.amount || 0) - paidAmount);
 }
 
 async function notifyPaymentSubmitted(payment) {
@@ -96,18 +91,8 @@ export async function getTenantLedger(tenantId) {
 
   // Find upcoming pending or overdue invoice
   const now = new Date();
-  const today = propertyToday(new Date(), property?.timezone || 'Asia/Manila');
-  const withDueState = (payment) => {
-    const due = parseCalendarDate(payment.dueDate, property?.timezone || 'Asia/Manila');
-    return {
-      ...payment,
-      isOverdue: ['pending', 'partially_paid', 'overdue'].includes(payment.status) && Boolean(due && today && due < today),
-    };
-  };
-  const ledgerPayments = payments.map(withDueState);
-  const upcomingInvoice = ledgerPayments.find(
-    (p) => p.status === 'pending' || p.status === 'partially_paid' || p.status === 'overdue'
-  );
+  const ledgerPayments = payments.map((p) => ({ ...p, isOverdue: isPaymentOverdue(p, property?.timezone) }));
+  const upcomingInvoice = ledgerPayments.find(isUnpaid);
 
   const nextDueDate = upcomingInvoice
     ? upcomingInvoice.dueDate
@@ -128,13 +113,12 @@ export async function getTenantLedger(tenantId) {
     parkingBay: parkingSpot,
   };
 
-  const securityDeposit = profile?.securityDeposit || Math.round(rentAmount * 1.5);
   const autoPayEnabled = false;
   const paymentMethods = [];
 
   const paidPayments = ledgerPayments.filter((p) => p.status === 'paid');
-  const overduePayments = ledgerPayments.filter((p) => p.status === 'overdue' || p.isOverdue);
-  const totalPaidAllTime = payments.reduce((sum, p) => sum + Number(p.paidAmount || (p.status === 'paid' ? p.amount : 0)), 0);
+  const overduePayments = ledgerPayments.filter((p) => p.isOverdue);
+  const totalPaidAllTime = payments.reduce((sum, p) => sum + getPaidAmount(p), 0);
 
   const history = ledgerPayments.map((p) => {
     const paidDate = p.paidAt
@@ -152,7 +136,7 @@ export async function getTenantLedger(tenantId) {
       paymentId: p._id,
       period: p.period || `Rent Due ${p.dueDate ? new Date(p.dueDate).toLocaleString('en-US', { month: 'long', year: 'numeric' }) : ''}`,
       amount: p.amount,
-      paidAmount: Number(p.paidAmount || (p.status === 'paid' ? p.amount : 0)),
+      paidAmount: getPaidAmount(p),
       outstandingBalance: getOutstandingBalance(p),
       submittedAmount: p.submittedAmount ?? null,
       baseRent: p.baseRent || Math.round(p.amount * 0.9),
@@ -162,7 +146,7 @@ export async function getTenantLedger(tenantId) {
       utilityFee: p.utilityFee !== undefined ? p.utilityFee : utilityFee,
       paidAt: paidDate || (p.status === 'paid' ? 'Landlord approved' : null),
       status: p.status,
-      isOverdue: Boolean(p.isOverdue || p.status === 'overdue'),
+      isOverdue: p.isOverdue,
       reviewStatus: p.reviewStatus || null,
       paymentChannel: p.paymentChannel || null,
       transferReference: p.transferReference || '',
@@ -201,10 +185,6 @@ export async function getTenantLedger(tenantId) {
         }
       : null,
     currentStatement,
-    escrow: {
-      securityDepositHeld: securityDeposit,
-      status: 'FDIC Escrow Account Protected',
-    },
     autoPay: {
       enabled: autoPayEnabled,
       scheduleText: autoPayEnabled ? 'Active (1st of month)' : 'Disabled',
@@ -215,7 +195,7 @@ export async function getTenantLedger(tenantId) {
       paidCount: paidPayments.length,
       overdueCount: overduePayments.length,
       pendingCount: ledgerPayments.filter((p) => ['pending', 'partially_paid'].includes(p.status)).length,
-      outstandingBalance: ledgerPayments.reduce((sum, p) => sum + (['pending', 'partially_paid', 'overdue'].includes(p.status) ? getOutstandingBalance(p) : 0), 0),
+      outstandingBalance: ledgerPayments.reduce((sum, p) => sum + (isUnpaid(p) ? getOutstandingBalance(p) : 0), 0),
     },
     history,
   };

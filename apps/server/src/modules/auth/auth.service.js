@@ -72,10 +72,8 @@ function validatePasswordStrength(password) {
   if (errors.length) throw new AuthError(errors.join(', '), 400);
 }
 
-function signToken(payload) {
-  return jwt.sign(payload, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || '1d',
-  });
+function signToken(payload, expiresIn = process.env.JWT_EXPIRES_IN || '1d') {
+  return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn });
 }
 
 function sanitizeUser(user) {
@@ -197,7 +195,7 @@ async function signupLandlord({ firstName, middleName, lastName, email, phone, p
   return sanitizeUser(user);
 }
 
-async function login({ email, password, portal, ip = '', userAgent = '' }) {
+async function login({ email, password, portal, client, ip = '', userAgent = '' }) {
   if (!email?.trim() || !password) {
     throw new AuthError('Email and password are required', 400);
   }
@@ -245,11 +243,21 @@ async function login({ email, password, portal, ip = '', userAgent = '' }) {
     return { twoFactorRequired: true, challengeToken, method };
   }
 
-  return issueSession(user, { ip, userAgent });
+  return issueSession(user, { client, ip, userAgent });
 }
 
-function issueSession(user, { ip = '', userAgent = '' } = {}) {
-  const token = signToken({ id: user._id.toString(), role: user.role, ...(user.role === 'staff' ? { landlord: user.landlord?.toString() } : {}) });
+function issueSession(user, { client, ip = '', userAgent = '' } = {}) {
+  // Residents on the mobile app stay signed in for longer; every other login keeps JWT_EXPIRES_IN.
+  const isMobileResident = client === 'mobile' && user.role === 'tenant';
+  const token = signToken(
+    {
+      id: user._id.toString(),
+      role: user.role,
+      ...(user.role === 'staff' ? { landlord: user.landlord?.toString() } : {}),
+      ...(isMobileResident ? { client: 'mobile' } : {}),
+    },
+    isMobileResident ? process.env.MOBILE_JWT_EXPIRES_IN || '30d' : undefined,
+  );
 
   // Record login session asynchronously (non-blocking for ultra-fast response)
   recordLoginSession({
@@ -264,12 +272,12 @@ function issueSession(user, { ip = '', userAgent = '' } = {}) {
 }
 
 /** Second step of sign-in when two-factor authentication is on. */
-async function completeTwoFactorLogin({ challengeToken, code, ip = '', userAgent = '', superadmin = false }) {
+async function completeTwoFactorLogin({ challengeToken, code, client, ip = '', userAgent = '', superadmin = false }) {
   try {
     const { user } = await completeChallenge(challengeToken, code, superadmin ? { requireRole: 'superadmin' } : {});
     const state = await getMaintenanceState();
     if (state.enabled && user.role !== 'superadmin') throw new AuthError(state.message || 'Platform is currently undergoing scheduled maintenance.', 503);
-    return issueSession(user, { ip, userAgent });
+    return issueSession(user, { client, ip, userAgent });
   } catch (error) {
     if (error instanceof TwoFactorError) throw new AuthError(error.message, error.statusCode);
     throw error;

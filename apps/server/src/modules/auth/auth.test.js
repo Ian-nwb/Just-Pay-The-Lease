@@ -1,5 +1,6 @@
 import request from 'supertest';
 import mongoose from 'mongoose';
+import jwt from 'jsonwebtoken';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import app from '../../../app.js';
 import User from '../../shared/models/user.model.js';
@@ -147,5 +148,45 @@ describe('Authentication Module API (/api/auth)', () => {
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.headers['set-cookie']).toBeDefined();
+  });
+});
+
+describe('Mobile resident logins', () => {
+  const DAY = 24 * 60 * 60;
+  const resident = { email: 'mobile.resident@example.com', password: 'Password123!' };
+  const login = (body) => request(app).post('/api/auth/login').send(body);
+  const me = (token) => request(app).get('/api/auth/me').set('Authorization', `Bearer ${token}`);
+  const lifetime = (token) => { const { exp, iat } = jwt.decode(token); return exp - iat; };
+  let user;
+
+  beforeAll(async () => {
+    user = await User.create({ firstName: 'Mobile', lastName: 'Resident', role: 'tenant', status: 'active', ...resident });
+    await User.create({ firstName: 'Mobile', lastName: 'Landlord', role: 'landlord', status: 'active', email: 'mobile.landlord@example.com', password: resident.password });
+  });
+
+  it('last 30 days for residents on the app only', async () => {
+    const app30 = await login({ ...resident, portal: 'tenant', client: 'mobile' });
+    const web = await login({ ...resident, portal: 'tenant' });
+    const landlord = await login({ email: 'mobile.landlord@example.com', password: resident.password, client: 'mobile' });
+    expect(lifetime(app30.body.token)).toBe(30 * DAY);
+    expect(lifetime(web.body.token)).toBeLessThan(30 * DAY);
+    expect(lifetime(landlord.body.token)).toBe(lifetime(web.body.token));
+  });
+
+  it('end when the password changes, without ending web logins', async () => {
+    const issuedAt = Math.floor(Date.now() / 1000) - 60;
+    const sign = (extra) => jwt.sign({ id: String(user._id), role: 'tenant', iat: issuedAt, ...extra }, process.env.JWT_SECRET, { expiresIn: '30d' });
+    const oldMobile = sign({ client: 'mobile' });
+    const oldWeb = sign({});
+    expect((await me(oldMobile)).status).toBe(200);
+
+    const changed = await request(app).patch('/api/auth/change-password').set('Authorization', `Bearer ${oldWeb}`)
+      .send({ currentPassword: resident.password, newPassword: 'NewPassword2026!' });
+    expect(changed.status).toBe(200);
+    expect((await me(oldMobile)).status).toBe(401);
+    expect((await me(oldWeb)).status).toBe(200);
+
+    const again = await login({ email: resident.email, password: 'NewPassword2026!', portal: 'tenant', client: 'mobile' });
+    expect((await me(again.body.token)).status).toBe(200);
   });
 });

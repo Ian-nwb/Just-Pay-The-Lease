@@ -49,6 +49,7 @@ const userSchema = new Schema(
     tenantApprovalStatus: { type: String, enum: ['not_required', 'pending', 'approved', 'rejected'], default: 'not_required' },
     approvalRequestedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     avatarUrl: { type: String, default: '' },
+    passwordChangedAt: { type: Date, default: null, select: false },
     passwordResetToken: { type: String, select: false },
     passwordResetExpires: { type: Date, select: false },
   },
@@ -60,6 +61,7 @@ userSchema.index({ landlord: 1, role: 1 });
 // Hash password automatically before saving (no 'next' parameter in async hooks)
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
+  if (!this.isNew) this.passwordChangedAt = new Date(); // ends long-lived mobile logins
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
 });

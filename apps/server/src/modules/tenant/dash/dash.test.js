@@ -6,6 +6,7 @@ import app from '../../../../app.js';
 import User from '../../../shared/models/user.model.js';
 import Property from '../../../shared/models/property.model.js';
 import Unit from '../../../shared/models/unit.model.js';
+import Payment from '../../../shared/models/payment.model.js';
 import TenantProfile from '../../../shared/models/tenantProfile.model.js';
 
 let mongoServer;
@@ -103,6 +104,37 @@ describe('Tenant Dashboard Module API (/api/tenant/dash)', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
+  });
+
+  it('counts past-due invoices even when their stored status is not "overdue"', async () => {
+    const daysFromNow = (days) => {
+      const date = new Date(Date.now() + days * 86400000);
+      return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+    };
+    const base = { tenant: tenantUser._id, unit: unit._id, property: property._id };
+    await Payment.create([
+      { ...base, amount: 41500, paidAmount: 20000, status: 'partially_paid', dueDate: daysFromNow(-40) },
+      { ...base, amount: 41500, status: 'pending', dueDate: daysFromNow(-10) },
+      { ...base, amount: 1000, status: 'overdue', dueDate: daysFromNow(-5) },
+      { ...base, amount: 41500, paidAmount: 1500, status: 'partially_paid', dueDate: daysFromNow(20) },
+      { ...base, amount: 41500, status: 'pending', dueDate: daysFromNow(50) },
+      { ...base, amount: 9999, status: 'draft', dueDate: daysFromNow(-3) },
+      { ...base, amount: 30000, status: 'paid', dueDate: daysFromNow(-70) },
+    ]);
+    const get = (path) => request(app).get(path).set('Cookie', [`token=${tenantToken}`]);
+    const [dash, kpi, ledger] = await Promise.all([get('/api/tenant/dash'), get('/api/tenant/dash/kpi'), get('/api/tenant/payments')]);
+
+    const { payments } = dash.body.data;
+    expect(payments.overdueCount).toBe(3);
+    expect(payments.totalOverdueAmount).toBe(64000);
+    expect(payments.upcoming).toMatchObject({ amount: 41500, outstandingBalance: 40000 });
+    expect(payments.totalPaidAllTime).toBe(51500);
+    expect(kpi.body.data.overduePayments).toBe(3);
+    expect(kpi.body.data.nextPayment).toMatchObject({ amount: 41500, outstandingBalance: 40000 });
+    // Both endpoints must agree.
+    expect(ledger.body.data.summary.overdueCount).toBe(3);
+    expect(ledger.body.data.summary.totalPaidAllTime).toBe(51500);
+    expect(ledger.body.data.escrow).toBeUndefined();
   });
 });
 

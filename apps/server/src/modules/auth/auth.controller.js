@@ -219,7 +219,7 @@ async function removeAvatar(req, res) {
 async function verifyTwoFactorLogin(req, res) {
   try {
     const { ip, userAgent } = getClientDetails(req);
-    const { user, token } = await authService.completeTwoFactorLogin({ challengeToken: req.body?.challengeToken, code: req.body?.code, ip, userAgent, superadmin: req.path.includes('superadmin') });
+    const { user, token } = await authService.completeTwoFactorLogin({ challengeToken: req.body?.challengeToken, code: req.body?.code, client: req.body?.client, ip, userAgent, superadmin: req.path.includes('superadmin') });
     res.clearCookie(COOKIE_NAME, cookieOptions());
     return res.status(200).json({ success: true, user, role: user.role, token });
   } catch (err) {
