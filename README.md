@@ -56,6 +56,7 @@
 | Part | Built with |
 | --- | --- |
 | `apps/client` | React 19, Vite, Tailwind CSS v4, Framer Motion, Lucide icons (landlord, staff and resident web app, installable as a PWA) |
+| `apps/mobile` | Expo SDK 58, React Native, Expo Router, NativeWind, TanStack Query (native resident app: sign in and home so far) |
 | `apps/superadmin` | React 19, Vite, Tailwind CSS v4 |
 | `apps/server` | Node.js, Express 5, MongoDB with Mongoose, JWT auth, Cloudinary file storage, Nodemailer, Web Push, `pdf-lib` |
 | Tests | Jest + Supertest (API), Playwright (browser), Newman/Postman (API collections) |
