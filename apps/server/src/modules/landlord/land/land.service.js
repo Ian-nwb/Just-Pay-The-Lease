@@ -163,7 +163,7 @@ function readSite(body = {}) {
 export async function createSite(owner, body) {
   const site = await LandSite.create({ owner, ...readSite(body) });
   // A land-only host skips the homes setup; their first site finishes setting up hosting.
-  await User.updateOne({ _id: owner, hostingPending: true }, { $set: { hostingPending: false } });
+  await User.updateOne({ _id: owner, hostingPending: true }, { $set: { hostingPending: false, onboardingCompleted: true } });
   await audit(owner, 'LAND_SITE_CREATED', 'LandSite', site._id, site.name);
   return formatSite(site.toObject());
 }

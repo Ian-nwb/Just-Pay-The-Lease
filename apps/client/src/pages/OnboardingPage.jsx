@@ -7,10 +7,11 @@ import { landlordApi } from '../services/api';
 import { onlyDecimal, handleNumericKeyDown } from '../utils/numberSanitizers';
 import { useAuth } from '../context/AuthContext';
 import { AuthBrandBar } from '../components/common/AuthBrandBar';
+import { HostingStart } from '../components/onboarding/HostingStart';
 
 export const OnboardingPage = ({ onNavigate = () => {} }) => {
   const { theme, toggleTheme } = useTheme();
-  const { user, stopHosting } = useAuth();
+  const { user, stopHosting, updateUser } = useAuth();
   const [leaving, setLeaving] = useState(false);
   // Leaves an unfinished host setup started from "List your property": hosting comes off the account.
   const cancelHosting = async () => {
@@ -18,6 +19,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
     try {
       await stopHosting();
       sessionStorage.removeItem('jptl_custom_properties');
+      sessionStorage.removeItem('jptl_hosting_track');
       onNavigate('/market');
     } catch (error) {
       window.alert(error.message || 'Could not cancel hosting setup.');
@@ -29,6 +31,12 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
   const queryParams = new URLSearchParams(window.location.search);
   const initialStep = parseInt(queryParams.get('step') || '1', 10);
   const [step, setStep] = useState(initialStep);
+  // What is being listed: '' shows the choice screen first; 'homes' runs the steps below.
+  const [track, setTrackState] = useState(() => (initialStep > 1 ? 'homes' : sessionStorage.getItem('jptl_hosting_track') || ''));
+  const setTrack = (value) => {
+    if (value) sessionStorage.setItem('jptl_hosting_track', value); else sessionStorage.removeItem('jptl_hosting_track');
+    setTrackState(value);
+  };
 
   // Step 1: everyone starts on Starter. Professional is paid, so it can only be chosen by an
   // account that already has it; the server refuses to grant it without payment.
@@ -297,6 +305,8 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
         'jptl_announcement',
         JSON.stringify({ subject: announcementSubject, body: announcementBody })
       );
+      sessionStorage.removeItem('jptl_hosting_track');
+      updateUser({ hostingPending: false, onboardingCompleted: true });
 
       onNavigate('/dashboard');
     }
@@ -319,6 +329,25 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
     { num: 3, label: 'Broadcast' },
     { num: 4, label: 'Setup Summary' },
   ];
+
+  if (!track) {
+    return (
+      <HostingStart
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onNavigate={onNavigate}
+        onChooseHomes={() => setTrack('homes')}
+        onLandDone={() => {
+          sessionStorage.removeItem('jptl_hosting_track');
+          updateUser({ hostingPending: false, onboardingCompleted: true });
+          onNavigate('/dashboard-land');
+        }}
+        onCancel={cancelHosting}
+        canCancel={Boolean(user?.hostingPending)}
+        cancelling={leaving}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen w-full flex flex-col md:flex-row bg-slate-50 dark:bg-surface-sunken text-slate-900 dark:text-slate-100 font-sans selection:bg-indigo-600/30 selection:text-indigo-300">
@@ -469,7 +498,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
         {/* STEP 1: Select Your Tier (Matching Landing Page Pricing) */}
         {step === 1 && (
           <p className="mb-6 rounded-lg border border-line bg-surface-sunken px-4 py-3 text-sm">
-            Only leasing out land? These steps are for homes. <button type="button" onClick={() => onNavigate('/dashboard-land')} className="btn-link">Go straight to Land</button>
+            Setting up homes. Listing land instead? <button type="button" onClick={() => setTrack('')} className="btn-link">Go back and pick Land</button>
             {user?.hostingPending && (
               <>
                 {' '}Changed your mind?{' '}
