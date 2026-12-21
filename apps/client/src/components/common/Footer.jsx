@@ -1,5 +1,5 @@
+import { BrandMark } from './AppBrand';
 import React from 'react';
-import { Building2 } from 'lucide-react';
 import { PublicLink } from '../public/PublicLink';
 import { guideUrl } from './HelpLink';
 
@@ -18,7 +18,7 @@ export const Footer = ({ onNavigate = () => {} }) => (
     <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 md:grid-cols-[2fr_3fr] lg:px-8">
       <div className="space-y-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[var(--l-primary)] text-[var(--l-primary-ink)]"><Building2 className="h-4 w-4" /></span>
+          <BrandMark />
           <span className="font-grotesk text-lg font-semibold tracking-tight text-[var(--l-ink)]">JPTL</span>
         </div>
         <p className="max-w-sm leading-relaxed text-[var(--l-muted)]">For people who own property in the Philippines, and the people and businesses looking for it.</p>

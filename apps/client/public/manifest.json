@@ -1,7 +1,7 @@
 {
   "short_name": "JPTL",
-  "name": "JPTL Land and Property Management",
-  "description": "Rent out your land, apartment or house, and manage it all in one place",
+  "name": "JPTL",
+  "description": "Rent a place, or rent out yours: stays, homes, parking and land in the Philippines.",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -34,9 +34,13 @@
     }
   ],
   "start_url": "/",
-  "background_color": "#F8FAFC",
-  "theme_color": "#0F172A",
+  "background_color": "#FAFAFA",
+  "theme_color": "#047857",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "categories": ["business", "productivity", "utilities"]
+  "categories": [
+    "business",
+    "productivity",
+    "utilities"
+  ]
 }
