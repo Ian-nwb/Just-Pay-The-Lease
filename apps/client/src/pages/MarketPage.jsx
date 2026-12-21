@@ -253,7 +253,16 @@ export function MarketPage({ onNavigate = () => {} }) {
   };
 
   /* ── Quick Stays ──────────────────────────────────────────────────────── */
-  const [staySearch, setStaySearch] = useState(EMPTY_STAY_SEARCH);
+  // /market?where=Makati&type=parking opens with that search filled in (the landing page uses it).
+  const [staySearch, setStaySearch] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    const type = params.get('type');
+    return {
+      ...EMPTY_STAY_SEARCH,
+      location: (params.get('where') || '').slice(0, 100),
+      ...(['all', 'condo', 'hotel', 'home', 'parking', 'land'].includes(type) ? { stayType: type } : {}),
+    };
+  });
   const [staysVersion, setStaysVersion] = useState(0);
   const refreshStays = () => setStaysVersion((value) => value + 1);
 

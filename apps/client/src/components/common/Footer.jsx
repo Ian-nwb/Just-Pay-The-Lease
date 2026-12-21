@@ -6,15 +6,15 @@ import { guideUrl } from './HelpLink';
 export const CONTACT_EMAIL = 'inquiry@jptl.system';
 
 const COLUMNS = [
+  ['Rent', [['/market?type=all', 'Find a stay'], ['/homes', 'Find a home'], ['/market?type=parking', 'Find parking'], ['/signup', 'Create an account']]],
   ['Land', [['/land', 'Find land'], ['/register', 'List your land'], ['/login', 'Company sign in']]],
-  ['Homes', [['/homes', 'Find a home'], ['/login', 'Sign in'], ['/signup', 'Create an account']]],
   ['JPTL', [['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Service'], [`mailto:${CONTACT_EMAIL}`, 'Contact us']]],
 ];
 const GUIDES = [['finding-a-place', 'Finding a home or land'], ['landlord', 'For landlords'], ['resident', 'For residents'], ['staff', 'For staff'], ['company', 'For companies']];
 const linkClass = 'text-[var(--l-muted)] hover:text-[var(--l-ink)] hover:underline';
 
 export const Footer = ({ onNavigate = () => {} }) => (
-  <footer className="border-t border-[var(--l-line)] py-12 font-sans text-sm">
+  <footer className="py-12 font-sans text-sm">
     <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 md:grid-cols-[2fr_3fr] lg:px-8">
       <div className="space-y-3">
         <div className="flex items-center gap-2.5">

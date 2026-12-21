@@ -117,7 +117,16 @@
   --l-positive-ink: #047857;
   --l-attention: #D97706;
   --l-attention-ink: #B45309;
-  --l-shadow: 0 1px 1px rgba(9, 9, 11, 0.04), 0 4px 8px -2px rgba(9, 9, 11, 0.06), 0 24px 48px -16px rgba(9, 9, 11, 0.14);
+  --l-shadow: 0 1px 2px rgba(9, 9, 11, 0.04), 0 12px 32px -12px rgba(9, 9, 11, 0.12);
+  /* Soft bands and fills stand in for divider lines. The accent is the Market green. */
+  --l-band: #F1F2F0;
+  --l-accent: #047857;
+  --l-accent-hover: #065F46;
+  --l-accent-soft: #DCF3E8;
+  --l-warn: #B45309;
+  --l-warn-soft: #FEF3C7;
+  --l-danger: #B91C1C;
+  --l-danger-soft: #FEE2E2;
   /* Shared components (.btn, .input, .card) pick up the landing palette. */
   --app: var(--l-bg); --surface: var(--l-card); --surface-hover: var(--l-line-soft);
   --line: var(--l-line); --line-strong: var(--l-line);
@@ -142,19 +151,39 @@
   --l-positive-ink: #34D399;
   --l-attention: #FBBF24;
   --l-attention-ink: #FBBF24;
-  --l-shadow: 0 1px 1px rgba(0, 0, 0, 0.4), 0 24px 48px -16px rgba(0, 0, 0, 0.6);
+  --l-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 24px 48px -16px rgba(0, 0, 0, 0.6);
+  --l-band: #17181A;
+  --l-accent: #34D399;
+  --l-accent-hover: #6EE7B7;
+  --l-accent-soft: #0B2E22;
+  --l-warn: #FBBF24;
+  --l-warn-soft: #2A1E05;
+  --l-danger: #F87171;
+  --l-danger-soft: #2E0B0B;
 }
+/* The one filled call to action on the landing page: Market green, pill-shaped. */
+.landing .landing-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  height: 3rem; padding: 0 1.5rem; border-radius: 9999px;
+  background: #047857; color: #fff; font-weight: 600; font-size: 15px;
+  transition: background-color 150ms;
+}
+.landing .landing-cta:hover { background: #065F46; }
+.landing .landing-cta:focus-visible { outline: 2px solid var(--l-ink); outline-offset: 3px; }
+/* White pill on the green panels; fixed colours so the dark theme doesn't repaint it. */
+.landing .landing-cta-light {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 3rem; padding: 0 1.5rem; border-radius: 9999px;
+  background: #FFFFFF; color: #053B2C; font-weight: 600; font-size: 15px;
+  transition: background-color 150ms;
+}
+.landing .landing-cta-light:hover { background: #E3F5EC; }
+.landing .landing-cta-light:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 3px; }
+/* Listing cards on the landing page: filled, no outline. */
+.landing .landing-latest .card { border-color: transparent; box-shadow: none; background: var(--l-band); border-radius: 1.5rem; transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+.landing .landing-latest .card:hover { transform: translateY(-4px); }
+@media (prefers-reduced-motion: reduce) { .landing .landing-latest .card:hover { transform: none; } }
 .landing ::selection { background: #E4E4E7; color: #09090B; }
-
-/* Architectural grid behind the hero, fading out toward the bottom. */
-.landing-grid {
-  background-image:
-    linear-gradient(to right, var(--l-line-soft) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--l-line-soft) 1px, transparent 1px);
-  background-size: 64px 64px;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
-}
 
 /* Market menus and calendars: a short rise and fade, nothing for reduced motion. */
 @keyframes market-pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }

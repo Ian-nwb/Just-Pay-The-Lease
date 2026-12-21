@@ -1,126 +1,157 @@
-import React from 'react';
-import { ArrowRight, CalendarClock } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Reveal } from './Reveal';
+import { BedDouble, Building, LandPlot, MapPin, Search, SquareParking } from 'lucide-react';
+import { marketApi } from '../../services/marketApi';
+import { formatPeso } from '../market/marketUtils';
 
-/* Example figures for the preview only. */
-const KPIS = [
-  { label: 'Monthly rent', value: '₱612,000', note: '14 active leases', tone: 'positive' },
-  { label: 'Occupied', value: '78%', note: '14 of 18 spaces', tone: 'positive' },
-  { label: 'Inquiries', value: '3 new', note: '1 visit this week', tone: 'attention' },
+const KINDS = [
+  { value: 'all', label: 'Stays', icon: BedDouble, placeholder: 'Where to? Try Makati or Cebu' },
+  { value: 'home', label: 'Homes', icon: Building, placeholder: 'Which city? Try Quezon City' },
+  { value: 'parking', label: 'Parking', icon: SquareParking, placeholder: 'Near where? Try BGC' },
+  { value: 'land', label: 'Land', icon: LandPlot, placeholder: 'Which province or city?' },
 ];
 
-const SITES = [
-  { name: 'Highway lot', leased: 100 },
-  { name: 'Apartment block', leased: 80 },
-  { name: 'Corner lots', leased: 50 },
-];
+const WORDS = ['condo', 'home', 'parking slot', 'lot'];
 
-const UPCOMING = [
-  { title: 'Rent increases to ₱126,000', who: 'Restaurant, Parcel B', status: 'Jan 10', tone: 'positive' },
-  { title: 'Renewal notice due', who: 'Apartment, Unit 2B', status: 'Jan 28', tone: 'attention' },
-  { title: 'Viewing', who: 'Studio, Unit 4A', status: 'Friday', tone: 'neutral' },
-];
+/** The thing being rented, changing every few seconds. Stays on "condo" for reduced motion. */
+function RotatingWord() {
+  const reduce = useReducedMotion();
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    if (reduce) return undefined;
+    const timer = setInterval(() => setIndex((i) => (i + 1) % WORDS.length), 2400);
+    return () => clearInterval(timer);
+  }, [reduce]);
+  return (
+    <span className="relative inline-flex overflow-hidden pb-[0.12em] align-bottom">
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={WORDS[index]}
+          initial={{ y: '100%', opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: '-100%', opacity: 0 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="inline-block whitespace-nowrap"
+        >
+          {WORDS[index]}.
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
 
-const pill = {
-  positive: 'bg-[#ECFDF5] text-[var(--l-positive-ink)] border-[#A7F3D0] dark:bg-[#052E1C] dark:border-[#065F46]',
-  attention: 'bg-[#FFFBEB] text-[var(--l-attention-ink)] border-[#FDE68A] dark:bg-[#2A1A05] dark:border-[#78350F]',
-  neutral: 'bg-[var(--l-bg)] text-[var(--l-muted)] border-[var(--l-line)]',
-};
+/** The newest stays on the Market, straight from the API. Renders nothing if there are none. */
+function JustListed({ onNavigate }) {
+  const [stays, setStays] = useState([]);
+  useEffect(() => {
+    let alive = true;
+    marketApi.searchStays({ limit: 4 }).then((page) => { if (alive) setStays((page?.items || []).slice(0, 4)); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  if (!stays.length) return null;
 
-const DashboardPreview = () => (
-  <div className="relative rounded-xl border border-[var(--l-line)] bg-[var(--l-card)] [box-shadow:var(--l-shadow)] overflow-hidden" aria-label="Example of an owner’s overview in JPTL" role="img">
-    {/* Workspace header */}
-    <div className="flex items-center justify-between gap-3 border-b border-[var(--l-line)] px-5 py-3.5">
-      <div className="min-w-0">
-        <p className="text-[13px] font-semibold text-[var(--l-ink)] truncate">Your properties</p>
-        <p className="text-xs text-[var(--l-faint)]">Example · 3 properties in Luzon</p>
+  return (
+    <div className="mt-20 lg:mt-24">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="text-base font-semibold text-[var(--l-ink)]">Just listed</h2>
+        <button type="button" onClick={() => onNavigate('/market')} className="text-sm font-medium text-[var(--l-ink)] underline underline-offset-4 hover:text-[var(--l-muted)]">
+          See everything on the Market
+        </button>
       </div>
-    </div>
-
-    {/* KPIs */}
-    <div className="grid grid-cols-1 divide-y divide-[var(--l-line)] border-b border-[var(--l-line)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-      {KPIS.map((k) => (
-        <div key={k.label} className="min-w-0 px-5 py-4 max-sm:flex max-sm:items-baseline max-sm:justify-between max-sm:gap-4">
-          <p className="text-xs text-[var(--l-muted)] sm:truncate">{k.label}</p>
-          <p className={`mt-1.5 font-grotesk text-[26px] font-semibold leading-none tracking-tight tabular-nums ${k.tone === 'positive' ? 'text-[var(--l-positive)]' : 'text-[var(--l-attention)]'}`}>{k.value}</p>
-          <p className="mt-2 text-xs text-[var(--l-faint)] truncate max-sm:hidden">{k.note}</p>
-        </div>
-      ))}
-    </div>
-
-    {/* Occupied share of each property */}
-    <div className="border-b border-[var(--l-line)] px-5 py-4">
-      <p className="text-xs font-medium text-[var(--l-ink-soft)]">Occupied by property</p>
-      <div className="mt-3 space-y-2.5">
-        {SITES.map((p) => (
-          <div key={p.name} className="grid grid-cols-[7rem_1fr_2.5rem] items-center gap-3 text-xs sm:grid-cols-[8.5rem_1fr_2.5rem]">
-            <span className="truncate text-[var(--l-muted)]">{p.name}</span>
-            <span className="h-1.5 rounded-full bg-[var(--l-line-soft)] overflow-hidden">
-              <span className="block h-full rounded-full bg-[var(--l-positive)]" style={{ width: `${p.leased}%` }} />
-            </span>
-            <span className="text-right tabular-nums text-[var(--l-ink-soft)]">{p.leased}%</span>
-          </div>
+      <Reveal as="ul" className="mt-5 grid grid-cols-2 gap-x-4 gap-y-7 lg:grid-cols-4">
+        {stays.map((stay) => (
+          <Reveal.Item as="li" key={stay._id}>
+            <button type="button" onClick={() => onNavigate('/market')} className="group block w-full text-left focus-visible:outline-none">
+              <span className="block aspect-[4/3] overflow-hidden rounded-lg bg-[var(--l-line-soft)] ring-offset-2 ring-offset-[var(--l-bg)] group-focus-visible:ring-2 group-focus-visible:ring-[var(--l-ink)]">
+                {stay.media?.[0]?.url && (
+                  <img src={stay.media[0].url} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" />
+                )}
+              </span>
+              <span className="mt-2.5 block truncate text-sm font-medium text-[var(--l-ink)]">{stay.title}</span>
+              <span className="mt-0.5 block truncate text-[13px] text-[var(--l-faint)]">{stay.location}</span>
+              <span className="mt-1 block text-[13px] text-[var(--l-ink-soft)]">
+                <span className="font-semibold tabular-nums text-[var(--l-ink)]">{formatPeso(stay.pricePerNight)}</span> a night
+              </span>
+            </button>
+          </Reveal.Item>
         ))}
-      </div>
+      </Reveal>
     </div>
+  );
+}
 
-    {/* Key dates */}
-    <div className="px-5 py-4">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-medium text-[var(--l-ink-soft)]">Coming up</p>
-        <CalendarClock className="h-3.5 w-3.5 text-[var(--l-faint)]" />
-      </div>
-      <ul className="mt-2 divide-y divide-[var(--l-line)]">
-        {UPCOMING.map((t) => (
-          <li key={t.title} className="flex items-center justify-between gap-3 py-2.5">
-            <div className="min-w-0">
-              <p className="text-[13px] text-[var(--l-ink)] truncate">{t.title}</p>
-              <p className="text-xs text-[var(--l-faint)] truncate">{t.who}</p>
-            </div>
-            <span className={`shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-medium ${pill[t.tone]}`}>{t.status}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </div>
-);
+export const HeroSection = ({ onNavigate = () => {} }) => {
+  const [kind, setKind] = useState(KINDS[0]);
+  const [where, setWhere] = useState('');
 
-export const HeroSection = ({ onListLand = () => {}, onFindLand = () => {}, onFindHome = () => {} }) => (
-  <section className="relative overflow-hidden border-b border-[var(--l-line)]">
-    <div className="landing-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-    <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 pt-16 pb-20 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:px-8 lg:pt-24 lg:pb-28">
-      {/* Copy & actions */}
-      <div className="max-w-xl">
-        <h1 className="landing-rise font-grotesk text-[clamp(2.5rem,5.2vw,4.25rem)] font-semibold leading-[1.04] tracking-tight text-[var(--l-ink)] [text-wrap:balance]">
-          Put your property to work.
+  const search = (event) => {
+    event.preventDefault();
+    const params = new URLSearchParams();
+    if (where.trim()) params.set('where', where.trim());
+    if (kind.value !== 'all') params.set('type', kind.value);
+    const query = params.toString();
+    onNavigate(`/market${query ? `?${query}` : ''}`);
+  };
+
+  return (
+    <section className="relative">
+      <div className="mx-auto max-w-7xl px-4 pt-14 pb-16 sm:px-6 lg:px-8 lg:pt-24 lg:pb-20">
+        <h1 className="landing-rise max-w-4xl font-grotesk text-[clamp(2.6rem,7vw,5.75rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-[var(--l-ink)] [text-wrap:balance]">
+          <span className="sr-only">Rent a condo, home, parking slot or lot. Rent out yours.</span>
+          <span aria-hidden="true">
+            Rent a <RotatingWord />
+            <br />
+            Rent out yours.
+          </span>
         </h1>
-        <p className="landing-rise mt-6 max-w-[34rem] text-lg leading-relaxed text-[var(--l-muted)]" style={{ animationDelay: '80ms' }}>
-          Got a lot, an apartment or a house sitting empty? Find someone to rent it, sign the lease and keep track of the rent, all in JPTL.
+        <p className="landing-rise mt-6 max-w-[36rem] text-lg leading-relaxed text-[var(--l-muted)]" style={{ animationDelay: '80ms' }}>
+          Condos for the weekend, apartments by the month, parking slots and land for your business. Posted by the people who own them, so you message the owner, not a reposter.
         </p>
-        <div className="landing-rise mt-9 flex flex-wrap items-center gap-3" style={{ animationDelay: '160ms' }}>
-          <button type="button" onClick={onListLand} className="btn btn-brand btn-lg">
-            List your property <ArrowRight className="h-4 w-4" />
-          </button>
-          <button type="button" onClick={onFindLand} className="btn btn-secondary btn-lg">
-            Find land
-          </button>
-          <button type="button" onClick={onFindHome} className="btn btn-secondary btn-lg">
-            Find a home
-          </button>
-        </div>
-        <dl className="landing-rise mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-[var(--l-line)] pt-6" style={{ animationDelay: '240ms' }}>
-          {[['List', 'A public page for every free lot or home'], ['Lease', 'Offers, signing & key dates'], ['Collect', 'Rent, bills & receipts']].map(([term, desc]) => (
-            <div key={term}>
-              <dt className="text-sm font-semibold text-[var(--l-ink)]">{term}</dt>
-              <dd className="mt-1 text-xs leading-relaxed text-[var(--l-faint)]">{desc}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
 
-      {/* Product preview: bleeds past the column edge on large screens */}
-      <div className="landing-rise lg:-mr-4 xl:-mr-10" style={{ animationDelay: '200ms' }}>
-        <DashboardPreview />
+        <form onSubmit={search} role="search" aria-label="Search the Market" className="landing-rise mt-10 max-w-3xl" style={{ animationDelay: '160ms' }}>
+          <div role="radiogroup" aria-label="What are you looking for?" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+            {KINDS.map((item) => {
+              const active = item.value === kind.value;
+              return (
+                <button
+                  key={item.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setKind(item)}
+                  className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--l-bg)] ${active ? 'bg-[var(--l-ink)] text-[var(--l-bg)]' : 'text-[var(--l-muted)] hover:bg-[var(--l-line-soft)] hover:text-[var(--l-ink)]'}`}
+                >
+                  <item.icon className="h-4 w-4" aria-hidden="true" /> {item.label}
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-3 flex items-center gap-2 rounded-2xl border border-[var(--l-line)] bg-[var(--l-card)] p-2 pl-4 [box-shadow:var(--l-shadow)] focus-within:border-[var(--l-ink-soft)]">
+            <MapPin className="h-5 w-5 shrink-0 text-[var(--l-faint)]" aria-hidden="true" />
+            <label htmlFor="landing-where" className="sr-only">Location</label>
+            <input
+              id="landing-where"
+              value={where}
+              onChange={(event) => setWhere(event.target.value)}
+              maxLength={100}
+              placeholder={kind.placeholder}
+              className="h-12 min-w-0 flex-1 bg-transparent text-base text-[var(--l-ink)] placeholder:text-[var(--l-faint)] focus:outline-none"
+            />
+            <button type="submit" className="landing-cta shrink-0 !rounded-xl !px-5">
+              <Search className="h-4 w-4" aria-hidden="true" /> <span className="max-sm:sr-only">Search</span>
+            </button>
+          </div>
+          <p className="mt-4 text-sm text-[var(--l-muted)]">
+            Own a place that’s sitting empty?{' '}
+            <button type="button" onClick={() => onNavigate('/register')} className="font-medium text-[var(--l-ink)] underline underline-offset-4 hover:text-[var(--l-muted)]">
+              List it for free
+            </button>
+          </p>
+        </form>
+
+        <JustListed onNavigate={onNavigate} />
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};

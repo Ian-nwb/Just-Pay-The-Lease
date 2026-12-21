@@ -4,8 +4,8 @@ import { PublicLink } from '../public/PublicLink';
 import { Building2, Menu, X, Sun, Moon, Store } from 'lucide-react';
 
 const LINKS = [
-  ['features', 'Product'],
-  ['roles', 'Who it’s for'],
+  ['features', 'How it works'],
+  ['roles', 'For owners'],
   ['pricing', 'Pricing'],
 ];
 
@@ -24,7 +24,7 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
   const themeLabel = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--l-line)] bg-[var(--l-bg)]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-50 bg-[var(--l-bg)]/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         <button
           type="button"
@@ -44,8 +44,9 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
             <Store className="h-4 w-4" aria-hidden="true" />
             Market
           </button>
-          <PublicLink href="/land" onNavigate={onNavigate} className="btn btn-ghost btn-sm">Find land</PublicLink>
+          <PublicLink href="/market?type=all" onNavigate={onNavigate} className="btn btn-ghost btn-sm">Find a stay</PublicLink>
           <PublicLink href="/homes" onNavigate={onNavigate} className="btn btn-ghost btn-sm">Find a home</PublicLink>
+          <PublicLink href="/land" onNavigate={onNavigate} className="btn btn-ghost btn-sm">Find land</PublicLink>
           {links.map(([id, label]) => (
             <button key={id} type="button" onClick={() => go(id)} className="btn btn-ghost btn-sm">
               {label}
@@ -81,12 +82,13 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
       </div>
 
       {open && (
-        <div className="border-t border-[var(--l-line)] bg-[var(--l-bg)] px-4 pb-4 pt-2 lg:hidden">
+        <div className="bg-[var(--l-bg)] px-4 pb-4 pt-2 lg:hidden">
           <nav className="flex flex-col" aria-label="Mobile">
-            <PublicLink href="/land" onNavigate={(path) => { setOpen(false); onNavigate(path); }} className="border-b border-[var(--l-line)] py-3 text-left text-[15px] text-[var(--l-ink-soft)]">Find land</PublicLink>
-            <PublicLink href="/homes" onNavigate={(path) => { setOpen(false); onNavigate(path); }} className="border-b border-[var(--l-line)] py-3 text-left text-[15px] text-[var(--l-ink-soft)]">Find a home</PublicLink>
+            <PublicLink href="/market?type=all" onNavigate={(path) => { setOpen(false); onNavigate(path); }} className="rounded-xl px-3 py-3 text-left text-[15px] text-[var(--l-ink-soft)] hover:bg-[var(--l-band)]">Find a stay</PublicLink>
+            <PublicLink href="/homes" onNavigate={(path) => { setOpen(false); onNavigate(path); }} className="rounded-xl px-3 py-3 text-left text-[15px] text-[var(--l-ink-soft)] hover:bg-[var(--l-band)]">Find a home</PublicLink>
+            <PublicLink href="/land" onNavigate={(path) => { setOpen(false); onNavigate(path); }} className="rounded-xl px-3 py-3 text-left text-[15px] text-[var(--l-ink-soft)] hover:bg-[var(--l-band)]">Find land</PublicLink>
             {links.map(([id, label]) => (
-              <button key={id} type="button" onClick={() => go(id)} className="py-3 text-left text-[15px] text-[var(--l-ink-soft)] border-b border-[var(--l-line)]">
+              <button key={id} type="button" onClick={() => go(id)} className="rounded-xl px-3 py-3 text-left text-[15px] text-[var(--l-ink-soft)] hover:bg-[var(--l-band)]">
                 {label}
               </button>
             ))}
