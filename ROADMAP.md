@@ -1,6 +1,6 @@
 # Roadmap
 
-What's next for JPTL. Neither item is set up yet.
+What's next for JPTL. None of these is set up yet.
 
 ## 1. Google sign-in
 
@@ -22,3 +22,17 @@ Nobody can pay for Professional (₱500 a month) in the app yet. Until this is d
 - [ ] **Monthly billing:** renewals, failed card retries, cancel at the end of the period, then back to Starter.
 - [ ] **Receipts and billing page:** past invoices and the next charge date in Settings.
 - [ ] **Settings:** `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and the Professional price ID on the API.
+
+## 3. Real-time notifications
+
+Pinned choice: extend the live connection the app already has (server-sent events), with Valkey to share events between servers.
+
+Today only workspace Messages and home inquiries update live. The landlord dashboard and resident portal reload everything every 30 seconds, Market chat checks every 8 seconds, and resident compliance reminders query the database every 3 seconds per viewer.
+
+- [ ] **One live connection per signed-in person** that sends a small "this changed" signal: new notification, ticket update, payment, booking or Market message.
+- [ ] **Reload only what changed** instead of the whole dashboard, so open forms are never reset.
+- [ ] **Slow safety check** every few minutes in case the connection dropped, and reconnect automatically (Render's free plan sleeps).
+- [ ] **Valkey (Redis) pub/sub** so events reach people on any server once the API runs on more than one instance. Settings: `VALKEY_URL` on the API. Without it, one instance works as today.
+- [ ] **Replace the 3-second compliance query** with the same signal.
+- [ ] Phone notifications when the app is closed stay on web push (already set up).
+

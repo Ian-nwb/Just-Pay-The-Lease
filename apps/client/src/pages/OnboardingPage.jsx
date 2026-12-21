@@ -640,6 +640,49 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
               </div>
             </div>
 
+            {/* The properties and units added so far, so the landlord can see what they've set up. */}
+            {propertiesList.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-amber-400/60 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+                No properties yet. Add your first property to continue.
+              </div>
+            ) : (
+              <ul className="space-y-2" aria-label="Your properties">
+                {propertiesList.map((property) => {
+                  const propertyId = String(property._id || property.id);
+                  const propertyUnits = unitsList.filter((unit) => String(unit.propertyId) === propertyId);
+                  return (
+                    <li key={propertyId} className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-surface-hover">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-start gap-3">
+                          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                            <Building2 className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{property.name}</p>
+                            <p className="truncate text-xs text-slate-500 dark:text-slate-400">{[property.address, property.city].filter(Boolean).join(', ') || 'No address yet'}</p>
+                          </div>
+                        </div>
+                        <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                          {propertyUnits.length} {propertyUnits.length === 1 ? 'unit' : 'units'}
+                        </span>
+                      </div>
+                      {propertyUnits.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-1.5 pl-12">
+                          {propertyUnits.map((unit) => (
+                            <span key={unit.id} className="rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-700 dark:border-slate-700 dark:text-slate-300">
+                              {unit.label}
+                              {unit.monthlyRent ? <span className="text-slate-400"> · ₱{Number(unit.monthlyRent).toLocaleString()}</span> : null}
+                              {unit.status && unit.status !== 'vacant' ? <span className="text-slate-400"> · {unit.status}</span> : null}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
             {tenantMembers.length === 0 ? (
               <div className="p-8 rounded-2xl bg-white dark:bg-surface-hover border border-dashed border-slate-300 dark:border-slate-800 text-center space-y-3">
                 <Users className="w-8 h-8 text-indigo-500/60 mx-auto" />
