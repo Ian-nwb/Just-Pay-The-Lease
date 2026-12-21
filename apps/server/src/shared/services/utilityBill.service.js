@@ -85,6 +85,76 @@ function formatBill(bill, propertyName = '') {
   };
 }
 
+/*
+ * Who pays a utility, per unit. One setting per unit and utility:
+ *   shared_actual : on the building's meter, split from the source bills you post here
+ *   shared_fixed  : on the building's meter, a fixed monthly amount added to rent
+ *   own_meter     : the unit has its own meter; the tenant's bill is never touched here
+ *   none          : not billed through JPTL
+ * Changing a setting only affects bills and rent invoices created afterwards.
+ */
+const MODES = ['shared_actual', 'shared_fixed', 'own_meter', 'none'];
+const modeOf = (entry) => {
+  if (!entry) return 'none';
+  if (entry.billingMode === 'separate_meter') return 'own_meter';
+  return entry.chargeMode === 'actual_bill' ? 'shared_actual' : 'shared_fixed';
+};
+
+/** Every unit at a property with how it pays this utility, for the "Who pays" table. */
+export async function getUtilitySetup(landlordId, { propertyId, utilityType } = {}) {
+  const property = await ownedProperty(landlordId, propertyId);
+  if (!UTILITY_TYPES.includes(utilityType)) throw new UtilityBillError('Choose a valid utility type.');
+  const units = await Unit.find({ property: property._id, isActive: { $ne: false } })
+    .select('label tenant utilityBilling').populate('tenant', 'firstName lastName').sort({ label: 1 }).lean();
+  return {
+    propertyId: property._id,
+    propertyName: property.name,
+    utilityType,
+    units: units.map((unit) => {
+      const entry = (unit.utilityBilling || []).find((b) => b.utilityType === utilityType);
+      return {
+        unitId: unit._id,
+        label: unit.label,
+        tenantName: unit.tenant ? `${unit.tenant.firstName || ''} ${unit.tenant.lastName || ''}`.trim() : '',
+        occupied: Boolean(unit.tenant),
+        mode: modeOf(entry),
+        monthlyShare: Number(entry?.monthlyShare || 0),
+        notes: entry?.notes || '',
+      };
+    }),
+  };
+}
+
+/** Sets how one unit pays one utility. */
+export async function setUnitUtilityMode(landlordId, unitId, { utilityType, mode, monthlyShare, notes } = {}) {
+  if (!mongoose.Types.ObjectId.isValid(unitId)) throw new UtilityBillError('Choose a valid unit.');
+  if (!UTILITY_TYPES.includes(utilityType)) throw new UtilityBillError('Choose a valid utility type.');
+  if (!MODES.includes(mode)) throw new UtilityBillError('Choose how this unit pays.');
+  const unit = await Unit.findById(unitId);
+  if (!unit) throw new UtilityBillError('Unit not found.', 404);
+  await ownedProperty(landlordId, unit.property);
+  const share = monthlyShare === undefined || monthlyShare === '' ? null : Number(monthlyShare);
+  if (share !== null && (!Number.isFinite(share) || share < 0 || share > 1_000_000)) throw new UtilityBillError('Enter a share or amount of zero or more.');
+  if (mode === 'shared_fixed' && !(share > 0)) throw new UtilityBillError('Enter the fixed monthly amount added to rent.');
+
+  const before = modeOf(unit.utilityBilling.find((b) => b.utilityType === utilityType));
+  unit.utilityBilling = unit.utilityBilling.filter((b) => b.utilityType !== utilityType);
+  if (mode !== 'none') {
+    unit.utilityBilling.push({
+      utilityType,
+      billingMode: mode === 'own_meter' ? 'separate_meter' : 'shared_meter',
+      chargeMode: mode === 'shared_actual' ? 'actual_bill' : 'fixed_in_rent',
+      // For split-from-bill units this is the split weight (1 = one equal share).
+      monthlyShare: mode === 'own_meter' ? 0 : share ?? (mode === 'shared_actual' ? 1 : 0),
+      notes: String(notes || '').trim().slice(0, 300),
+    });
+  }
+  await unit.save();
+  await AuditLog.create({ actor: landlordId, actorRole: 'landlord', action: 'UNIT_UTILITY_MODE_SET', entityKind: 'Unit', entityId: unit._id, beforeState: { utilityType, mode: before }, afterState: { utilityType, mode, monthlyShare: share } })
+    .catch(() => {});
+  return { unitId: unit._id, utilityType, mode, monthlyShare: share ?? 0 };
+}
+
 /** Set how a property's shared utility is charged (fixed amount inside rent, or actual bills). */
 export async function setUtilityChargeMode(landlordId, { propertyId, utilityType, chargeMode } = {}) {
   await ownedProperty(landlordId, propertyId);

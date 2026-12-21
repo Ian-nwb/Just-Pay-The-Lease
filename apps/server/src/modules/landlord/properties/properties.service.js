@@ -1,4 +1,4 @@
-import Property from '../../../shared/models/property.model.js';
+import Property, { PROPERTY_CATEGORIES } from '../../../shared/models/property.model.js';
 import Unit from '../../../shared/models/unit.model.js';
 import AuditLog from '../../../shared/models/auditLog.model.js';
 import Lease from '../../../shared/models/lease.model.js';
@@ -162,7 +162,7 @@ export async function createProperty(landlordId, payload, ipAddress = '') {
   if (typeof address !== 'string' || !address.trim()) throw new PropertyError('Address is required', 400);
   if (address.trim().length > 240) throw new PropertyError('Address must be 240 characters or fewer', 400);
   if (city !== undefined && (typeof city !== 'string' || city.trim().length > 120)) throw new PropertyError('City must be 120 characters or fewer', 400);
-  if (category && !['Luxury', 'Studio', 'Penthouse', 'Residential', 'Commercial'].includes(category)) throw new PropertyError('Choose a valid property category', 400);
+  if (category && !PROPERTY_CATEGORIES.includes(category)) throw new PropertyError('Choose a valid property type', 400);
   if (!isValidTimezone(timezone)) throw new PropertyError('Choose a valid property timezone', 400);
   if (!Number.isInteger(renewalWindowDays) || renewalWindowDays < 0 || renewalWindowDays > 365) throw new PropertyError('Renewal window must be between 0 and 365 days', 400);
   validatePropertyDetails(payload);
@@ -237,7 +237,7 @@ export async function updateProperty(landlordId, propertyId, payload, ipAddress 
   if (payload.petsAllowed !== undefined) property.petsAllowed = Boolean(payload.petsAllowed);
   if (payload.parkingAvailable !== undefined) property.parkingAvailable = Boolean(payload.parkingAvailable);
   if (payload.category !== undefined) {
-    if (!['Luxury', 'Studio', 'Penthouse', 'Residential', 'Commercial'].includes(payload.category)) throw new PropertyError('Choose a valid property category', 400);
+    if (!PROPERTY_CATEGORIES.includes(payload.category)) throw new PropertyError('Choose a valid property type', 400);
     property.category = payload.category;
   }
   if (payload.image) property.image = payload.image;

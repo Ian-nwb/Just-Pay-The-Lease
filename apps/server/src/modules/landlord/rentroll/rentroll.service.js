@@ -90,6 +90,12 @@ function formatPayment(p) {
     tenantPaymentNote: p.tenantPaymentNote || '',
     rejectionReason: p.rejectionReason || '',
     hasReceipt: Boolean(p.receiptPublicId),
+    // Where the tenant says they sent the money, so the landlord can check that account.
+    paidTo: p.paymentOptionSnapshot?.displayName ? {
+      name: p.paymentOptionSnapshot.displayName,
+      provider: p.paymentOptionSnapshot.providerName || '',
+      account: p.paymentOptionSnapshot.accountNumber || '',
+    } : null,
     period: p.period || `Rent Due ${p.dueDate ? new Date(p.dueDate).toISOString().slice(0, 7) : 'Current'}`,
     paymentMethod: p.paymentMethod || null,
     mockTransactionId: p.mockTransactionId || null,

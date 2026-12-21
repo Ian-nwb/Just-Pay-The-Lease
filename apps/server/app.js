@@ -156,4 +156,21 @@ app.use('/api/market', marketRoutes);
 // Shared notification routes (VAPID key + push subscribe)
 app.use('/api/notifications', notificationRoutes);
 
+// Every error the routes pass on comes back as JSON with a readable message, never Express's
+// HTML error page. Expected errors (4xx) keep their message; unexpected ones are logged and hidden.
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  let status = Number(err.statusCode || err.status) || 500;
+  let message = err.message || 'Something went wrong.';
+  if (err.code === 'LIMIT_FILE_SIZE') { status = 400; message = 'That file is too large.'; }
+  else if (err.name === 'MulterError') { status = 400; }
+  else if (err.type === 'entity.parse.failed') { status = 400; message = 'The request body is not valid JSON.'; }
+  if (status >= 500) {
+    console.error(`[api] ${req.method} ${req.originalUrl}:`, err);
+    message = 'Something went wrong on our side. Please try again.';
+  }
+  if (res.headersSent) return next(err);
+  return res.status(status).json({ success: false, message });
+});
+
 export default app;

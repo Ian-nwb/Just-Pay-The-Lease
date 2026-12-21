@@ -1,7 +1,8 @@
 import { Wifi, Snowflake, Waves, Car, CookingPot, WashingMachine, Dumbbell, Laptop, Tv, PawPrint } from 'lucide-react';
 
 export const LISTING_TYPE_LABELS = { renting: 'For Rent', leasing: 'For Lease', selling: 'For Sale' };
-export const STAY_TYPE_LABELS = { condo: 'Condo', hotel: 'Hotel' };
+// Keep in step with STAY_TYPES in apps/server/src/shared/models/quickStay.model.js.
+export const STAY_TYPE_LABELS = { condo: 'Condo', hotel: 'Hotel', apartment: 'Apartment', house: 'House' };
 // Keep in step with HOME_TYPES in apps/server/src/shared/models/unit.model.js.
 export const HOME_TYPE_LABELS = { apartment: 'Apartment', condo: 'Condo', house: 'House', townhouse: 'Townhouse', studio: 'Studio', room: 'Room' };
 /** "1BR Apartment • 45 sqm" for a home for rent. */

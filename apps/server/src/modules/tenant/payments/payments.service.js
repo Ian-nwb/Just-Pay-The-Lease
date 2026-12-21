@@ -308,6 +308,8 @@ export async function submitPaymentEvidence(tenantId, paymentId, data = {}, file
   const reference = String(data.transferReference || '').trim();
   const note = String(data.note || '').trim();
   if (reference.length > 120 || note.length > 1000) throw new TenantPaymentError('Reference or note is too long', 400);
+  // The landlord matches this against their bank or e-wallet history before approving.
+  if (reference.length < 4) throw new TenantPaymentError('Enter the reference number from your bank or e-wallet receipt.', 400);
 
   const uploaded = await uploadPaymentAssetToCloudinary(file.buffer, file.originalname, { privateAsset: true, folder: 'jptl_payment_receipts' });
   if (payment.status === 'draft') payment.status = 'pending';

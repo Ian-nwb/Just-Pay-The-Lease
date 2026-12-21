@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import mongoose from 'mongoose';
 import { requireAuth } from '../../shared/middleware/auth.middleware.js';
 import { saveSubscription } from '../../shared/services/pushNotification.service.js';
 import Notification from '../../shared/models/notification.model.js';
@@ -224,6 +225,18 @@ router.delete('/clear-all', requireAuth, async (req, res) => {
     const userId = req.user._id || req.user.id;
     const result = await Notification.deleteMany({ user: userId });
     return res.status(200).json({ success: true, deletedCount: result.deletedCount });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// Clears one notification. Only the person it belongs to can clear it.
+router.delete('/:id', requireAuth, async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ success: false, message: 'Invalid notification.' });
+    const result = await Notification.deleteOne({ _id: req.params.id, user: req.user._id || req.user.id });
+    if (!result.deletedCount) return res.status(404).json({ success: false, message: 'Notification not found.' });
+    return res.status(200).json({ success: true });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
   }

@@ -5,9 +5,10 @@ import { FieldError, MarketModal, ModalHeader, Segmented } from './MarketUI';
 import { PhotoPicker } from './PhotoPicker';
 import { ChoiceCard, Dropdown, Stepper, TIME_OPTIONS } from './MarketControls';
 import { LocationInput } from './LocationInput';
-import { AMENITIES, MAX_STAY_PHOTOS } from './marketUtils';
+import { AMENITIES, MAX_STAY_PHOTOS, STAY_TYPE_LABELS } from './marketUtils';
 import { marketApi } from '../../services/marketApi';
 import { landlordApi } from '../../services/api';
+import { stayTypeForCategory } from '../../utils/propertyTypes';
 
 const inputClass = 'mt-1 w-full rounded-lg border px-3 py-2.5 text-sm';
 
@@ -39,6 +40,7 @@ export function CreateStayModal({ stay, onClose }) {
   const [vacant, setVacant] = useState([]);
   const [unitId, setUnitId] = useState('');
   const [copyingPhotos, setCopyingPhotos] = useState(false);
+  const fromUnit = vacant.find(({ unit }) => String(unit._id || unit.id) === unitId) || null;
   useEffect(() => {
     if (editing) return undefined;
     let alive = true;
@@ -46,7 +48,7 @@ export function CreateStayModal({ stay, onClose }) {
       .then((res) => {
         if (!alive) return;
         const rows = (res?.data || []).flatMap((property) => (property.units || [])
-          .filter((unit) => !unit.tenant && (unit.status || 'vacant') === 'vacant' && unit.isActive !== false)
+          .filter((unit) => !unit.tenant && (unit.status || 'vacant') === 'vacant' && unit.isActive !== false && stayTypeForCategory(property.category))
           .map((unit) => ({ unit, property })));
         setVacant(rows);
       })
@@ -61,7 +63,8 @@ export function CreateStayModal({ stay, onClose }) {
     const { unit, property } = row;
     setForm((current) => ({
       ...current,
-      stayType: 'condo',
+      // The stay type follows the building: a unit in a hotel is a hotel room, and so on.
+      stayType: stayTypeForCategory(property.category) || 'condo',
       title: unit.listing?.headline || `${property.name} ${unit.label}`,
       location: [property.address, property.city].filter(Boolean).join(', '),
       bedrooms: unit.bedrooms != null ? String(unit.bedrooms) : current.bedrooms,
@@ -145,7 +148,11 @@ export function CreateStayModal({ stay, onClose }) {
           )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span id="stay-type-label" className="text-sm font-medium text-ink-strong">Type</span>
-            <Segmented label="Stay type" size="md" value={form.stayType} onChange={(stayType) => setForm((current) => ({ ...current, stayType }))} options={[{ value: 'condo', label: 'Condo' }, { value: 'hotel', label: 'Hotel' }]} />
+            {fromUnit ? (
+              <span className="text-sm text-ink-muted"><b className="text-ink-strong">{STAY_TYPE_LABELS[form.stayType]}</b> · set by {fromUnit.property.name} ({fromUnit.property.category})</span>
+            ) : (
+              <Segmented label="Stay type" size="md" value={form.stayType} onChange={(stayType) => setForm((current) => ({ ...current, stayType }))} options={Object.entries(STAY_TYPE_LABELS).map(([value, label]) => ({ value, label }))} />
+            )}
           </div>
           <label className="block">
             <span className="text-sm font-medium text-ink-strong">Title <span className="text-danger-ink">*</span></span>

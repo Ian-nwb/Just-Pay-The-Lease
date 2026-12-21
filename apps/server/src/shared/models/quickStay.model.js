@@ -3,7 +3,8 @@ import marketMediaSchema from './marketMedia.schema.js';
 
 const { Schema } = mongoose;
 
-export const STAY_TYPES = ['condo', 'hotel'];
+// Keep in step with stayTypeForCategory in property.model.js and STAY_TYPE_LABELS in the client.
+export const STAY_TYPES = ['condo', 'hotel', 'apartment', 'house'];
 export const STAY_AMENITIES = ['Wi-Fi', 'Aircon', 'Pool', 'Parking', 'Kitchen', 'Washer', 'Gym', 'Workspace', 'TV', 'Pet-friendly'];
 
 /** A short-term stay (condo unit or hotel room) listed on the Market. */

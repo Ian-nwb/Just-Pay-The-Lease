@@ -21,6 +21,7 @@ import Payment from '../src/shared/models/payment.model.js';
 import Ticket from '../src/shared/models/ticket.model.js';
 import Announcement from '../src/shared/models/announcements.model.js';
 import UtilityBill from '../src/shared/models/utilityBill.model.js';
+import { splitAmount } from '../src/shared/services/utilityBill.service.js';
 import PaymentOption from '../src/shared/models/paymentOption.model.js';
 import IOU from '../src/shared/models/iou.model.js';
 import { sendHomeInquiry } from '../src/modules/homes/homeInquiries.service.js';
@@ -57,10 +58,10 @@ try {
 
   // ── Condominium buildings ─────────────────────────────────────────────────
   const props = await Property.insertMany([
-    { name: 'Alta Vista Tower', address: '120 Paseo de Roxas, Legaspi Village', city: 'Makati City', category: 'Luxury', petsAllowed: false, parkingAvailable: true },
-    { name: 'Bayview Suites', address: '2300 Roxas Boulevard', city: 'Pasay City', category: 'Residential', petsAllowed: true, parkingAvailable: true },
-    { name: 'Lumina Heights', address: '45 Katipunan Avenue, Loyola Heights', city: 'Quezon City', category: 'Studio', petsAllowed: false, parkingAvailable: false },
-    { name: 'Narra Residences', address: 'Lot 7, Cebu IT Park, Apas', city: 'Cebu City', category: 'Residential', petsAllowed: true, parkingAvailable: true },
+    { name: 'Alta Vista Tower', address: '120 Paseo de Roxas, Legaspi Village', city: 'Makati City', category: 'Condominium', petsAllowed: false, parkingAvailable: true },
+    { name: 'Bayview Suites', address: '2300 Roxas Boulevard', city: 'Pasay City', category: 'Condominium', petsAllowed: true, parkingAvailable: true },
+    { name: 'Lumina Heights', address: '45 Katipunan Avenue, Loyola Heights', city: 'Quezon City', category: 'Condominium', petsAllowed: false, parkingAvailable: false },
+    { name: 'Narra Residences', address: 'Lot 7, Cebu IT Park, Apas', city: 'Cebu City', category: 'Condominium', petsAllowed: true, parkingAvailable: true },
   ].map((p) => ({ ...p, landlord: landlord._id, timezone: 'Asia/Manila', renewalWindowDays: 60, status: 'active' })));
   const [alta, bayview, lumina, narra] = props;
 
@@ -205,7 +206,8 @@ try {
   // ── Shared water bill (Lumina Heights, November) ─────────────────────────
   const lumOccupied = occupiedRows.filter((u) => u.property === lumina);
   const waterTotal = 3480;
-  const weightSum = lumOccupied.reduce((sum, u) => sum + u.water, 0);
+  // The app's own split, so the shares add up to the bill exactly (whole centavos).
+  const waterAmounts = splitAmount(waterTotal, lumOccupied.map((u) => u.water));
   const bill = await UtilityBill.create({
     landlord: landlord._id, property: lumina._id, utilityType: 'water', periodKey: '2026-11', totalAmount: waterTotal,
     sourceReference: 'Maynilad SOA 2026-11-0457', splitMethod: 'by_share', dueDate: d('2026-12-10'),
@@ -214,7 +216,7 @@ try {
   });
   const allocations = [];
   for (const [i, u] of lumOccupied.entries()) {
-    const amount = Math.round((waterTotal * u.water / weightSum) * 100) / 100;
+    const amount = waterAmounts[i];
     const paid = i === 0;
     const payment = await Payment.create({
       tenant: tenants[u.tenant]._id, unit: units[u.key]._id, property: lumina._id,

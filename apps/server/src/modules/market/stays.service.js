@@ -1,6 +1,6 @@
 import QuickStay, { STAY_TYPES, STAY_AMENITIES } from '../../shared/models/quickStay.model.js';
 import Unit from '../../shared/models/unit.model.js';
-import Property from '../../shared/models/property.model.js';
+import Property, { stayTypeForCategory } from '../../shared/models/property.model.js';
 import StayBookingRequest from '../../shared/models/stayBookingRequest.model.js';
 import MarketBookmark from '../../shared/models/marketBookmark.model.js';
 import User from '../../shared/models/user.model.js';
@@ -87,7 +87,7 @@ async function bookedStayIds(checkIn, checkOut) {
 /**
  * Public Quick Stays search. Filters: location (matches title or location), checkIn/checkOut,
  * guests, stayType, minPrice/maxPrice, amenities (comma-separated, all required).
- * With dates, condos already approved for an overlapping booking are left out; hotels
+ * With dates, condos, apartments and houses already approved for an overlapping booking are left out; hotels
  * list several rooms under one stay, so they stay visible and the host decides.
  */
 export async function searchStays(viewer, query = {}) {
@@ -100,7 +100,7 @@ export async function searchStays(viewer, query = {}) {
     conditions.push({ $or: [{ title: pattern }, { location: pattern }] });
   }
   if (query.stayType && query.stayType !== 'all') {
-    if (!STAY_TYPES.includes(query.stayType)) throw new MarketError('Stay type must be condo or hotel.', 400);
+    if (!STAY_TYPES.includes(query.stayType)) throw new MarketError('Choose condo, hotel, apartment or house.', 400);
     conditions.push({ stayType: query.stayType });
   }
   const guests = readNumber(query.guests, 'Guests', { min: 1, max: 50, integer: true });
@@ -217,9 +217,13 @@ export async function createStay(user, body, files = []) {
   let unitId = null;
   if (body.unitId) {
     const unit = await Unit.findById(assertId(body.unitId, 'unit ID')).select('property tenant status').lean();
-    const owned = unit && await Property.exists({ _id: unit.property, landlord: marketHostId(user) });
-    if (!owned) throw new MarketError('Choose one of your own units.', 400);
+    const property = unit && await Property.findOne({ _id: unit.property, landlord: marketHostId(user) }).select('category').lean();
+    if (!property) throw new MarketError('Choose one of your own units.', 400);
     if (unit.tenant || unit.status === 'occupied') throw new MarketError('That unit has a tenant. Choose a vacant unit.', 409);
+    // The stay type follows what the building is: a unit in a hotel is a hotel room, and so on.
+    const stayType = stayTypeForCategory(property.category);
+    if (!stayType) throw new MarketError('Units in a commercial property can’t be listed as a Quick Stay.', 400);
+    fields.stayType = stayType;
     unitId = unit._id;
   }
   const media = await storeListingPhotos(files, STAY_PHOTO_FOLDER);
@@ -326,7 +330,7 @@ export async function requestBooking(user, stayId, body = {}) {
   if (await StayBookingRequest.exists({ stayId: id, tenantId, status: { $in: ['pending', 'approved'] }, ...overlapping })) {
     throw new MarketError('You already have a request for these dates.', 409);
   }
-  if (stay.stayType === 'condo' && await StayBookingRequest.exists({ stayId: id, status: 'approved', ...overlapping })) {
+  if (stay.stayType !== 'hotel' && await StayBookingRequest.exists({ stayId: id, status: 'approved', ...overlapping })) {
     throw new MarketError('These dates are already booked. Choose other dates.', 409);
   }
 
@@ -375,7 +379,7 @@ export async function listIncomingBookings(user, query = {}) {
   return bookings.map((booking) => serializeBooking(booking, { stay: stays.get(String(booking.stayId)), tenant: tenants.get(String(booking.tenantId)) }));
 }
 
-/** The host approves or declines a pending request. A condo can't be approved twice for overlapping nights. */
+/** The host approves or declines a pending request. A condo, apartment or house can't be approved twice for overlapping nights. */
 export async function respondToBooking(user, bookingId, status) {
   const id = assertId(bookingId, 'booking ID');
   if (!['approved', 'declined'].includes(status)) throw new MarketError('Status must be approved or declined.', 400);
@@ -384,7 +388,7 @@ export async function respondToBooking(user, bookingId, status) {
   if (booking.status !== 'pending') throw new MarketError(`This request is already ${booking.status}.`, 409);
   const stay = await QuickStay.findById(booking.stayId).select('title location stayType media status').lean();
 
-  if (status === 'approved' && stay?.stayType === 'condo') {
+  if (status === 'approved' && stay?.stayType !== 'hotel') {
     const clash = await StayBookingRequest.exists({
       stayId: booking.stayId,
       status: 'approved',

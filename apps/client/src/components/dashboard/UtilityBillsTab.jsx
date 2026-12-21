@@ -16,7 +16,33 @@ export const UtilityBillsTab = () => {
   const [bills, setBills] = useState([]);
   const [busy, setBusy] = useState('');
   const [form, setForm] = useState({ propertyId: '', utilityType: 'water', periodKey: thisMonth(), totalAmount: '', sourceReference: '', splitMethod: 'equal', dueDate: '' });
-  const [modeForm, setModeForm] = useState({ propertyId: '', utilityType: 'water', chargeMode: 'actual_bill' });
+  // Who pays the chosen utility at the chosen property, unit by unit.
+  const [setup, setSetup] = useState({ units: [], loading: false });
+  const [edits, setEdits] = useState({});
+  const loadSetup = async (propertyId = form.propertyId, utilityType = form.utilityType) => {
+    if (!propertyId) { setSetup({ units: [], loading: false }); return; }
+    setSetup((s) => ({ ...s, loading: true }));
+    try {
+      const res = await landlordApi.getUtilitySetup(propertyId, utilityType);
+      setSetup({ units: res?.data?.units || [], loading: false });
+      setEdits({});
+    } catch (error) {
+      setSetup({ units: [], loading: false });
+      toast.error(error.message || 'Could not load the unit settings');
+    }
+  };
+  useEffect(() => { loadSetup(); }, [form.propertyId, form.utilityType]); // eslint-disable-line react-hooks/exhaustive-deps
+  const rowValue = (unit) => ({ mode: unit.mode, monthlyShare: unit.mode === 'shared_actual' && !unit.monthlyShare ? 1 : unit.monthlyShare, ...edits[unit.unitId] });
+  const saveUnit = (unit) => {
+    const value = rowValue(unit);
+    run(`unit-${unit.unitId}`, async () => {
+      await landlordApi.setUnitUtilityMode(unit.unitId, { utilityType: form.utilityType, mode: value.mode, monthlyShare: value.monthlyShare });
+      await loadSetup();
+    }, `${unit.label} updated. Bills and rent invoices from now on use this setting.`);
+  };
+  const included = setup.units.filter((u) => u.mode === 'shared_actual' && u.occupied);
+  const excluded = setup.units.filter((u) => !(u.mode === 'shared_actual' && u.occupied));
+  const whyExcluded = (u) => (u.mode === 'own_meter' ? 'own meter' : u.mode === 'shared_fixed' ? 'fixed in rent' : u.mode === 'none' ? 'not billed' : 'vacant');
 
   const load = async () => {
     const [p, b] = await Promise.all([landlordApi.getProperties(), landlordApi.getUtilityBills()]);
@@ -54,24 +80,66 @@ export const UtilityBillsTab = () => {
 
   return (
     <div className="space-y-5">
-      <section className="card p-5 space-y-3">
+      <section className="card p-5 space-y-4">
         <div>
-          <h3 className="font-bold">How shared utilities are charged</h3>
-          <p className="text-sm text-slate-500">"Fixed in rent" adds each unit's monthly share to its rent invoice. "Actual bill" charges units only from bills you post here, so the same utility is never charged both ways.</p>
+          <h3 className="font-bold">Who pays this utility</h3>
+          <p className="text-sm text-slate-500">Set each unit once. Only units set to <b>Split from building bill</b> are charged when you post a bill below; units with their own meter or a fixed amount in rent are never touched.</p>
         </div>
-        <form onSubmit={(e) => { e.preventDefault(); run('mode', async () => { const r = await landlordApi.setUtilityChargeMode(modeForm); toast.success(`${r?.data?.updated ?? 0} unit setting(s) updated.`); }); }} className="grid gap-3 sm:grid-cols-4 items-end">
-          <label className="label">Property<select required value={modeForm.propertyId} onChange={(e) => setModeForm({ ...modeForm, propertyId: e.target.value })} className={field}><option value="">Select</option>{propertyOptions}</select></label>
-          <label className="label">Utility<select value={modeForm.utilityType} onChange={(e) => setModeForm({ ...modeForm, utilityType: e.target.value })} className={field}>{UTILITIES.map((u) => <option key={u} value={u}>{u}</option>)}</select></label>
-          <label className="label">Charge mode<select value={modeForm.chargeMode} onChange={(e) => setModeForm({ ...modeForm, chargeMode: e.target.value })} className={field}><option value="actual_bill">Actual bill</option><option value="fixed_in_rent">Fixed in rent</option></select></label>
-          <button disabled={busy === 'mode'} className="btn btn-secondary">Apply</button>
-        </form>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="label">Property<select value={form.propertyId} onChange={(e) => setForm({ ...form, propertyId: e.target.value })} className={field}><option value="">Select a property</option>{propertyOptions}</select></label>
+          <label className="label">Utility<select value={form.utilityType} onChange={(e) => setForm({ ...form, utilityType: e.target.value })} className={field}>{UTILITIES.map((u) => <option key={u} value={u}>{u.charAt(0).toUpperCase() + u.slice(1)}</option>)}</select></label>
+        </div>
+        {!form.propertyId ? null : setup.loading ? (
+          <p className="text-sm text-slate-500">Loading units…</p>
+        ) : setup.units.length === 0 ? (
+          <p className="text-sm text-slate-500">This property has no units yet.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead><tr className="text-left text-xs text-slate-500"><th className="py-2 pr-3 font-medium">Unit</th><th className="py-2 pr-3 font-medium">How it pays</th><th className="py-2 pr-3 font-medium">Share or amount</th><th className="py-2" /></tr></thead>
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                {setup.units.map((unit) => {
+                  const value = rowValue(unit);
+                  const changed = value.mode !== unit.mode || Number(value.monthlyShare || 0) !== Number(unit.monthlyShare || 0) && value.mode !== 'own_meter' && value.mode !== 'none';
+                  const setRow = (patch) => setEdits((all) => ({ ...all, [unit.unitId]: { ...value, ...patch } }));
+                  return (
+                    <tr key={unit.unitId}>
+                      <td className="py-2 pr-3"><span className="font-medium">{unit.label}</span><span className="block text-xs text-slate-500">{unit.tenantName || 'Vacant'}</span></td>
+                      <td className="py-2 pr-3">
+                        <select value={value.mode} onChange={(e) => setRow({ mode: e.target.value, monthlyShare: e.target.value === 'shared_actual' ? 1 : e.target.value === 'shared_fixed' ? '' : 0 })} className="input w-full" aria-label={`How ${unit.label} pays`}>
+                          <option value="shared_actual">Split from building bill</option>
+                          <option value="shared_fixed">Fixed amount in rent</option>
+                          <option value="own_meter">Own meter (pays separately)</option>
+                          <option value="none">Not billed</option>
+                        </select>
+                      </td>
+                      <td className="py-2 pr-3">
+                        {value.mode === 'shared_actual' && <label className="flex items-center gap-2 text-xs text-slate-500"><input type="number" min="0" step="0.5" value={value.monthlyShare} onChange={(e) => setRow({ monthlyShare: e.target.value })} className="input w-20" aria-label={`${unit.label} share`} /> share{Number(value.monthlyShare) === 1 ? '' : 's'}</label>}
+                        {value.mode === 'shared_fixed' && <label className="flex items-center gap-2 text-xs text-slate-500">₱<input type="number" min="0" step="0.01" value={value.monthlyShare} onChange={(e) => setRow({ monthlyShare: e.target.value })} className="input w-28" aria-label={`${unit.label} monthly amount`} /> a month</label>}
+                        {(value.mode === 'own_meter' || value.mode === 'none') && <span className="text-xs text-slate-500">{value.mode === 'own_meter' ? 'Their bill is never touched here' : '—'}</span>}
+                      </td>
+                      <td className="py-2 text-right"><button type="button" disabled={!changed || busy === `unit-${unit.unitId}`} onClick={() => saveUnit(unit)} className="btn btn-secondary btn-sm">Save</button></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
       <section className="card p-5 space-y-3">
-        <h3 className="font-bold">Enter a source bill</h3>
+        <div>
+          <h3 className="font-bold">Enter a building bill</h3>
+          <p className="text-sm text-slate-500">{form.propertyId ? `For the ${form.utilityType} bill of the property chosen above.` : 'Choose a property above first.'}</p>
+        </div>
+        {form.propertyId && !setup.loading && (
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-800 dark:bg-slate-900/40">
+            {included.length ? <p><b>Split among {included.length}:</b> {included.map((u) => u.label).join(', ')}</p> : <p className="text-amber-700 dark:text-amber-300">No occupied unit is set to “Split from building bill”, so there is nobody to charge.</p>}
+            {excluded.length > 0 && <p className="mt-1 text-slate-500"><b>Not charged:</b> {excluded.map((u) => `${u.label} (${whyExcluded(u)})`).join(', ')}</p>}
+          </div>
+        )}
         <form onSubmit={createDraft} className="grid gap-3 sm:grid-cols-3">
-          <label className="label">Property<select required value={form.propertyId} onChange={(e) => setForm({ ...form, propertyId: e.target.value })} className={field}><option value="">Select</option>{propertyOptions}</select></label>
-          <label className="label">Utility<select value={form.utilityType} onChange={(e) => setForm({ ...form, utilityType: e.target.value })} className={field}>{UTILITIES.map((u) => <option key={u} value={u}>{u}</option>)}</select></label>
           <label className="label">Billing month<input required type="month" value={form.periodKey} onChange={(e) => setForm({ ...form, periodKey: e.target.value })} className={field} /></label>
           <label className="label">Bill total (₱)<input required type="number" min="0.01" step="0.01" value={form.totalAmount} onChange={(e) => setForm({ ...form, totalAmount: e.target.value })} className={field} /></label>
           <label className="label">Split<select value={form.splitMethod} onChange={(e) => setForm({ ...form, splitMethod: e.target.value })} className={field}><option value="equal">Equally between units</option><option value="by_share">By each unit's share setting</option></select></label>

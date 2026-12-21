@@ -1,5 +1,22 @@
 import mongoose from 'mongoose';
 
+/**
+ * What kind of building a property is. It also decides what a unit can be listed as on the
+ * Market: a Quick Stay from a unit takes its stay type from here (see stayTypeForCategory).
+ */
+export const PROPERTY_TYPES = ['Condominium', 'Hotel', 'Apartment', 'House', 'Townhouse', 'Boarding house', 'Mixed use', 'Commercial'];
+// Older values, kept so existing properties stay valid. New properties use PROPERTY_TYPES.
+const LEGACY_CATEGORIES = ['Luxury', 'Studio', 'Penthouse', 'Residential'];
+export const PROPERTY_CATEGORIES = [...PROPERTY_TYPES, ...LEGACY_CATEGORIES];
+const STAY_TYPE_BY_CATEGORY = {
+  Condominium: 'condo', Luxury: 'condo', Studio: 'condo', Penthouse: 'condo', Residential: 'condo', 'Mixed use': 'condo',
+  Hotel: 'hotel',
+  Apartment: 'apartment', 'Boarding house': 'apartment',
+  House: 'house', Townhouse: 'house',
+};
+/** The Quick Stay type for a unit in this kind of property, or null if it can't be a stay. */
+export const stayTypeForCategory = (category) => STAY_TYPE_BY_CATEGORY[category] || null;
+
 const propertySchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
@@ -13,7 +30,7 @@ const propertySchema = new mongoose.Schema(
     occupancyRate: { type: Number, default: 0 },
     category: {
       type: String,
-      enum: ['Luxury', 'Studio', 'Penthouse', 'Residential', 'Commercial'],
+      enum: PROPERTY_CATEGORIES,
       default: 'Residential',
     },
     featured: { type: Boolean, default: false },

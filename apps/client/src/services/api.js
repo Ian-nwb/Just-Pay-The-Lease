@@ -511,6 +511,8 @@ export const landlordApi = {
   getUtilityBills: () => api.get('/landlord/utility-bills'),
   createUtilityBill: (data) => api.post('/landlord/utility-bills', data),
   setUtilityChargeMode: (data) => api.patch('/landlord/utility-bills/charge-mode', data),
+  getUtilitySetup: (propertyId, utilityType) => api.get(`/landlord/utility-bills/setup?propertyId=${encodeURIComponent(propertyId)}&utilityType=${encodeURIComponent(utilityType)}`),
+  setUnitUtilityMode: (unitId, data) => api.patch(`/landlord/utility-bills/units/${unitId}`, data),
   adjustUtilityAllocation: (id, allocationId, data) => api.patch(`/landlord/utility-bills/${id}/allocations/${allocationId}`, data),
   postUtilityBill: (id) => api.post(`/landlord/utility-bills/${id}/post`),
   voidUtilityBill: (id, reason) => api.post(`/landlord/utility-bills/${id}/void`, { reason }),
@@ -722,6 +724,7 @@ export const notificationApi = {
   markAsRead: (id) => api.patch(`/notifications/${id}/read`),
   markAllAsRead: () => api.patch('/notifications/read-all'),
   clearAll: () => api.delete('/notifications/clear-all'),
+  clearOne: (id) => api.delete(`/notifications/${id}`),
   subscribePush: (subscription) => api.post('/notifications/subscribe', { subscription }),
 };
 

@@ -16,6 +16,9 @@ const handle = (fn, status = 200) => async (req, res) => {
 
 router.get('/', handle((id, req) => bills.listBills(id, req.query)));
 router.patch('/charge-mode', handle((id, req) => bills.setUtilityChargeMode(id, req.body)));
+// Who pays each utility, per unit: shared (split or fixed), own meter, or not billed.
+router.get('/setup', handle((id, req) => bills.getUtilitySetup(id, req.query)));
+router.patch('/units/:unitId', handle((id, req) => bills.setUnitUtilityMode(id, req.params.unitId, req.body)));
 router.post('/', handle((id, req) => bills.createDraftBill(id, req.body), 201));
 router.patch('/:id/allocations/:allocationId', handle((id, req) => bills.adjustDraftAllocation(id, req.params.id, req.params.allocationId, req.body)));
 router.post('/:id/post', handle((id, req) => bills.postBill(id, req.params.id)));

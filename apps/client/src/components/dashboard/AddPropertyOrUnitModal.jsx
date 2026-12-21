@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { PROPERTY_TYPES } from '../../utils/propertyTypes';
 import { X, Building2, Layers, DollarSign, Home, Check, AlertCircle, Plus, MapPin, Maximize2, Loader2 } from 'lucide-react';
 import { onlyDecimal, onlyDigits, handleNumericKeyDown } from '../../utils/numberSanitizers';
 import { useToast } from '../../context/ToastContext';
@@ -21,7 +22,7 @@ export const AddPropertyOrUnitModal = ({
   const [propertyName, setPropertyName] = useState('');
   const [propertyAddress, setPropertyAddress] = useState('');
   const [propertyCity, setPropertyCity] = useState('');
-  const [propertyCategory, setPropertyCategory] = useState('Luxury');
+  const [propertyCategory, setPropertyCategory] = useState('Condominium');
   const [propertyTimezone, setPropertyTimezone] = useState(defaultTimezone);
   const [renewalWindowDays, setRenewalWindowDays] = useState('60');
   const [petsAllowed, setPetsAllowed] = useState(false);
@@ -59,7 +60,7 @@ export const AddPropertyOrUnitModal = ({
       setPropertyName('');
       setPropertyAddress('');
       setPropertyCity('');
-      setPropertyCategory('Luxury');
+      setPropertyCategory('Condominium');
       setPropertyTimezone(defaultTimezone);
       setRenewalWindowDays('60');
       setPetsAllowed(false);
@@ -321,18 +322,15 @@ export const AddPropertyOrUnitModal = ({
 
               <div>
                 <label className="label">
-                  Property Category
+                  Property type
                 </label>
                 <select
                   value={propertyCategory}
                   onChange={(e) => setPropertyCategory(e.target.value)}
                   className="input w-full"
                 >
-                  <option value="Luxury">Luxury</option>
-                  <option value="Residential">Residential</option>
-                  <option value="Studio">Studio</option>
-                  <option value="Penthouse">Penthouse</option>
-                  <option value="Commercial">Commercial</option>
+                  {PROPERTY_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
+                  {!PROPERTY_TYPES.includes(propertyCategory) && <option value={propertyCategory}>{propertyCategory} (older type)</option>}
                 </select>
               </div>
             </div>

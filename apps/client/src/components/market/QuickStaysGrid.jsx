@@ -83,6 +83,8 @@ const TYPE_GROUPS = [
   { label: 'Quick Stays · per night', items: [
     { value: 'condo', label: 'Condo', hint: 'Condo units for a few nights', icon: Building2 },
     { value: 'hotel', label: 'Hotel', hint: 'Hotel rooms', icon: Hotel },
+    { value: 'apartment', label: 'Apartment', hint: 'Apartment units for a few nights', icon: Building },
+    { value: 'house', label: 'House', hint: 'Whole houses and townhouses', icon: House },
   ] },
   { label: 'Homes for rent · per month', items: [
     { value: 'home', label: 'All homes for rent', hint: 'Every vacant unit', icon: Home },
@@ -115,7 +117,7 @@ export function QuickStaysGrid() {
   const nights = nightsBetween(search.checkIn, search.checkOut);
   // all / condo / hotel show Quick Stays; home and land show rentals and land for lease.
   const kind = search.stayType;
-  const staysMode = ['all', 'condo', 'hotel'].includes(kind);
+  const staysMode = ['all', 'condo', 'hotel', 'apartment', 'house'].includes(kind);
   const homeFilters = useMemo(() => ({ q: location.trim(), homeType: search.homeType, maxRent: maxPrice }), [location, search.homeType, maxPrice]);
   const landFilters = useMemo(() => ({ q: location.trim(), zoning: search.zoning }), [location, search.zoning]);
   const parkingFilters = useMemo(() => ({ q: location.trim(), vehicle: search.vehicle, covered: search.covered, maxRate: maxPrice, v: market.parkingVersion }), [location, search.vehicle, search.covered, maxPrice, market.parkingVersion]);
