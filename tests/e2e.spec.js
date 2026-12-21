@@ -28,6 +28,9 @@ test.describe('E2E Test Suite — JPTL Property Management Platform', () => {
       await page.click('button[type="submit"]');
 
       // Expect redirect to /dashboard
+      // Tenants and landlords land on the Market after signing in; its green button opens their dashboard.
+      await expect(page).toHaveURL(/\/market/, { timeout: 8000 });
+      await page.getByRole('button', { name: 'Dashboard', exact: true }).click();
       await expect(page).toHaveURL(/.*dashboard.*/, { timeout: 8000 });
       await expect(page.getByRole('button', { name: 'Dashboard' })).toBeVisible();
     });
@@ -39,6 +42,9 @@ test.describe('E2E Test Suite — JPTL Property Management Platform', () => {
       await page.click('button[type="submit"]');
 
       // Expect redirect to /tenant
+      // Tenants and landlords land on the Market after signing in; its green button opens their dashboard.
+      await expect(page).toHaveURL(/\/market/, { timeout: 8000 });
+      await page.getByRole('button', { name: 'Dashboard', exact: true }).click();
       await expect(page).toHaveURL(/.*tenant.*/, { timeout: 8000 });
       await expect(page.locator('text=/Resident Portal|Sophia Lin|Overview|Maintenance|Payments/i').first()).toBeVisible();
     });
@@ -50,6 +56,9 @@ test.describe('E2E Test Suite — JPTL Property Management Platform', () => {
       await page.fill('#login-email', 'landlord@jptl.dev');
       await page.fill('#login-password', 'Password123!');
       await page.click('button[type="submit"]');
+      // Tenants and landlords land on the Market after signing in; its green button opens their dashboard.
+      await expect(page).toHaveURL(/\/market/, { timeout: 8000 });
+      await page.getByRole('button', { name: 'Dashboard', exact: true }).click();
       await expect(page).toHaveURL(/.*dashboard.*/, { timeout: 8000 });
     });
 
@@ -119,6 +128,9 @@ test.describe('E2E Test Suite — JPTL Property Management Platform', () => {
       await page.fill('#login-email', 'sophia@jptl.dev');
       await page.fill('#login-password', 'Password123!');
       await page.click('button[type="submit"]');
+      // Tenants and landlords land on the Market after signing in; its green button opens their dashboard.
+      await expect(page).toHaveURL(/\/market/, { timeout: 8000 });
+      await page.getByRole('button', { name: 'Dashboard', exact: true }).click();
       await expect(page).toHaveURL(/.*tenant.*/, { timeout: 8000 });
     });
 
@@ -169,6 +181,9 @@ test.describe('E2E Test Suite — JPTL Property Management Platform', () => {
       await page.fill('#login-email', 'landlord@jptl.dev');
       await page.fill('#login-password', 'Password123!');
       await page.click('button[type="submit"]');
+      // Tenants and landlords land on the Market after signing in; its green button opens their dashboard.
+      await expect(page).toHaveURL(/\/market/, { timeout: 8000 });
+      await page.getByRole('button', { name: 'Dashboard', exact: true }).click();
       await expect(page).toHaveURL(/.*dashboard.*/, { timeout: 8000 });
     });
 
@@ -205,6 +220,9 @@ test.describe('E2E Test Suite — JPTL Property Management Platform', () => {
       await page.fill('#login-email', 'sophia@jptl.dev');
       await page.fill('#login-password', 'Password123!');
       await page.click('button[type="submit"]');
+      // Tenants and landlords land on the Market after signing in; its green button opens their dashboard.
+      await expect(page).toHaveURL(/\/market/, { timeout: 8000 });
+      await page.getByRole('button', { name: 'Dashboard', exact: true }).click();
       await expect(page).toHaveURL(/.*tenant.*/, { timeout: 8000 });
 
       const leaseTab = page.locator('button:has-text("Lease"), button:has-text("Agreement")').first();
@@ -230,6 +248,9 @@ test.describe('E2E Test Suite — JPTL Property Management Platform', () => {
       await page.fill('#login-email', 'landlord@jptl.dev');
       await page.fill('#login-password', 'Password123!');
       await page.click('button[type="submit"]');
+      // Tenants and landlords land on the Market after signing in; its green button opens their dashboard.
+      await expect(page).toHaveURL(/\/market/, { timeout: 8000 });
+      await page.getByRole('button', { name: 'Dashboard', exact: true }).click();
       await expect(page).toHaveURL(/.*dashboard.*/, { timeout: 8000 });
 
       const leaseTab = page.locator('button:has-text("Leases"), button:has-text("Lease Extensions")').first();
@@ -246,6 +267,9 @@ test.describe('E2E Test Suite — JPTL Property Management Platform', () => {
       await page.fill('#login-email', 'sophia@jptl.dev');
       await page.fill('#login-password', 'Password123!');
       await page.click('button[type="submit"]');
+      // Tenants and landlords land on the Market after signing in; its green button opens their dashboard.
+      await expect(page).toHaveURL(/\/market/, { timeout: 8000 });
+      await page.getByRole('button', { name: 'Dashboard', exact: true }).click();
       await expect(page).toHaveURL(/.*tenant.*/, { timeout: 8000 });
 
       const notifBell = page.locator('button[aria-label*="notification" i], button:has([data-lucide="bell"]), button:has(svg.lucide-bell)').first();

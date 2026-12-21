@@ -133,6 +133,48 @@ export async function uploadAvatarToCloudinary(fileBuffer, originalName = 'avata
   });
 }
 
+/**
+ * Upload a Market photo (feed post, Quick Stay or inquiry chat image).
+ * Listing photos are public; chat photos use authenticated delivery (privateAsset),
+ * so read them through getPrivatePaymentAssetUrl. Large photos are capped at
+ * 2000px on the long side. Falls back to a demo URL when credentials are missing (dev / CI).
+ */
+export async function uploadMarketImageToCloudinary(fileBuffer, originalName = 'photo.jpg', { folder = 'jptl_market', privateAsset = false } = {}) {
+  const client = getCloudinaryClient();
+  const safeName = String(originalName || 'photo').replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_.-]/g, '_') || 'photo';
+  const extension = String(originalName || '').split('.').pop()?.toLowerCase() || 'jpg';
+
+  if (!client) {
+    const ts = Date.now();
+    return {
+      secure_url: `https://res.cloudinary.com/demo/image/upload/v${ts}/${folder}/${safeName}.${extension}`,
+      public_id: `${folder}/${safeName}_${ts}`,
+      bytes: fileBuffer ? fileBuffer.length : 0,
+      format: extension,
+      width: null,
+      height: null,
+      isSimulated: true,
+    };
+  }
+
+  return new Promise((resolve, reject) => {
+    client.uploader.upload_stream(
+      {
+        folder,
+        resource_type: 'image',
+        type: privateAsset ? 'authenticated' : 'upload',
+        public_id: `${Date.now()}_${safeName}`,
+        overwrite: false,
+        transformation: [{ width: 2000, height: 2000, crop: 'limit' }],
+      },
+      (error, result) => {
+        if (error) return reject(error);
+        resolve(result);
+      }
+    ).end(fileBuffer);
+  });
+}
+
 /** Upload payment assets; tenant evidence uses authenticated Cloudinary delivery. */
 export async function uploadPaymentAssetToCloudinary(fileBuffer, originalName, { privateAsset = false, folder = 'jptl_payment_assets' } = {}) {
   const client = getCloudinaryClient();

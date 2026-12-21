@@ -64,6 +64,11 @@
 - Messaging scoped to who should talk: residents reach their landlord, their building's property managers and the technicians on their tickets.
 - In-app, push and opt-in email-digest notifications; rent and lease-end reminders; resident quiet hours.
 
+**Market**
+- A public Market at `/market`: **Quick Stays** (condo and hotel short stays with Request to Book) and a **Feed** of rental, lease and sale posts. Guests browse without an account and are asked to sign in only when they save, vote, book or message.
+- Bookmarks, up/down votes and private inquiry chat (no public comments). Hosts publish posts and stays, approve or decline bookings, send photos in chat and set an auto-reply.
+- Tenants and landlords land on the Market after signing in; a green button switches to their dashboard. Details in [`docs/modules/market.md`](docs/modules/market.md).
+
 **Security and access**
 - Role- and property-scoped data on the server; staff only see their assigned buildings.
 - Separate sign-in pages for landlords/staff and residents.
@@ -192,6 +197,8 @@ npm run seed:full
 The land companies sign in at `/login` with `company@jptl.dev` and `company2@jptl.dev`.
 
 `npm run seed:minimal` creates one account per role instead. `npm run seed:land` adds only the demo land to an existing `landlord@jptl.dev` account; add `-- --replace` to delete that account's land records and start again.
+
+`npm run seed:market` (after `seed:full`) adds Market posts, Quick Stays, an inquiry thread and a pending booking, plus a hotel host (`hotel@jptl.dev`) and a Market-only tenant (`guest@jptl.dev`), both with `Password123!`.
 
 --- | --- | --- |
 | Landlord | `landlord@jptl.dev` | `/login` |

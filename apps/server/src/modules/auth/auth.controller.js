@@ -32,6 +32,16 @@ async function signupLandlord(req, res) {
   }
 }
 
+async function signupTenant(req, res) {
+  try {
+    const user = await authService.signupTenant(req.body);
+    return res.status(201).json({ success: true, user });
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({ success: false, message: err.message });
+  }
+}
+
 async function login(req, res) {
   try {
     const { ip, userAgent } = getClientDetails(req);
@@ -247,4 +257,4 @@ async function resendTwoFactorCode(req, res) {
 }
 
 export { verifyTwoFactorLogin, twoFactorStatus, twoFactorSetup, twoFactorEnable, twoFactorDisable, twoFactorEmailSetup, twoFactorEmailEnable, twoFactorEmailDisableCode, resendTwoFactorCode };
-export { signupLandlord, login, loginSuperadmin, getMe, logout, changePassword, forgotPassword, resetPassword, updateProfile, uploadAvatar, removeAvatar };
+export { signupLandlord, signupTenant, login, loginSuperadmin, getMe, logout, changePassword, forgotPassword, resetPassword, updateProfile, uploadAvatar, removeAvatar };

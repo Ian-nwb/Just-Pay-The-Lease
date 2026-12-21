@@ -38,6 +38,7 @@ import landlordStaffRoutes from './src/modules/landlord/staff/staff.routes.js';
 import staffRoutes from './src/modules/staff/staff.routes.js';
 import vehicleRoutes from './src/modules/tenant/vehicle/vehicle.routes.js';
 import workspaceMessageRoutes from './src/modules/workspace/messages.routes.js';
+import marketRoutes from './src/modules/market/market.routes.js';
 import landlordInventoryRoutes from './src/modules/landlord/inventory/inventory.routes.js';
 import tenantInventoryRoutes from './src/modules/tenant/inventory/inventory.routes.js';
 import { landlordEvictionsRouter, tenantEvictionsRouter } from './src/modules/landlord/evictions/evictions.routes.js';
@@ -148,6 +149,9 @@ app.use('/api/listings', listingRoutes);
 app.use('/api/homes', homeRoutes);
 app.use('/api/staff', staffRoutes);
 app.use('/api/workspace/messages', workspaceMessageRoutes);
+
+// Market: public feed and Quick Stays for guests; bookmarks, votes, bookings and inquiry chat for members
+app.use('/api/market', marketRoutes);
 
 // Shared notification routes (VAPID key + push subscribe)
 app.use('/api/notifications', notificationRoutes);

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { PublicLink } from '../public/PublicLink';
-import { Building2, Menu, X, Sun, Moon } from 'lucide-react';
+import { Building2, Menu, X, Sun, Moon, Store } from 'lucide-react';
 
 const LINKS = [
   ['features', 'Product'],
@@ -39,6 +39,11 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
         </button>
 
         <nav className="hidden flex-1 items-center gap-1 lg:flex" aria-label="Main">
+          {/* Market: Quick Stays and the Feed; opens /market without signing in. */}
+          <button type="button" onClick={() => onNavigate('/market')} className="btn btn-primary btn-sm mr-1">
+            <Store className="h-4 w-4" aria-hidden="true" />
+            Market
+          </button>
           <PublicLink href="/land" onNavigate={onNavigate} className="btn btn-ghost btn-sm">Find land</PublicLink>
           <PublicLink href="/homes" onNavigate={onNavigate} className="btn btn-ghost btn-sm">Find a home</PublicLink>
           {links.map(([id, label]) => (
@@ -62,6 +67,10 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
         </div>
 
         <div className="flex items-center gap-1 lg:hidden">
+          <button type="button" onClick={() => onNavigate('/market')} className="btn btn-primary btn-sm">
+            <Store className="h-4 w-4" aria-hidden="true" />
+            Market
+          </button>
           <button type="button" onClick={onToggleTheme} aria-label={themeLabel} className="btn btn-ghost btn-sm btn-icon">
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>

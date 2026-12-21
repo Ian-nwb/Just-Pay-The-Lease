@@ -14,6 +14,9 @@ test('tenant login route uses existing authentication and opens the resident por
   await page.fill('#login-password', 'SafeTestPassword123');
   await page.getByRole('button', { name: 'Sign In', exact: true }).click();
 
+  // Tenants and landlords land on the Market after signing in; its green button opens their dashboard.
+  await expect(page).toHaveURL(/\/market/, { timeout: 15000 });
+  await page.getByRole('button', { name: 'Dashboard', exact: true }).click();
   await expect(page).toHaveURL(/\/tenant(?:\/|$)/, { timeout: 15000 });
 });
 
@@ -28,6 +31,9 @@ test('tenant login still routes according to the authenticated account role', as
   await page.fill('#login-email', 'landlord@example.test');
   await page.fill('#login-password', 'SafeTestPassword123');
   await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+  // Tenants and landlords land on the Market after signing in; its green button opens their dashboard.
+  await expect(page).toHaveURL(/\/market/, { timeout: 15000 });
+  await page.getByRole('button', { name: 'Dashboard', exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard(?:\/|$)/, { timeout: 15000 });
 });
 
@@ -53,6 +59,9 @@ test('landlord dashboard summarizes persisted portfolio data without fabricated 
   await page.fill('#login-email', 'owner@example.test');
   await page.fill('#login-password', 'SafeTestPassword123');
   await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+  // Tenants and landlords land on the Market after signing in; its green button opens their dashboard.
+  await expect(page).toHaveURL(/\/market/, { timeout: 15000 });
+  await page.getByRole('button', { name: 'Dashboard', exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard(?:\/|$)/, { timeout: 15000 });
   await expect(page.getByText('Scheduled monthly rent')).toBeVisible();
   await expect(page.getByText('₱4,500.00')).toBeVisible();

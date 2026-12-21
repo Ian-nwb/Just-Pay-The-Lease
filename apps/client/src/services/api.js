@@ -232,6 +232,9 @@ export const authApi = {
     return api.post('/auth/signup', data);
   },
 
+  /** Self-service tenant account (Market). Sign in with login() afterwards. */
+  signupTenant: (data) => api.post('/auth/signup/tenant', data),
+
   getMe: async () => {
     const res = await api.get('/auth/me');
     const user = res.user || res.data?.user || res.data;

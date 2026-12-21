@@ -6,6 +6,9 @@ test.describe('Eviction notice and override flows', () => {
     await page.fill('#login-email', 'landlord@jptl.dev');
     await page.fill('#login-password', 'Password123!');
     await page.click('button[type="submit"]');
+    // Tenants and landlords land on the Market after signing in; its green button opens their dashboard.
+    await expect(page).toHaveURL(/\/market/, { timeout: 10000 });
+    await page.getByRole('button', { name: 'Dashboard', exact: true }).click();
     await expect(page).toHaveURL(/.*dashboard.*/, { timeout: 10000 });
 
     await page.getByRole('button', { name: 'Eviction Notices' }).click();
@@ -27,6 +30,9 @@ test.describe('Eviction notice and override flows', () => {
     await page.fill('#login-email', 'landlord@jptl.dev');
     await page.fill('#login-password', 'Password123!');
     await page.click('button[type="submit"]');
+    // Tenants and landlords land on the Market after signing in; its green button opens their dashboard.
+    await expect(page).toHaveURL(/\/market/, { timeout: 10000 });
+    await page.getByRole('button', { name: 'Dashboard', exact: true }).click();
     await expect(page).toHaveURL(/.*dashboard.*/, { timeout: 10000 });
 
     await page.getByRole('button', { name: 'Eviction Notices' }).click();
@@ -45,6 +51,9 @@ test.describe('Eviction notice and override flows', () => {
     await page.fill('#login-email', 'landlord@jptl.dev');
     await page.fill('#login-password', 'Password123!');
     await page.click('button[type="submit"]');
+    // Tenants and landlords land on the Market after signing in; its green button opens their dashboard.
+    await expect(page).toHaveURL(/\/market/, { timeout: 10000 });
+    await page.getByRole('button', { name: 'Dashboard', exact: true }).click();
     await expect(page).toHaveURL(/.*dashboard.*/, { timeout: 10000 });
     await page.getByRole('button', { name: 'Eviction Notices' }).click();
     await page.getByRole('button', { name: 'Issue 40-Day Notice' }).click();
@@ -72,6 +81,9 @@ test.describe('Eviction notice and override flows', () => {
     await page.fill('#login-email', 'sophia@jptl.dev');
     await page.fill('#login-password', 'Password123!');
     await page.click('button[type="submit"]');
+    // Tenants and landlords land on the Market after signing in; its green button opens their dashboard.
+    await expect(page).toHaveURL(/\/market/, { timeout: 10000 });
+    await page.getByRole('button', { name: 'Dashboard', exact: true }).click();
     await expect(page).toHaveURL(/.*tenant.*/, { timeout: 10000 });
 
     await page.getByRole('button', { name: 'Notices' }).click();

@@ -6,7 +6,8 @@ const PANEL_SWAP = { layout: { duration: 0.6, ease: [0.77, 0, 0.175, 1] } };
 import { Eye, EyeOff, AlertCircle, Loader2, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../context/AuthContext';
-import { authApi, landlordApi, tenantApi } from '../services/api';
+import { authApi } from '../services/api';
+import { MARKET_PATH, homeFor } from '../utils/roles';
 import { AuthBrandBar } from '../components/common/AuthBrandBar';
 
 export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
@@ -112,28 +113,16 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
   };
 
   const finishLogin = (res) => {
-    {
-      const userRole = res?.user?.role || res?.role;
-      const isTenant = userRole === 'tenant';
+    const userRole = res?.user?.role || res?.role;
+    // Tenants and landlords start on the Market; its green Dashboard button opens their portal.
+    const target = homeFor(userRole);
 
-      // Prefetch data immediately so it's resolving or completed when dashboard mounts
-      if (isTenant) {
-        tenantApi.prefetchPortalInit();
-      } else if (userRole === 'landlord') {
-        landlordApi.prefetchDashInit();
-      }
+    setIsSubmitting(false);
+    setIsSuccess(true);
+    setTargetPortal(target === MARKET_PATH ? 'the Market' : userRole === 'staff' ? 'the staff portal' : userRole === 'business' ? 'the Company Portal' : 'the Landlord Console');
 
-      setIsSubmitting(false);
-      setIsSuccess(true);
-      setTargetPortal(isTenant ? 'Resident Portal' : userRole === 'business' ? 'Company Portal' : 'Landlord Console');
-
-      // Navigate immediately with zero delay
-      if (isTenant) {
-        onNavigate('/tenant');
-      } else {
-        onNavigate(userRole === 'business' ? '/company' : '/dashboard');
-      }
-    }
+    // Navigate immediately with zero delay
+    onNavigate(target);
   };
 
   return (

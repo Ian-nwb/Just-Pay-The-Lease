@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Bell, Sun, Moon, LogOut, Search, CreditCard, Wrench, FileText, Megaphone, FileWarning, MessageCircle } from 'lucide-react';
+import { MarketToggleButton } from '../components/common/MarketToggleButton';
 import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -481,6 +482,9 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
               >
                 {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
+
+              {/* Green Market button, next to the profile control */}
+              <MarketToggleButton to="market" onNavigate={onNavigate} />
 
               {/* User Avatar + Unit Pill (opens MobileNavDrawer on mobile) */}
               <button

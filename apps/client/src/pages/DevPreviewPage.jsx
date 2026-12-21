@@ -20,6 +20,7 @@ const GROUPS = [
       { email: 'pm2@jptl.dev', name: 'Joaquin Villanueva', role: 'Property manager', home: '/staff' },
       { email: 'tech@jptl.dev', name: 'Ramil Tolentino', role: 'Technician', home: '/staff' },
       { email: 'tech2@jptl.dev', name: 'Arnel Pascual', role: 'Technician', home: '/staff' },
+      { email: 'hotel@jptl.dev', name: 'Marisol Cruz', role: 'Hotel host (npm run seed:market)', home: '/market' },
     ],
   },
   {
@@ -41,12 +42,14 @@ const GROUPS = [
       { email: 'miguel@jptl.dev', name: 'Miguel Aquino', role: 'IOU request pending', home: '/tenant-overview' },
       { email: 'jasmine@jptl.dev', name: 'Jasmine Flores', role: 'Electrical repair', home: '/tenant-overview' },
       { email: 'danica@jptl.dev', name: 'Danica Torres', role: 'Invited, no unit yet', home: '/tenant-overview' },
+      { email: 'guest@jptl.dev', name: 'Lia Santos', role: 'Market-only tenant (npm run seed:market)', home: '/market' },
     ],
   },
 ];
 
 const PUBLIC_PAGES = [
   ['/', 'Landing page'],
+  ['/market', 'Market (guest)'],
   ['/login', 'Landlord and staff sign in'],
   ['/tenant-login', 'Resident sign in'],
   ['/register', 'Landlord sign up'],

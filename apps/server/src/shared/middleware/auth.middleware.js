@@ -46,6 +46,37 @@ async function requireAuth(req, res, next) {
   return next();
 }
 
+/**
+ * For public routes that personalise their response when the caller is signed in
+ * (e.g. the Market feed). A missing, invalid or expired token, or an inactive
+ * account, continues as a guest instead of failing with 401.
+ */
+async function optionalAuth(req, res, next) {
+  const bearerToken = req.headers.authorization?.startsWith('Bearer ')
+    ? req.headers.authorization.split(' ')[1]
+    : null;
+  const token = bearerToken || req.cookies?.token;
+  if (!token || !process.env.JWT_SECRET) return next();
+
+  let decoded;
+  try {
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
+  } catch {
+    return next();
+  }
+
+  try {
+    const account = await User.findById(decoded.id || decoded._id).select('status role').lean();
+    if (account?.status === 'active') {
+      decoded.role = account.role;
+      req.user = decoded;
+    }
+  } catch (error) {
+    return next(error);
+  }
+  return next();
+}
+
 function requireRole(...allowedRoles) {
   return (req, res, next) => {
     if (!req.user) {
@@ -67,4 +98,4 @@ function requireStaffType(...allowedTypes) {
   };
 }
 
-export { requireAuth, requireRole, requireStaffType };
+export { requireAuth, optionalAuth, requireRole, requireStaffType };

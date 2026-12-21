@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { notificationApi, systemApi } from './services/api';
 import { DashboardSkeleton, TenantPortalSkeleton } from './components/ui/SkeletonLoader';
+import { MARKET_PATH, dashboardFor, homeFor } from './utils/roles';
 
 // Dynamic route-level code splitting via React.lazy
 const LandingPage = lazy(() => import('./pages/LandingPage').then(m => ({ default: m.LandingPage })));
@@ -21,6 +22,7 @@ const CompanyPortalPage = lazy(() => import('./pages/CompanyPortalPage').then(m 
 const TenantPortalPage = lazy(() => import('./pages/TenantPortalPage').then(m => ({ default: m.TenantPortalPage })));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage').then(m => ({ default: m.ForgotPasswordPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
+const MarketPage = lazy(() => import('./pages/MarketPage').then(m => ({ default: m.MarketPage })));
 
 // Local-only account switcher: `import.meta.env.DEV` is false in production builds, so this page is never shipped.
 const DevPreviewPage = import.meta.env.DEV ? lazy(() => import('./pages/DevPreviewPage')) : null;
@@ -146,9 +148,10 @@ export const isStaffRoute = (path) => Boolean(path && path.toLowerCase().split('
 /** Open to everyone, signed in or not. */
 const isOpenPage = (path) => /^\/(land|homes|inquiry|privacy|terms)(\/|$)/.test(path);
 
-const HOME = { tenant: '/tenant', staff: '/staff', business: '/company' };
-const homeFor = (role) => HOME[role] || '/dashboard';
 export const isCompanyRoute = (path) => Boolean(path && path.toLowerCase().split('?')[0].replace(/\/$/, '') === '/company');
+
+// The Market is public: guests browse it, tenants and landlords land on it after signing in.
+export const isMarketRoute = (path) => Boolean(path && path.toLowerCase().split('?')[0].replace(/\/$/, '') === MARKET_PATH);
 
 function RouteLoadingFallback({ currentPath }) {
   if (isTenantRoute(currentPath)) {
@@ -221,7 +224,7 @@ function AppRouter() {
     const isStaff = isStaffRoute(currentPath);
 
     if (!isAuthenticated) {
-      const publicPaths = ['/login', '/tenant-login', '/', '/register', '/forgot-password'];
+      const publicPaths = ['/login', '/tenant-login', '/', '/register', '/forgot-password', MARKET_PATH];
       const isPublic =
         publicPaths.includes(currentPath) || currentPath.startsWith('/reset-password');
       const isProtected =
@@ -236,7 +239,7 @@ function AppRouter() {
       return;
     }
 
-    // Authenticated
+    // Authenticated: tenants and landlords start on the Market; staff and superadmin on their dashboards.
     if (currentPath === '/login' || currentPath === '/tenant-login' || currentPath === '/') {
       const target = homeFor(role);
       window.history.replaceState({}, '', target);
@@ -244,7 +247,10 @@ function AppRouter() {
       return;
     }
 
-    // Companies only have their portal, and nobody else can open it.
+    // Every signed-in role can open the Market (what they can do there depends on the role).
+    if (isMarketRoute(currentPath)) return;
+
+    // Companies only have their portal (and the Market), and nobody else can open the portal.
     if ((role === 'business') !== isCompanyRoute(currentPath)) {
       window.history.replaceState({}, '', homeFor(role));
       setCurrentPath(homeFor(role));
@@ -264,7 +270,7 @@ function AppRouter() {
     }
 
     if (role !== 'staff' && isStaff) {
-      const target = role === 'tenant' ? '/tenant' : '/dashboard';
+      const target = dashboardFor(role);
       window.history.replaceState({}, '', target);
       setCurrentPath(target);
       return;
@@ -359,6 +365,7 @@ function AppRouter() {
         if (isCompanyRoute(currentPath)) return <CompanyPortalPage onNavigate={navigate} />;
         if (isStaffRoute(currentPath)) return <StaffPortalPage onNavigate={navigate} />;
         if (isLandlordRoute(currentPath)) return <DashboardPage currentPath={currentPath} onNavigate={navigate} />;
+        if (isMarketRoute(currentPath)) return <MarketPage onNavigate={navigate} />;
         if (currentPath === '/') return <LandingPage onNavigate={navigate} />;
         return <NotFoundPage onNavigate={navigate} />;
       })()}

@@ -54,6 +54,34 @@ router.post('/signup', authLimiter, authController.signupLandlord);
 
 /**
  * @swagger
+ * /api/auth/signup/tenant:
+ *   post:
+ *     summary: Self-service tenant registration (used by the Market sign-in modal)
+ *     description: Creates a tenant account not linked to any landlord. Sign in with /api/auth/login afterwards.
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [firstName, lastName, email, password]
+ *             properties:
+ *               firstName: { type: string }
+ *               lastName: { type: string }
+ *               email: { type: string }
+ *               phone: { type: string }
+ *               password: { type: string }
+ *     responses:
+ *       201:
+ *         description: Registered successfully
+ *       409:
+ *         description: Email already registered
+ */
+router.post('/signup/tenant', authLimiter, authController.signupTenant);
+
+/**
+ * @swagger
  * /api/auth/login:
  *   post:
  *     summary: Log in with email and password

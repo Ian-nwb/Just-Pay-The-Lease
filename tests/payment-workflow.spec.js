@@ -12,6 +12,9 @@ test.describe('Non-simulated rent payment review', () => {
     await page.fill('#login-email', 'sophia@jptl.dev');
     await page.fill('#login-password', 'Password123!');
     await page.locator('button[type="submit"]').click();
+    // Tenants and landlords land on the Market after signing in; its green button opens their dashboard.
+    await expect(page).toHaveURL(/\/market/, { timeout: 15000 });
+    await page.getByRole('button', { name: 'Dashboard', exact: true }).click();
     await expect(page).toHaveURL(/tenant/i, { timeout: 15000 });
     await page.getByRole('button', { name: /Pay in Advance/i }).first().click();
     const dialog = page.getByRole('dialog', { name: /Pay Rent in Advance/i });
@@ -29,6 +32,9 @@ test.describe('Non-simulated rent payment review', () => {
     await page.fill('#login-email', 'landlord@jptl.dev');
     await page.fill('#login-password', 'Password123!');
     await page.locator('button[type="submit"]').click();
+    // Tenants and landlords land on the Market after signing in; its green button opens their dashboard.
+    await expect(page).toHaveURL(/\/market/, { timeout: 15000 });
+    await page.getByRole('button', { name: 'Dashboard', exact: true }).click();
     await expect(page).toHaveURL(/dashboard/i, { timeout: 15000 });
     await page.getByRole('button', { name: 'Rent Roll' }).click();
     await page.getByRole('button', { name: 'Payment options' }).click();
@@ -50,6 +56,9 @@ test.describe('Non-simulated rent payment review', () => {
     await tenantPage.fill('#login-email', 'sophia@jptl.dev');
     await tenantPage.fill('#login-password', 'Password123!');
     await tenantPage.locator('button[type="submit"]').click();
+    // Tenants and landlords land on the Market after signing in; its green button opens their dashboard.
+    await expect(tenantPage).toHaveURL(/\/market/, { timeout: 15000 });
+    await tenantPage.getByRole('button', { name: 'Dashboard', exact: true }).click();
     await expect(tenantPage).toHaveURL(/tenant/i, { timeout: 15000 });
     await tenantPage.getByRole('button', { name: /Rent & Payments/i }).click();
     const submitButton = tenantPage.getByRole('button', { name: /Pay Rent Now/i });
@@ -68,6 +77,9 @@ test.describe('Non-simulated rent payment review', () => {
     await landlordPage.fill('#login-email', 'landlord@jptl.dev');
     await landlordPage.fill('#login-password', 'Password123!');
     await landlordPage.locator('button[type="submit"]').click();
+    // Tenants and landlords land on the Market after signing in; its green button opens their dashboard.
+    await expect(landlordPage).toHaveURL(/\/market/, { timeout: 15000 });
+    await landlordPage.getByRole('button', { name: 'Dashboard', exact: true }).click();
     await expect(landlordPage).toHaveURL(/dashboard/i, { timeout: 15000 });
     await landlordPage.getByRole('button', { name: /Rent Roll/i }).click();
     await landlordPage.getByRole('button', { name: 'Needs review' }).click();

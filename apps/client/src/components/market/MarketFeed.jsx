@@ -1,0 +1,110 @@
+import React, { useEffect, useRef } from 'react';
+import { ImagePlus, Newspaper, RefreshCw } from 'lucide-react';
+import { useMarket } from './MarketContext';
+import { MarketPostCard } from './MarketPostCard';
+import { Avatar, EmptyState, Segmented } from './MarketUI';
+
+function PostSkeleton() {
+  return (
+    <div className="card space-y-3 p-5" aria-hidden="true">
+      <div className="flex items-center gap-3">
+        <div className="h-10 w-10 animate-pulse rounded-full bg-surface-hover" />
+        <div className="space-y-2">
+          <div className="h-3 w-32 animate-pulse rounded bg-surface-hover" />
+          <div className="h-3 w-16 animate-pulse rounded bg-surface-hover" />
+        </div>
+      </div>
+      <div className="h-4 w-3/4 animate-pulse rounded bg-surface-hover" />
+      <div className="aspect-[16/10] w-full animate-pulse rounded-xl bg-surface-hover" />
+    </div>
+  );
+}
+
+/** "Share a listing…" trigger at the top of the feed; hosts only. */
+function ComposerTrigger() {
+  const market = useMarket();
+  const name = [market.user?.firstName, market.user?.lastName].filter(Boolean).join(' ');
+  return (
+    <div className="card flex items-center gap-3 p-3 sm:p-4">
+      <Avatar name={name} src={market.user?.avatarUrl} />
+      <button
+        type="button"
+        onClick={() => market.openComposer({ kind: 'post' })}
+        className="h-11 flex-1 rounded-full border border-line bg-surface-hover px-4 text-left text-sm text-ink-muted transition-colors hover:border-line-strong hover:text-ink"
+      >
+        Share a listing or update…
+      </button>
+      <button type="button" onClick={() => market.openComposer({ kind: 'post' })} className="btn btn-ghost btn-icon h-11 w-11" aria-label="Create a post with photos">
+        <ImagePlus className="h-5 w-5" />
+      </button>
+    </div>
+  );
+}
+
+export function MarketFeed() {
+  const market = useMarket();
+  const { feed } = market;
+  const sentinelRef = useRef(null);
+  const loadMoreRef = useRef(market.loadMoreFeed);
+  useEffect(() => { loadMoreRef.current = market.loadMoreFeed; });
+
+  useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node || !('IntersectionObserver' in window)) return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) loadMoreRef.current();
+    }, { rootMargin: '600px 0px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const posts = feed.items;
+  const firstLoad = feed.loading && !posts.length;
+
+  return (
+    <section aria-labelledby="market-feed-heading" className="mx-auto w-full max-w-[680px] space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 id="market-feed-heading" className="text-xl font-semibold tracking-tight text-ink-strong">Feed</h1>
+          <p className="text-sm text-ink-muted">Rentals, leases, sales and updates from hosts.</p>
+        </div>
+        <Segmented label="Sort posts" value={feed.sort} onChange={market.setFeedSort} options={[{ value: 'new', label: 'New' }, { value: 'top', label: 'Top' }]} />
+      </div>
+
+      {market.isHost && <ComposerTrigger />}
+
+      {posts.map((post) => <MarketPostCard key={post._id} post={post} />)}
+
+      {firstLoad && <><PostSkeleton /><PostSkeleton /></>}
+
+      {feed.error && (
+        <div className="card flex flex-wrap items-center justify-between gap-3 p-4" role="alert">
+          <p className="text-sm text-danger-ink">{feed.error}</p>
+          <button type="button" onClick={() => market.reloadFeed()} className="btn btn-secondary btn-sm"><RefreshCw className="h-4 w-4" /> Try again</button>
+        </div>
+      )}
+
+      {!feed.loading && !feed.error && feed.loaded && !posts.length && (
+        <div className="card">
+          <EmptyState
+            icon={Newspaper}
+            title="No posts yet"
+            action={market.isHost ? <button type="button" onClick={() => market.openComposer({ kind: 'post' })} className="btn btn-brand btn-sm">Create the first post</button> : null}
+          >
+            {market.isHost ? 'Share a listing for rent, lease or sale.' : 'Hosts haven’t posted anything yet. Check Quick Stays in the meantime.'}
+          </EmptyState>
+        </div>
+      )}
+
+      <div ref={sentinelRef} aria-hidden="true" className="h-px" />
+
+      {feed.loading && posts.length > 0 && <PostSkeleton />}
+      {feed.nextCursor && !feed.loading && !feed.error && (
+        <div className="flex justify-center">
+          <button type="button" onClick={() => market.loadMoreFeed()} className="btn btn-secondary btn-sm">Load more posts</button>
+        </div>
+      )}
+      {!feed.nextCursor && feed.loaded && posts.length > 0 && <p className="py-4 text-center text-sm text-ink-muted">You’re all caught up.</p>}
+    </section>
+  );
+}

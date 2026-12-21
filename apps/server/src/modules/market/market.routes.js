@@ -1,0 +1,87 @@
+import { Router } from 'express';
+import multer from 'multer';
+import { requireAuth, optionalAuth, requireRole } from '../../shared/middleware/auth.middleware.js';
+import { strictActionLimiter } from '../../shared/middleware/rateLimiter.middleware.js';
+import { HOST_ROLES, MEMBER_ROLES, BOOKER_ROLES, MAX_IMAGE_BYTES, IMAGE_MIME_TYPES, MarketError } from './market.shared.js';
+import { MAX_POST_PHOTOS } from './posts.service.js';
+import { MAX_STAY_PHOTOS } from './stays.service.js';
+import * as c from './market.controller.js';
+
+/**
+ * JPTL Market: public feed and Quick Stays, plus member actions.
+ * Public GETs use optionalAuth so signed-in callers get their vote/bookmark state.
+ * See docs/modules/market.md.
+ */
+const router = Router();
+
+const photoUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_IMAGE_BYTES, files: MAX_STAY_PHOTOS },
+  fileFilter: (_req, file, cb) => {
+    if (!IMAGE_MIME_TYPES.includes(file.mimetype)) return cb(new MarketError('Photos must be JPG, PNG, WebP or GIF images.', 400));
+    return cb(null, true);
+  },
+});
+
+function uploadErrorResponse(error, res) {
+  if (error instanceof multer.MulterError) {
+    if (error.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ success: false, message: 'Each photo can be up to 10 MB.' });
+    if (['LIMIT_FILE_COUNT', 'LIMIT_UNEXPECTED_FILE'].includes(error.code)) {
+      return res.status(400).json({ success: false, message: 'Too many photos, or a photo was sent in the wrong field.' });
+    }
+    return res.status(400).json({ success: false, message: error.message });
+  }
+  return res.status(error.statusCode || 400).json({ success: false, message: error.message || 'Upload failed.' });
+}
+
+const acceptPhotos = (field, max) => (req, res, next) =>
+  photoUpload.array(field, max)(req, res, (error) => (error ? uploadErrorResponse(error, res) : next()));
+const acceptPhoto = (field) => (req, res, next) =>
+  photoUpload.single(field)(req, res, (error) => (error ? uploadErrorResponse(error, res) : next()));
+
+const member = [requireAuth, requireRole(...MEMBER_ROLES)];
+const host = [requireAuth, requireRole(...HOST_ROLES)];
+const booker = [requireAuth, requireRole(...BOOKER_ROLES)];
+
+// Feed posts (no comments by design: inquiries go through private chat)
+router.get('/posts', optionalAuth, c.listPosts);
+router.get('/posts/mine', ...host, c.listMyPosts);
+router.get('/posts/:id', optionalAuth, c.getPost);
+router.post('/posts', ...host, strictActionLimiter, acceptPhotos('photos', MAX_POST_PHOTOS), c.createPost);
+router.patch('/posts/:id', ...host, acceptPhotos('photos', MAX_POST_PHOTOS), c.updatePost);
+router.delete('/posts/:id', ...host, c.deletePost);
+router.post('/posts/:id/vote', ...member, c.votePost);
+
+// Bookmarks: body { bookmarked: true | false } sets the state; an empty body toggles it.
+router.get('/bookmarks', ...member, c.listBookmarks);
+router.post('/bookmarks/stays/:stayId', ...member, c.toggleStayBookmark);
+router.post('/bookmarks/:postId', ...member, c.togglePostBookmark);
+
+// Quick Stays
+router.get('/stays', optionalAuth, c.searchStays);
+router.get('/stays/mine', ...host, c.listMyStays);
+router.get('/stays/:id', optionalAuth, c.getStay);
+router.post('/stays', ...host, strictActionLimiter, acceptPhotos('photos', MAX_STAY_PHOTOS), c.createStay);
+router.patch('/stays/:id', ...host, acceptPhotos('photos', MAX_STAY_PHOTOS), c.updateStay);
+router.delete('/stays/:id', ...host, c.archiveStay);
+// Any signed-in account reaches the service, which answers non-tenants with a 403 that explains why.
+router.post('/stays/:id/bookings', requireAuth, strictActionLimiter, c.requestBooking);
+
+// Booking requests
+router.get('/bookings/mine', ...booker, c.listMyBookings);
+router.get('/bookings/incoming', ...host, c.listIncomingBookings);
+router.patch('/bookings/:id/cancel', ...booker, c.cancelBooking);
+router.patch('/bookings/:id', ...host, c.respondToBooking);
+
+// Direct inquiry chat (text for everyone, photos for hosts; no calls)
+router.get('/chats', ...member, c.listChats);
+router.post('/chats', ...member, c.startChat);
+router.get('/chats/:id/messages', ...member, c.getMessages);
+router.post('/chats/:id/messages', ...member, acceptPhoto('image'), c.sendMessage);
+router.post('/chats/:id/read', ...member, c.markRead);
+
+// Host auto-reply
+router.get('/auto-reply', ...host, c.getAutoReply);
+router.put('/auto-reply', ...host, c.saveAutoReply);
+
+export default router;

@@ -195,6 +195,37 @@ async function signupLandlord({ firstName, middleName, lastName, email, phone, p
   return sanitizeUser(user);
 }
 
+/**
+ * Self-service tenant account for the Market (browse, save, message hosts, request stays).
+ * It isn't linked to a landlord: the tenant portal stays read-only until a landlord assigns a lease.
+ */
+async function signupTenant({ firstName, middleName, lastName, email, phone, password }) {
+  const state = await getMaintenanceState();
+  if (state.enabled) {
+    throw new AuthError(state.message || 'Platform is currently undergoing scheduled maintenance. New registrations are temporarily paused.', 503);
+  }
+
+  validateSignup({ firstName, lastName, email, phone, password });
+  const normalizedEmail = email.trim().toLowerCase();
+  if (await User.exists({ email: normalizedEmail })) {
+    throw new AuthError('Email is already registered', 409);
+  }
+
+  const user = await User.create({
+    firstName: firstName.trim(),
+    middleName: middleName?.trim() || '',
+    lastName: lastName.trim(),
+    email: normalizedEmail,
+    phone: phone?.trim() || '',
+    password,
+    role: 'tenant',
+    landlord: null,
+    tenantApprovalStatus: 'not_required',
+  });
+
+  return sanitizeUser(user);
+}
+
 async function login({ email, password, portal, client, ip = '', userAgent = '' }) {
   if (!email?.trim() || !password) {
     throw new AuthError('Email and password are required', 400);
@@ -531,4 +562,4 @@ async function removeAvatarService(userId) {
   };
 }
 
-export { signupLandlord, login, loginSuperadmin, completeTwoFactorLogin, resendTwoFactorCode, getUserById, changePasswordService, forgotPassword, resetPassword, updateProfileService, updateAvatarService, removeAvatarService, AuthError };
+export { signupLandlord, signupTenant, login, loginSuperadmin, completeTwoFactorLogin, resendTwoFactorCode, getUserById, changePasswordService, forgotPassword, resetPassword, updateProfileService, updateAvatarService, removeAvatarService, AuthError };
