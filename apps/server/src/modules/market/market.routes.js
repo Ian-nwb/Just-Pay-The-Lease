@@ -80,6 +80,9 @@ router.get('/chats/:id/messages', ...member, c.getMessages);
 router.post('/chats/:id/messages', ...member, acceptPhoto('image'), c.sendMessage);
 router.post('/chats/:id/read', ...member, c.markRead);
 
+// Location suggestions for the listing composers (Philippine cities and municipalities)
+router.get('/locations', c.listLocations);
+
 // Host auto-reply
 router.get('/auto-reply', ...host, c.getAutoReply);
 router.put('/auto-reply', ...host, c.saveAutoReply);

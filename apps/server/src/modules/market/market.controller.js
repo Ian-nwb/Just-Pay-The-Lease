@@ -1,6 +1,7 @@
 import * as posts from './posts.service.js';
 import * as stays from './stays.service.js';
 import * as chat from './chat.service.js';
+import { searchLocations } from './locations.service.js';
 
 /** Wraps a service call: { success, data } on success, { success: false, message } on error. */
 const run = (fn, status = 200) => async (req, res) => {
@@ -48,3 +49,6 @@ export const sendMessage = run((req) => chat.sendMessage(req.user, req.params.id
 export const markRead = run((req) => chat.markRead(req.user, req.params.id));
 export const getAutoReply = run((req) => chat.getAutoReply(req.user));
 export const saveAutoReply = run((req) => chat.saveAutoReply(req.user, req.body));
+
+// Location picker (PSGC cities and municipalities)
+export const listLocations = run((req) => searchLocations(req.query));

@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { useMarket } from './MarketContext';
 import { FieldError, MarketModal, ModalHeader, Segmented } from './MarketUI';
 import { PhotoPicker } from './PhotoPicker';
+import { LocationInput } from './LocationInput';
 import { AMENITIES, MAX_STAY_PHOTOS } from './marketUtils';
 import { marketApi } from '../../services/marketApi';
 
@@ -81,7 +82,7 @@ export function CreateStayModal({ stay, onClose }) {
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block sm:col-span-2">
               <span className="text-sm font-medium text-ink-strong">Location <span className="text-danger-ink">*</span></span>
-              <input value={form.location} onChange={set('location')} maxLength={160} aria-invalid={Boolean(errors.location)} placeholder="City or area, e.g. Parañaque" className={inputClass} />
+              <LocationInput value={form.location} onChange={(location) => setForm((current) => ({ ...current, location }))} invalid={Boolean(errors.location)} placeholder="Start typing a city, e.g. Parañaque" className={inputClass} />
               <FieldError>{errors.location}</FieldError>
             </label>
             <label className="block">

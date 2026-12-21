@@ -89,6 +89,7 @@ Public routes use `optionalAuth`; signed-in callers also get their own `userVote
 | POST | `/chats/:id/messages` | Participant | `{ text }`, or multipart with `image` (hosts only, up to 10 MB) |
 | POST | `/chats/:id/read` | Participant | Clears only the caller's unread count |
 | GET / PUT | `/auto-reply` | Host | `{ enabled, message }` (up to 500 characters) |
+| GET | `/locations` | Public | `?q=` (2+ characters): up to 8 Philippine cities and municipalities from the PSGC API (`psgc.gitlab.io`), cities first, accents ignored. Cached for a day; returns nothing if PSGC is down, and the field still takes typed text. Override the source with `PSGC_API_URL` |
 
 `POST /api/auth/signup/tenant` creates a Market tenant account (`firstName`, `lastName`, `email`, `password`, optional `phone`).
 
@@ -99,6 +100,7 @@ Public routes use `optionalAuth`; signed-in callers also get their own `userVote
 - **Notifications** (in-app, type `system`): new booking request (to the host), approved, declined or cancelled bookings, and a new chat message when the recipient had nothing unread in that thread (one notification per unread burst).
 - **Overlaps.** A tenant can't request overlapping dates twice for the same stay. A condo can't have two approved bookings for overlapping nights, and Quick Stays search hides condos already approved for the searched dates. Hotels list several rooms under one stay, so they aren't blocked; the host decides.
 - **Instant Book** is reserved: `bookingMode` exists on `QuickStay`, but the API accepts only `request` until payments are in place.
+- **Location picker** (`LocationInput`) on the post and stay composers suggests places as you type; picking one fills e.g. "Parañaque City, Metro Manila". Typed text such as a building or barangay is still accepted.
 - **Photos** are checked by type and size in the browser and again on the server, which checks the real file type from its first bytes.
 - **Chat polling.** The open thread refreshes every 8 seconds, otherwise the thread list every 30 seconds (60 when the panel is hidden). Polling pauses in background tabs. This keeps well inside the API's 300 requests per 15 minutes per IP.
 - **Action replay.** The pending action is kept in `sessionStorage` (`jptl_market_pending_action`) for 15 minutes, so it also survives a detour through Forgot password. Replayed bookmarks and votes set a state rather than toggling it, so a replay can't undo an earlier action.

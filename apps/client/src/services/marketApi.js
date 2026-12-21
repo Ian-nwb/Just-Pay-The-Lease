@@ -59,5 +59,8 @@ export const marketApi = {
   },
   markRead: (id) => data(api.post(`/market/chats/${id}/read`)),
   getAutoReply: () => data(api.get('/market/auto-reply')),
+
+  // Philippine cities and municipalities (PSGC) for the location picker.
+  searchLocations: (q) => data(api.get(`/market/locations${query({ q })}`)),
   saveAutoReply: (settings) => data(api.put('/market/auto-reply', settings)),
 };

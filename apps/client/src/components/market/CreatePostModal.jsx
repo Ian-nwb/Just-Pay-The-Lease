@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { useMarket } from './MarketContext';
 import { FieldError, MarketModal, ModalHeader } from './MarketUI';
 import { PhotoPicker } from './PhotoPicker';
+import { LocationInput } from './LocationInput';
 import { LISTING_TYPE_LABELS, MAX_POST_PHOTOS } from './marketUtils';
 import { marketApi } from '../../services/marketApi';
 
@@ -89,7 +90,7 @@ export function CreatePostModal({ post, onClose }) {
               </label>
               <label className="block">
                 <span className="text-xs font-medium text-ink-soft">Location</span>
-                <input value={form.location} onChange={set('location')} maxLength={160} placeholder="e.g. Banawe, QC" className={inputClass} />
+                <LocationInput value={form.location} onChange={(location) => setForm((current) => ({ ...current, location }))} placeholder="e.g. Quezon City" className={inputClass} />
               </label>
               <label className="block">
                 <span className="text-xs font-medium text-ink-soft">Size</span>
