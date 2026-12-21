@@ -251,7 +251,17 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
   };
 
   // Progress to next step or complete onboarding
+  // Hosting needs something to host: past the properties step, at least one property is required.
+  const needsProperty = step >= 2 && propertiesList.length === 0;
   const handleNextStep = async () => {
+    if (needsProperty) {
+      toast.error('Add at least one property to continue. Use “+ Add Property” above.');
+      if (step !== 2) {
+        setStep(2);
+        window.history.pushState({}, '', '/onboarding?step=2');
+      }
+      return;
+    }
     if (step < 4) {
       const nextStep = step + 1;
       setStep(nextStep);
@@ -444,14 +454,15 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
             </div>
           )}
 
+          {/* Fixed colours: this panel is always dark, so theme light/dark swaps must not touch it. */}
           {step === 4 && (
-            <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 backdrop-blur-md text-xs space-y-2">
-              <div className="flex items-center gap-2 text-emerald-400 font-bold">
+            <div className="p-4 rounded-2xl text-xs space-y-2" style={{ background: '#0B2E22', border: '1px solid #166534' }}>
+              <div className="flex items-center gap-2 font-bold" style={{ color: '#6EE7B7' }}>
                 <Check className="w-4 h-4" />
-                <span>Portal Ready for Liftoff</span>
+                <span>Ready to launch</span>
               </div>
-              <p className="text-slate-300 text-xs">
-                Your landlord account, initial tenant directory, and welcome broadcast are configured.
+              <p className="text-xs leading-relaxed" style={{ color: '#D1FAE5' }}>
+                Your plan, properties, tenants and welcome announcement are set up.
               </p>
             </div>
           )}
@@ -876,14 +887,18 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
             <div />
           )}
 
-          <button
-            type="button"
-            onClick={handleNextStep}
-            className="btn btn-brand ml-auto"
-          >
-            <span>{step === 4 ? 'Launch Landlord Dashboard' : 'Continue'}</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+          <div className="ml-auto flex items-center gap-3">
+            {needsProperty && <span className="hidden text-xs text-ink-muted sm:inline">Add a property to continue</span>}
+            <button
+              type="button"
+              onClick={handleNextStep}
+              aria-disabled={needsProperty}
+              className={`btn btn-brand ${needsProperty ? 'opacity-50' : ''}`}
+            >
+              <span>{step === 4 ? 'Launch Landlord Dashboard' : 'Continue'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
       </div>

@@ -41,15 +41,21 @@ export const TicketsTab = ({
     return () => { active = false; };
   }, [user?.role, user?.staffType]);
 
+  // A landlord can take a job themselves, as well as give it to a technician on that property.
+  const selfId = user?.role === 'landlord' ? String(user.id || user._id || '') : '';
+  const assigneesFor = (propertyId) => technicians.filter((tech) => (tech.propertyAssignments || []).some((property) => String(property._id || property) === String(propertyId)));
   const handleAssignTech = (ticketId, staffId) => {
-    const technician = technicians.find((entry) => String(entry._id || entry.id) === String(staffId));
+    const self = selfId && String(staffId) === selfId;
+    const technician = self
+      ? { _id: selfId, firstName: user.firstName, lastName: user.lastName, phone: user.phone, email: user.email }
+      : technicians.find((entry) => String(entry._id || entry.id) === String(staffId));
     if (!technician) return;
     const name = `${technician.firstName || ''} ${technician.lastName || ''}`.trim();
-    const techData = { staffId: technician._id || technician.id, name, phone: technician.phone || '', company: 'JPTL Technician', eta: '' };
+    const techData = { staffId: technician._id || technician.id, name, phone: technician.phone || '', company: self ? 'Landlord' : 'JPTL Technician', eta: '' };
     if (onAssignTechnician) {
       onAssignTechnician(ticketId, { ...techData, assignedStaff: technician });
     }
-    toast.success(`Technician ${name} assigned to ticket.`);
+    toast.success(self ? 'You’re now handling this ticket.' : `Technician ${name} assigned to ticket.`);
     setTickets((prev) =>
       prev.map((t) =>
         t.id === ticketId || t._id === ticketId
@@ -287,12 +293,13 @@ export const TicketsTab = ({
                     <select
                       value={String(t.assignedStaff?._id || t.assignedStaff || '')}
                       onChange={(event) => handleAssignTech(t.id || t._id, event.target.value)}
-                      disabled={!technicians.some((tech) => (tech.propertyAssignments || []).some((property) => String(property._id || property) === String(t.propertyId)))}
+                      disabled={!selfId && !assigneesFor(t.propertyId).length}
                       className="input input-sm max-w-48"
-                      title="Assign an active technician account assigned to this property"
+                      title="Take the job yourself, or assign a technician on this property"
                     >
-                      <option value="">{technicians.length ? 'Assign technician' : 'No active technicians'}</option>
-                      {technicians.filter((tech) => (tech.propertyAssignments || []).some((property) => String(property._id || property) === String(t.propertyId))).map((tech) => <option key={tech._id || tech.id} value={tech._id || tech.id}>{tech.firstName} {tech.lastName}</option>)}
+                      <option value="">{selfId || assigneesFor(t.propertyId).length ? 'Assign to…' : 'No active technicians'}</option>
+                      {selfId && <option value={selfId}>Me ({currentUserName})</option>}
+                      {assigneesFor(t.propertyId).map((tech) => <option key={tech._id || tech.id} value={tech._id || tech.id}>{tech.firstName} {tech.lastName}</option>)}
                     </select>
                   </div>}
 

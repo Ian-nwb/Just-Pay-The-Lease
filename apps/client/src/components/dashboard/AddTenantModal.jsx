@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, UserPlus, Mail, Building2, Copy, Check, AlertCircle, Loader2, Calendar, DollarSign, Clock, Users, CheckCircle2, Home, Sparkles, Car } from 'lucide-react';
 import { landlordApi } from '../../services/api';
 import { CountryCodeDropdown } from '../common/CountryCodeDropdown';
@@ -77,8 +77,13 @@ export const AddTenantModal = ({
   const preAddedTenants = tenants.filter((t) => t.status === 'pre_added' || !t.unitId || t.unitId === 'pre_add_unassigned');
   const otherTenants = tenants.filter((t) => t.status !== 'pre_added' && t.unitId && t.unitId !== 'pre_add_unassigned');
 
+  // Start fresh only when the window opens. The property, unit and tenant lists reload in the
+  // background (e.g. with notifications), and that must not wipe what the landlord is typing.
+  const wasOpenRef = useRef(false);
   useEffect(() => {
-    if (isOpen) {
+    const justOpened = isOpen && !wasOpenRef.current;
+    wasOpenRef.current = isOpen;
+    if (justOpened) {
       setFirstName('');
       setMiddleName('');
       setLastName('');
@@ -467,7 +472,7 @@ export const AddTenantModal = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
@@ -475,7 +480,7 @@ export const AddTenantModal = ({
       />
 
       {/* Modal Card */}
-      <div className="card-pop relative w-full max-w-lg p-6 sm:p-8 z-10 my-8">
+      <div className="card-pop relative z-10 w-full max-w-lg max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain p-5 sm:max-h-[calc(100dvh-3rem)] sm:p-6">
         
         {/* Close Button */}
         <button

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, Key, Building2, Home, Calendar, DollarSign, Clock, AlertCircle, CheckCircle2, Loader2, Car } from 'lucide-react';
 import { landlordApi } from '../../services/api';
 import { onlyDecimal, handleNumericKeyDown } from '../../utils/numberSanitizers';
@@ -43,8 +43,14 @@ export const AssignTenantModal = ({
     return date.toISOString().split('T')[0];
   };
 
+  // Fill the form when the window opens (or for a different tenant), not on every background
+  // reload of the tenant and property lists, which would wipe the landlord's edits.
+  const filledForRef = useRef('');
   useEffect(() => {
-    if (isOpen && tenant) {
+    const key = isOpen && tenant ? String(tenant.id || tenant._id || tenant.email) : '';
+    const shouldFill = key && filledForRef.current !== key;
+    filledForRef.current = key;
+    if (shouldFill) {
       setError('');
       setIsSubmitting(false);
 
@@ -289,7 +295,7 @@ export const AssignTenantModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
@@ -297,7 +303,7 @@ export const AssignTenantModal = ({
       />
 
       {/* Modal Card */}
-      <div className="card-pop relative w-full max-w-lg p-6 sm:p-8 z-10 my-8">
+      <div className="card-pop relative z-10 w-full max-w-lg max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain p-5 sm:max-h-[calc(100dvh-3rem)] sm:p-6">
         
         {/* Close Button */}
         <button

@@ -429,14 +429,18 @@ export async function assignTechnician(landlordId, ticketId, technicianData, ipA
   const property = await Property.findOne({ _id: ticket.unit.property, landlord: landlordId }).lean();
   if (!property) throw new TicketError('Access denied', 403);
 
-  const technician = await User.findOne({
-    _id: staffId,
-    landlord: landlordId,
-    role: 'staff',
-    staffType: 'technician',
-    status: 'active',
-    propertyAssignments: property._id,
-  }).select('firstName lastName email phone').lean();
+  // The landlord can take a job themselves, or give it to a technician on this property.
+  const selfAssigned = String(staffId) === String(landlordId);
+  const technician = selfAssigned
+    ? await User.findById(landlordId).select('firstName lastName email phone').lean()
+    : await User.findOne({
+      _id: staffId,
+      landlord: landlordId,
+      role: 'staff',
+      staffType: 'technician',
+      status: 'active',
+      propertyAssignments: property._id,
+    }).select('firstName lastName email phone').lean();
   if (!technician) throw new TicketError('Choose an active technician assigned to this property.', 400);
 
   const beforeState = ticket.toObject();
@@ -444,7 +448,7 @@ export async function assignTechnician(landlordId, ticketId, technicianData, ipA
   ticket.assignedTechnician = {
     name: `${technician.firstName} ${technician.lastName}`.trim(),
     phone: technician.phone || '',
-    company: 'JPTL Technician',
+    company: selfAssigned ? 'Landlord' : 'JPTL Technician',
     eta: eta || '',
     rating: 5,
   };
@@ -458,7 +462,7 @@ export async function assignTechnician(landlordId, ticketId, technicianData, ipA
     status: ticket.status,
     changedBy: landlordId,
     userRole: 'landlord',
-    note: `Assigned technician: ${ticket.assignedTechnician.name}`,
+    note: selfAssigned ? `Landlord took the job: ${ticket.assignedTechnician.name}` : `Assigned technician: ${ticket.assignedTechnician.name}`,
     timestamp: new Date(),
   });
 
@@ -473,22 +477,27 @@ export async function assignTechnician(landlordId, ticketId, technicianData, ipA
     ipAddress,
   });
 
-  createNotification({
-    userId: technician._id,
-    title: 'Maintenance ticket assigned',
-    body: `${ticket.title} at ${property.name}${ticket.unit?.label ? ` · ${ticket.unit.label}` : ''}`,
-    type: 'maintenance',
-    refModel: 'Ticket',
-    refId: ticket._id,
-  });
+  // No "you were assigned" notice to yourself.
+  if (!selfAssigned) {
+    createNotification({
+      userId: technician._id,
+      title: 'Maintenance ticket assigned',
+      body: `${ticket.title} at ${property.name}${ticket.unit?.label ? ` · ${ticket.unit.label}` : ''}`,
+      type: 'maintenance',
+      refModel: 'Ticket',
+      refId: ticket._id,
+    });
+  }
 
   // Dispatch in-app notification & push notification to the tenant
   try {
     if (ticket.tenant) {
       createNotification({
         userId: ticket.tenant,
-        title: `🔧 Technician Assigned`,
-        body: `${ticket.assignedTechnician.name} has been assigned to your maintenance request${eta ? `. ETA: ${eta}` : ''}.`,
+        title: selfAssigned ? 'Your landlord is handling it' : `🔧 Technician Assigned`,
+        body: selfAssigned
+          ? `${ticket.assignedTechnician.name} will handle your maintenance request${eta ? `. ETA: ${eta}` : ''}.`
+          : `${ticket.assignedTechnician.name} has been assigned to your maintenance request${eta ? `. ETA: ${eta}` : ''}.`,
         type: 'maintenance',
         refModel: 'Ticket',
         refId: ticket._id,
