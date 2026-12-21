@@ -7,7 +7,7 @@ export const CONTACT_EMAIL = 'inquiry@jptl.system';
 
 const COLUMNS = [
   ['Land', [['/land', 'Find land'], ['/register', 'List your land'], ['/login', 'Company sign in']]],
-  ['Homes', [['/homes', 'Find a home'], ['/login', 'Landlord and staff sign in'], ['/tenant-login', 'Resident sign in']]],
+  ['Homes', [['/homes', 'Find a home'], ['/login', 'Sign in'], ['/signup', 'Create an account']]],
   ['JPTL', [['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Service'], [`mailto:${CONTACT_EMAIL}`, 'Contact us']]],
 ];
 const GUIDES = [['finding-a-place', 'Finding a home or land'], ['landlord', 'For landlords'], ['resident', 'For residents'], ['staff', 'For staff'], ['company', 'For companies']];

@@ -50,8 +50,8 @@ const GROUPS = [
 const PUBLIC_PAGES = [
   ['/', 'Landing page'],
   ['/market', 'Market (guest)'],
-  ['/login', 'Landlord and staff sign in'],
-  ['/tenant-login', 'Resident sign in'],
+  ['/login', 'Sign in (everyone)'],
+  ['/signup', 'Sign up (renter)'],
   ['/register', 'Landlord sign up'],
   ['/forgot-password', 'Forgot password'],
 ];

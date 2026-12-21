@@ -10,9 +10,11 @@ import { authApi } from '../services/api';
 import { MARKET_PATH, homeFor } from '../utils/roles';
 import { AuthBrandBar } from '../components/common/AuthBrandBar';
 
-export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
-  const isTenantPortal = portal === 'tenant';
-  React.useEffect(() => { setApiError(null); setErrors({}); setTouched({}); }, [portal]); // eslint-disable-line react-hooks/exhaustive-deps
+/**
+ * One sign-in page for everyone: renters, residents, hosts, staff and companies. The account's
+ * role decides where they land (see homeFor). /tenant-login still opens this page, for old links.
+ */
+export const LoginPage = ({ onNavigate = () => {} }) => {
   const { theme, toggleTheme } = useTheme();
   const { login, completeTwoFactor } = useAuth();
 
@@ -84,7 +86,7 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
     setIsSubmitting(true);
 
     try {
-      const res = await login(email, password, isTenantPortal ? 'tenant' : 'landlord');
+      const res = await login(email, password);
       if (res?.twoFactorRequired) {
         setChallengeToken(res.challengeToken);
         setTwoFactorMethod(res.method || 'totp');
@@ -126,21 +128,18 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
   };
 
   return (
-    <div className={`min-h-screen w-full flex flex-col ${isTenantPortal ? 'md:flex-row-reverse' : 'md:flex-row'} bg-slate-50 dark:bg-surface-sunken text-slate-900 dark:text-slate-100 font-sans selection:bg-indigo-600/30 selection:text-indigo-300`}>
+    <div className={`min-h-screen w-full flex flex-col md:flex-row bg-slate-50 dark:bg-surface-sunken text-slate-900 dark:text-slate-100 font-sans selection:bg-indigo-600/30 selection:text-indigo-300`}>
       
       {/* LEFT PANEL: brand panel (solid navy, same mark as the landing page) */}
-      <motion.div layout transition={PANEL_SWAP} className={`w-full md:w-[45%] lg:w-[42%] min-h-[300px] md:min-h-screen bg-[#0F172A] dark:bg-surface p-6 sm:p-10 md:p-12 flex flex-col justify-between border-b md:border-b-0 ${isTenantPortal ? 'md:border-l' : 'md:border-r'} border-white/10 dark:border-line`}>
+      <motion.div layout transition={PANEL_SWAP} className={`w-full md:w-[45%] lg:w-[42%] min-h-[300px] md:min-h-screen bg-[#0F172A] dark:bg-surface p-6 sm:p-10 md:p-12 flex flex-col justify-between border-b md:border-b-0 md:border-r border-white/10 dark:border-line`}>
         <AuthBrandBar theme={theme} onToggleTheme={toggleTheme} onNavigate={onNavigate} />
 
         <div className="my-10 md:my-auto max-w-md space-y-5">
           <h1 className="text-3xl sm:text-4xl font-semibold text-white leading-[1.1] tracking-[-0.02em]">
-            {isTenantPortal ? 'Your home, rent and repairs in one place.' : 'Run your properties from one place.'}
+            Stay, rent, lease or list. One account.
           </h1>
           <ul className="space-y-2.5 text-sm text-slate-300">
-            {(isTenantPortal
-              ? ['Pay rent and upload receipts', 'Report repairs and follow the technician', 'Read and sign your lease documents']
-              : ['Rent roll, payments and income reports', 'Maintenance tickets and technician chat', 'Leases, documents and signatures']
-            ).map((item) => (
+            {['Book short stays and find homes, parking and land', 'Pay rent, report repairs and sign your lease', 'List and run your properties, staff and leases'].map((item) => (
               <li key={item} className="flex items-start gap-2.5">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                 <span>{item}</span>
@@ -165,10 +164,10 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
           {/* Header Title */}
           <div className="mb-8">
             <h2 className="title-page">
-              {isTenantPortal ? 'Resident sign in' : 'Landlord, staff and company sign in'}
+              Sign in
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5 font-sans">
-              {isTenantPortal ? 'Use the email your landlord invited you with.' : 'For landlords, their staff, and companies that lease land.'}
+              Renters, residents, hosts, staff and companies all sign in here. Residents: use the email your landlord invited you with.
             </p>
           </div>
 
@@ -315,29 +314,14 @@ export const LoginPage = ({ onNavigate = () => {}, portal = 'default' }) => {
 
         {/* Footer Note */}
         <div className="mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 text-center text-xs text-slate-600 dark:text-slate-400 space-y-2">
-          {isTenantPortal ? (
-            <div>
-              Are you a landlord or staff member?{' '}
-              <button type="button" onClick={() => onNavigate('/login')} className="btn-link">
-                Go to workspace sign in
-              </button>
-            </div>
-          ) : (
-            <>
-              <div>
-                Need a landlord account?{' '}
-                <button type="button" onClick={() => onNavigate('/register')} className="btn-link">
-                  Create one now
-                </button>
-              </div>
-              <button type="button" onClick={() => onNavigate('/tenant-login')} className="btn btn-secondary w-full">
-                I’m a resident: go to resident sign in
-              </button>
-              <div className="text-xs text-slate-400 dark:text-slate-500">
-                Resident access is granted by your landlord or property management office.
-              </div>
-            </>
-          )}
+          <div>
+            New to JPTL?{' '}
+            <button type="button" onClick={() => onNavigate('/signup')} className="btn-link">Create an account</button>
+          </div>
+          <div>
+            Want to list a property?{' '}
+            <button type="button" onClick={() => onNavigate('/register')} className="btn-link">List your property</button>
+          </div>
         </div>
 
       </motion.div>

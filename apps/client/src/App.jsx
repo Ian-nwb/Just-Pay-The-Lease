@@ -8,6 +8,7 @@ import { MARKET_PATH, dashboardFor, homeFor } from './utils/roles';
 // Dynamic route-level code splitting via React.lazy
 const LandingPage = lazy(() => import('./pages/LandingPage').then(m => ({ default: m.LandingPage })));
 const RegisterPage = lazy(() => import('./pages/RegisterPage').then(m => ({ default: m.RegisterPage })));
+const SignUpPage = lazy(() => import('./pages/SignUpPage').then(m => ({ default: m.SignUpPage })));
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage').then(m => ({ default: m.OnboardingPage })));
 const LoginPage = lazy(() => import('./pages/LoginPage').then(m => ({ default: m.LoginPage })));
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then(m => ({ default: m.DashboardPage })));
@@ -224,7 +225,7 @@ function AppRouter() {
     const isStaff = isStaffRoute(currentPath);
 
     if (!isAuthenticated) {
-      const publicPaths = ['/login', '/tenant-login', '/', '/register', '/forgot-password', MARKET_PATH];
+      const publicPaths = ['/login', '/tenant-login', '/', '/register', '/signup', '/forgot-password', MARKET_PATH];
       const isPublic =
         publicPaths.includes(currentPath) || currentPath.startsWith('/reset-password');
       const isProtected =
@@ -240,7 +241,7 @@ function AppRouter() {
     }
 
     // Authenticated: tenants and landlords start on the Market; staff and superadmin on their dashboards.
-    if (currentPath === '/login' || currentPath === '/tenant-login' || currentPath === '/') {
+    if (currentPath === '/login' || currentPath === '/tenant-login' || currentPath === '/signup' || currentPath === '/') {
       const target = homeFor(role);
       window.history.replaceState({}, '', target);
       setCurrentPath(target);
@@ -358,7 +359,9 @@ function AppRouter() {
         if (currentPath === '/privacy' || currentPath === '/terms') return <LegalPage path={currentPath} onNavigate={navigate} />;
         if (currentPath === '/register') return <RegisterPage onNavigate={navigate} />;
         if (currentPath === '/onboarding' || currentPath.startsWith('/onboarding')) return <OnboardingPage onNavigate={navigate} />;
-        if (currentPath === '/tenant-login') return <LoginPage portal="tenant" onNavigate={navigate} />;
+        if (currentPath === '/signup') return <SignUpPage onNavigate={navigate} />;
+        // One sign-in page for everyone; /tenant-login stays for links in old emails.
+        if (currentPath === '/tenant-login') return <LoginPage onNavigate={navigate} />;
         if (currentPath === '/login') return <LoginPage onNavigate={navigate} />;
         if (currentPath === '/forgot-password' || currentPath.startsWith('/reset-password')) return <ForgotPasswordPage onNavigate={navigate} />;
         if (isTenantRoute(currentPath)) return <TenantPortalPage currentPath={currentPath} onNavigate={navigate} />;

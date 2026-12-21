@@ -59,9 +59,9 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
           </button>
           {isAuthenticated ? <button type="button" onClick={() => onNavigate('/')} className="btn btn-brand btn-sm ml-1.5">Back to my account</button> : (
             <>
-              <button type="button" onClick={() => onNavigate('/tenant-login')} className="btn btn-ghost btn-sm">Resident sign in</button>
+              <button type="button" onClick={() => onNavigate('/register')} className="btn btn-ghost btn-sm">List your property</button>
               <button type="button" onClick={() => onNavigate('/login')} className="btn btn-ghost btn-sm">Sign in</button>
-              <button type="button" onClick={() => onNavigate('/register')} className="btn btn-brand btn-sm ml-1.5">List your property</button>
+              <button type="button" onClick={() => onNavigate('/signup')} className="btn btn-brand btn-sm ml-1.5">Sign up</button>
             </>
           )}
         </div>
@@ -94,9 +94,9 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
           <div className="mt-4 grid grid-cols-2 gap-2">
             {isAuthenticated ? <button type="button" onClick={() => onNavigate('/')} className="btn btn-brand col-span-2">Back to my account</button> : (
               <>
-                <button type="button" onClick={() => onNavigate('/tenant-login')} className="btn btn-secondary">Resident sign in</button>
                 <button type="button" onClick={() => onNavigate('/login')} className="btn btn-secondary">Sign in</button>
-                <button type="button" onClick={() => onNavigate('/register')} className="btn btn-brand col-span-2">List your property</button>
+                <button type="button" onClick={() => onNavigate('/signup')} className="btn btn-brand">Sign up</button>
+                <button type="button" onClick={() => onNavigate('/register')} className="btn btn-ghost col-span-2">List your property</button>
               </>
             )}
           </div>

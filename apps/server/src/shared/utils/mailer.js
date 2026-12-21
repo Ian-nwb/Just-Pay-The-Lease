@@ -56,7 +56,7 @@ export async function sendTenantWelcomeEmail({ email, name, landlordName = 'Your
         
         <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 18px; margin: 20px 0;">
           <h3 style="margin-top: 0; color: #0f172a; font-size: 16px;">🔑 Your Login Credentials:</h3>
-          <p style="margin: 6px 0;"><strong>Portal Login URL:</strong> <a href="${clientUrl}/tenant-login" style="color: #2563eb;">${clientUrl}/tenant-login</a></p>
+          <p style="margin: 6px 0;"><strong>Portal Login URL:</strong> <a href="${clientUrl}/login" style="color: #2563eb;">${clientUrl}/login</a></p>
           <p style="margin: 6px 0;"><strong>Username / Email:</strong> <code style="background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">${email}</code></p>
           <p style="margin: 6px 0;"><strong>Default Password:</strong> <code style="background: #fef08a; color: #854d0e; padding: 2px 6px; border-radius: 4px; font-weight: bold;">${password}</code></p>
         </div>
