@@ -30,6 +30,7 @@ const fromThread = (me) => (thread) => {
     place: [thread.property?.name, thread.unit?.label].filter(Boolean).join(' · '),
     preview: thread.lastMessage ? `${thread.lastMessage.mine ? 'You: ' : ''}${thread.lastMessage.body || 'Sent a file'}` : 'No messages yet',
     unread: thread.unread, at: thread.lastMessageAt,
+    hasMessages: Boolean(thread.lastMessage),
   };
 };
 const fromInquiry = (inquiry) => ({

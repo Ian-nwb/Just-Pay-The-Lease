@@ -132,7 +132,10 @@ export function WorkspaceMessagesTab() {
   const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('q') || '');
   const term = search.trim().toLowerCase();
   const open = items?.find((item) => item.key === openKey);
-  const shown = (items || []).filter((item) => matches(term, item.title, item.tag, item.place, item.preview));
+  // A conversation opened but never written in stays out of the list (it looked like a duplicate of
+  // the same person at another building), unless it's the one open right now.
+  const shown = (items || []).filter((item) => (item.kind !== 'thread' || item.hasMessages || item.key === openKey)
+    && matches(term, item.title, item.tag, item.place, item.preview));
 
   const switchList = (toPeople) => { setPicking(toPeople); setSearch(''); };
   const startWith = async (person) => {
