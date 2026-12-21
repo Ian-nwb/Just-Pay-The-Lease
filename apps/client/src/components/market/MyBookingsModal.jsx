@@ -78,6 +78,11 @@ export function MyBookingsModal({ onClose }) {
             );
           })}
         </ul>
+        <div className="mt-4 flex justify-end border-t border-line pt-4">
+          <button type="button" onClick={() => { onClose(); market.navigate('/tenant-trips'); }} className="btn btn-secondary btn-sm">
+            See all trips
+          </button>
+        </div>
       </div>
     </MarketModal>
   );

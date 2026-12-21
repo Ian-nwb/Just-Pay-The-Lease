@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayoutDashboard, CreditCard, Wrench, FileText, Megaphone, Settings, LogOut, ChevronLeft, ChevronRight, FileCheck, FileWarning, ClipboardList, MessageCircle } from 'lucide-react';
+import { LayoutDashboard, CreditCard, Wrench, FileText, Megaphone, Settings, LogOut, ChevronLeft, ChevronRight, FileCheck, FileWarning, ClipboardList, MessageCircle, Luggage } from 'lucide-react';
 import { HelpLink } from '../common/HelpLink';
 import { AppBrand } from '../common/AppBrand';
 import { UnreadCount } from '../common/UnreadCount';
@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { key: 'notices', label: 'Notices', icon: FileWarning },
   { key: 'inventory', label: 'Unit Inventory', icon: ClipboardList },
   { key: 'messages', label: 'Messages', icon: MessageCircle },
+  { key: 'trips', label: 'My trips', icon: Luggage },
 ];
 
 const BOTTOM_ITEMS = [

@@ -43,6 +43,7 @@ import { landlordApi } from '../services/api';
 import { DashboardSkeleton } from '../components/ui/SkeletonLoader';
 import { shortRef, humanize } from '../utils/ref';
 import { AppBrand } from '../components/common/AppBrand';
+import { StayBookings } from '../components/stays/StayBookings';
 
 const LANDLORD_VIEW_ROUTES = {
   overview: '/dashboard',
@@ -61,6 +62,7 @@ const LANDLORD_VIEW_ROUTES = {
   staff: '/dashboard-staff',
   inventory: '/dashboard-inventory',
   messages: '/dashboard-messages',
+  guests: '/dashboard-guests',
 };
 
 function getViewFromPath(pathname) {
@@ -80,6 +82,7 @@ function getViewFromPath(pathname) {
   if (clean === '/dashboard-staff' || clean === '/dashboard/staff') return 'staff';
   if (clean === '/dashboard-inventory' || clean === '/dashboard/inventory') return 'inventory';
   if (clean === '/dashboard-messages' || clean === '/dashboard/messages') return 'messages';
+  if (clean === '/dashboard-guests' || clean === '/dashboard/guests') return 'guests';
   if (clean === '/dashboard-overview' || clean === '/dashboard/overview' || clean === '/landlord-overview' || clean === '/landlord/overview' || clean === '/dashboard' || clean === '/landlord') return 'overview';
   return 'overview';
 }
@@ -1590,6 +1593,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
               {activeView === 'staff' && <StaffManagementTab />}
               {activeView === 'inventory' && <InventoryTab />}
               {activeView === 'messages' && <WorkspaceMessagesTab />}
+              {activeView === 'guests' && <StayBookings mode="host" onNavigate={onNavigate} />}
             </div>
           )}
 
@@ -1729,6 +1733,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
           { key: 'lease-extensions', label: 'Lease Extensions', icon: CalendarClock },
           { key: 'eviction-notices', label: 'Eviction Notices', icon: ShieldAlert },
           { key: 'inventory', label: 'Unit Inventory', icon: FileCheck },
+          { key: 'guests', label: 'Guests (Quick Stays)', icon: CalendarClock },
           { key: 'staff', label: 'Staff', icon: Users },
           { key: 'settings', label: 'Console Settings', icon: Settings },
         ]}

@@ -26,7 +26,8 @@ import { RightNotificationSidebar } from '../components/dashboard/RightNotificat
 import { MobileNavBar } from '../components/common/MobileNavBar';
 import { MobileNavDrawer } from '../components/common/MobileNavDrawer';
 import { ConfirmationModal } from '../components/common/ConfirmationModal';
-import { FileCheck, LayoutDashboard, Settings } from 'lucide-react';
+import { FileCheck, LayoutDashboard, Settings, Luggage } from 'lucide-react';
+import { StayBookings } from '../components/stays/StayBookings';
 import { TenantPortalSkeleton } from '../components/ui/SkeletonLoader';
 import { AppBrand } from '../components/common/AppBrand';
 
@@ -70,6 +71,7 @@ const TENANT_TAB_ROUTES = {
   notices: '/tenant-notices',
   inventory: '/tenant-inventory',
   messages: '/tenant-messages',
+  trips: '/tenant-trips',
   settings: '/tenant-settings',
 };
 
@@ -82,6 +84,7 @@ function getTabFromPath(pathname) {
   if (clean === '/tenant-documents' || clean === '/tenant/documents') return 'documents';
   if (clean === '/tenant-notices' || clean === '/tenant/notices') return 'notices';
   if (clean === '/tenant-inventory' || clean === '/tenant/inventory') return 'inventory';
+  if (clean === '/tenant-trips' || clean === '/tenant/trips') return 'trips';
   if (clean === '/tenant-messages' || clean === '/tenant/messages') return 'messages';
   if (clean === '/tenant-settings' || clean === '/tenant/settings') return 'settings';
   if (clean === '/tenant-overview' || clean === '/tenant/overview' || clean === '/tenant') return 'overview';
@@ -611,6 +614,7 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
               )}
 
               {activeTab === 'inventory' && <TenantInventoryTab />}
+              {activeTab === 'trips' && <StayBookings mode="guest" onNavigate={onNavigate} />}
               {activeTab === 'messages' && <WorkspaceMessagesTab />}
 
               {activeTab === 'settings' && (
@@ -710,6 +714,7 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
           { key: 'notices', label: 'Notices', icon: FileWarning },
           { key: 'inventory', label: 'Unit Inventory', icon: FileCheck },
           { key: 'messages', label: 'Messages', icon: MessageCircle, badge: unreadMessages || undefined },
+          { key: 'trips', label: 'My trips', icon: Luggage },
           { key: 'settings', label: 'Account & Settings', icon: Settings },
         ]}
         activeKey={activeTab}
