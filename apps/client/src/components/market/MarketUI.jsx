@@ -249,7 +249,7 @@ export function EmptyState({ icon: Icon, title, children, action }) {
 /** Two or three options in a pill track (Bookmarks | My Listings, New | Top, Condo | Hotel). */
 export function Segmented({ options, value, onChange, label, size = 'sm' }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-full border border-line bg-surface-hover p-0.5">
+    <div role="radiogroup" aria-label={label} className="inline-flex shrink-0 rounded-full border border-line bg-surface-hover p-0.5">
       {options.map((option) => {
         const active = option.value === value;
         return (
@@ -259,7 +259,7 @@ export function Segmented({ options, value, onChange, label, size = 'sm' }) {
             role="radio"
             aria-checked={active}
             onClick={() => onChange(option.value)}
-            className={`rounded-full font-medium transition-colors ${size === 'sm' ? 'px-3 py-1 text-xs' : 'px-4 py-1.5 text-sm'} ${active ? 'bg-surface text-ink-strong shadow-[var(--shadow-card)]' : 'text-ink-muted hover:text-ink-strong'}`}
+            className={`whitespace-nowrap rounded-full font-medium transition-colors ${size === 'sm' ? 'px-3 py-1 text-xs' : 'px-4 py-1.5 text-sm'} ${active ? 'bg-surface text-ink-strong shadow-[var(--shadow-card)]' : 'text-ink-muted hover:text-ink-strong'}`}
           >
             {option.label}
           </button>

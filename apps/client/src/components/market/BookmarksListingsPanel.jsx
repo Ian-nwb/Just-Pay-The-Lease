@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowBigUp, Bookmark, BookmarkX, Building2, Car, Hotel, LogIn, Newspaper, Plus } from 'lucide-react';
+import { ArrowBigUp, Bookmark, BookmarkX, Building2, Car, ChevronDown, Hotel, LogIn, Newspaper, Plus } from 'lucide-react';
 import { useMarket } from './MarketContext';
 import { EmptyState, Segmented, Spinner } from './MarketUI';
 import { LISTING_TYPE_LABELS, STAY_TYPE_LABELS, formatCompact, formatDate } from './marketUtils';
@@ -134,6 +135,75 @@ function ListingsView() {
   );
 }
 
+const NEW_ITEMS = [
+  { kind: 'post', label: 'Feed post', hint: 'Share a listing or update', icon: Newspaper },
+  { kind: 'stay', label: 'Quick Stay', hint: 'Condo or hotel by the night', icon: Hotel },
+  { kind: 'parking', label: 'Parking space', hint: 'A slot for rent by the month', icon: Car },
+];
+
+/** One "New" button instead of three: the panel is too narrow for them side by side. */
+function NewListingMenu({ onPick }) {
+  const [rect, setRect] = useState(null);
+  const buttonRef = useRef(null);
+  const menuRef = useRef(null);
+  const open = Boolean(rect);
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (event) => { if (!menuRef.current?.contains(event.target) && !buttonRef.current?.contains(event.target)) setRect(null); };
+    const onKey = (event) => { if (event.key === 'Escape') { setRect(null); buttonRef.current?.focus(); } };
+    const reposition = () => setRect(null);
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('resize', reposition);
+    window.addEventListener('scroll', reposition, true);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', reposition);
+      window.removeEventListener('scroll', reposition, true);
+    };
+  }, [open]);
+  return (
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => setRect(open ? null : buttonRef.current.getBoundingClientRect())}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="btn btn-secondary btn-sm h-9 shrink-0 gap-1 rounded-full px-3"
+      >
+        <Plus className="h-4 w-4" aria-hidden="true" /> New <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+      </button>
+      {open && createPortal(
+        <div
+          ref={menuRef}
+          role="menu"
+          className="card-pop market-pop fixed z-[90] w-60 py-1"
+          style={{ top: rect.bottom + 6, left: Math.max(8, rect.right - 240) }}
+        >
+          {NEW_ITEMS.map(({ kind, label, hint, icon: Icon }) => (
+            <button
+              key={kind}
+              type="button"
+              role="menuitem"
+              onClick={() => { setRect(null); onPick(kind); }}
+              className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-sm text-ink hover:bg-surface-hover"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-sunken text-ink-muted"><Icon className="h-4 w-4" aria-hidden="true" /></span>
+              <span className="min-w-0">
+                <span className="block">{label}</span>
+                <span className="block truncate text-xs text-ink-muted">{hint}</span>
+              </span>
+            </button>
+          ))}
+        </div>,
+        document.body,
+      )}
+    </>
+  );
+}
+
 export function BookmarksListingsPanel({ className = '' }) {
   const market = useMarket();
   const [view, setView] = useState('bookmarks');
@@ -149,11 +219,7 @@ export function BookmarksListingsPanel({ className = '' }) {
             <h2 id="market-saved-heading" className={listingsOnly ? 'font-semibold text-ink-strong' : 'sr-only'}>{listingsOnly ? 'Landlord’s listings' : showingListings ? 'My Listings' : 'Bookmarks'}</h2>
             {!listingsOnly && <Segmented label="Show" value={view} onChange={setView} options={[{ value: 'bookmarks', label: 'Bookmarks' }, { value: 'listings', label: 'My Listings' }]} />}
             {showingListings && (
-              <div className="flex gap-1">
-                <button type="button" onClick={() => market.openComposer({ kind: 'post' })} className="btn btn-ghost btn-sm h-9 px-2" title="New feed post"><Plus className="h-4 w-4" /> Post</button>
-                <button type="button" onClick={() => market.openComposer({ kind: 'stay' })} className="btn btn-ghost btn-sm h-9 px-2" title="New Quick Stay"><Plus className="h-4 w-4" /> Stay</button>
-                <button type="button" onClick={() => market.openComposer({ kind: 'parking' })} className="btn btn-ghost btn-sm h-9 px-2" title="New parking space"><Plus className="h-4 w-4" /> Parking</button>
-              </div>
+              <NewListingMenu onPick={(kind) => market.openComposer({ kind })} />
             )}
           </>
         ) : (

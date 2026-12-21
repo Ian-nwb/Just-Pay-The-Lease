@@ -242,6 +242,12 @@ export const authApi = {
     if (res.user) tokenStorage.setUser(res.user);
     return res;
   },
+  stopHosting: async () => {
+    const res = await api.post('/auth/stop-hosting');
+    if (res.token) tokenStorage.setToken(res.token);
+    if (res.user) tokenStorage.setUser(res.user);
+    return res;
+  },
   startHosting: async () => {
     const res = await api.post('/auth/start-hosting');
     if (res.token) tokenStorage.setToken(res.token);

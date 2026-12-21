@@ -88,6 +88,14 @@ export const AuthProvider = ({ children }) => {
     return res.user;
   };
 
+  /** Leaves an unfinished host setup: the account goes back to what it was. */
+  const stopHosting = async () => {
+    const res = await authApi.stopHosting();
+    setUser(res.user);
+    setToken(res.token);
+    return res.user;
+  };
+
   const logout = async () => {
     await authApi.logout();
     setUser(null);
@@ -113,6 +121,7 @@ export const AuthProvider = ({ children }) => {
     signup,
     switchRole,
     startHosting,
+    stopHosting,
     logout,
     updateUser,
   };

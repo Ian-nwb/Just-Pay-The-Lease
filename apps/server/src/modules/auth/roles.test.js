@@ -73,6 +73,19 @@ describe('Multi-role accounts', () => {
     expect(after.roles).toEqual(expect.arrayContaining(['tenant', 'landlord']));
   });
 
+  it('lets a renter cancel an unfinished host setup', async () => {
+    const renterEmail = 'roles-cancel@example.test';
+    await request(app).post('/api/auth/signup/tenant').send({ firstName: 'Cora', lastName: 'Lim', email: renterEmail, password: PASSWORD });
+    const renter = await login(renterEmail);
+    const hosting = await request(app).post('/api/auth/start-hosting').set(auth(renter.token));
+    expect(hosting.body.user.hostingPending).toBe(true);
+    expect((await request(app).post('/api/landlord/onboarding/plan').set(auth(hosting.body.token)).send({ plan: 'pro' })).status).toBe(402);
+    const back = await request(app).post('/api/auth/stop-hosting').set(auth(hosting.body.token));
+    expect(back.status).toBe(200);
+    expect(back.body.user.roles).toEqual(['tenant']);
+    expect(back.body.user.role).toBe('tenant');
+  });
+
   it('keeps staff single-role', async () => {
     const pm = await login('roles-pm@example.test');
     expect((await request(app).post('/api/auth/start-hosting').set(auth(pm.token))).status).toBe(403);

@@ -28,7 +28,11 @@ const currentSpace = (path = window.location.pathname) => {
 export function useSpaces() {
   const { user } = useAuth();
   const roles = user?.roles?.length ? user.roles : [user?.role].filter(Boolean);
-  const spaces = SPACES.filter((space) => !space.role || roles.includes(space.role));
+  const spaces = SPACES.filter((space) => !space.role || roles.includes(space.role))
+    // Hosting that hasn't been set up yet leads back to setup instead of the dashboard.
+    .map((space) => (space.key === 'hosting' && user?.hostingPending
+      ? { ...space, label: 'Finish hosting setup', hint: 'Add your first property, or cancel', path: '/onboarding' }
+      : space));
   const canStartHosting = roles.length > 0 && roles.every((role) => COMBINABLE.includes(role)) && !roles.includes('landlord');
   return { roles, spaces, canStartHosting };
 }
@@ -59,7 +63,7 @@ export function SpaceList({ onNavigate, onDone = () => {} }) {
     try {
       await startHosting();
       onDone();
-      toast.success('Hosting is on. Add your first property to get started.');
+      toast.success('Let’s set up hosting. It’s free on Starter, and you can cancel before you finish.');
       onNavigate('/onboarding');
     } catch (error) {
       toast.error(error.message || 'Could not start hosting.');

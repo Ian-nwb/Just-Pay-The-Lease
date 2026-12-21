@@ -7,17 +7,17 @@ import Announcement from '../../../shared/models/announcements.model.js';
 import AuditLog from '../../../shared/models/auditLog.model.js';
 import { sendTenantWelcomeEmail } from '../../../shared/utils/mailer.js';
 import { assertCanAddToLandlordPlan, assertPlanCapacity, getLandlordPlanUsage } from '../../../shared/services/planEntitlements.service.js';
-import { billingEnforced } from '../../../shared/services/paymongo/subscription.service.js';
 
 /**
- * With PayMongo subscriptions live, Professional comes only from a paid subscription
- * (set by webhook). Choosing a plan here can then only move to Starter or keep the
- * plan already paid for. Without billing configured, plan choice works as before.
+ * A landlord can never give themselves a paid plan. Professional is turned on only after
+ * payment: by the subscription webhook once online payments are live, or by a superadmin
+ * after a manual payment. Choosing a plan here can only move to Starter or keep the plan
+ * already paid for.
  */
+const PAID_PLAN_MESSAGE = 'Professional turns on after payment. Start on Starter for now; you can upgrade later.';
 function resolveSelectablePlan(requested, currentPlan) {
-  if (!billingEnforced()) return requested;
   if (requested === 'starter' || requested === currentPlan) return requested;
-  throw new OnboardingError('Upgrade to Professional from Settings → Payments & Payouts. The plan turns on once payment is confirmed.', 402);
+  throw new OnboardingError(PAID_PLAN_MESSAGE, 402);
 }
 
 class OnboardingError extends Error {
@@ -371,7 +371,8 @@ async function completeFullOnboarding(landlordId, payload, ipAddress = '') {
 
   // 1. Update Portfolio Plan and Mark Onboarding Completed
   const requestedPlan = VALID_PLANS.includes(String(plan).toLowerCase()) ? String(plan).toLowerCase() : 'starter';
-  const selectedPlan = billingEnforced() && requestedPlan !== (landlord.plan || 'starter') ? 'starter' : requestedPlan;
+  // Never upgrades: an unpaid request for a higher plan finishes setup on Starter.
+  const selectedPlan = requestedPlan === 'starter' || requestedPlan === (landlord.plan || 'starter') ? requestedPlan : 'starter';
   const existingUsage = await getLandlordPlanUsage(landlordId);
   const validProperties = properties.filter((prop) => prop?.name?.trim() && prop?.address?.trim());
   const validUnits = units.filter((unit) => unit?.label?.trim() && unit.monthlyRent !== undefined && (unit.propertyId || unit.propertyTempId || validProperties.length > 0));
@@ -384,6 +385,7 @@ async function completeFullOnboarding(landlordId, payload, ipAddress = '') {
   });
   landlord.plan = selectedPlan;
   landlord.onboardingCompleted = true;
+  landlord.hostingPending = false;
   await landlord.save();
 
   // 2. Map of temporary/input IDs to database ObjectIds

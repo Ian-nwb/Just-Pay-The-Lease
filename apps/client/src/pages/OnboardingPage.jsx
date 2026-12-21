@@ -10,15 +10,30 @@ import { AuthBrandBar } from '../components/common/AuthBrandBar';
 
 export const OnboardingPage = ({ onNavigate = () => {} }) => {
   const { theme, toggleTheme } = useTheme();
-  const { user } = useAuth();
+  const { user, stopHosting } = useAuth();
+  const [leaving, setLeaving] = useState(false);
+  // Leaves an unfinished host setup started from "List your property": hosting comes off the account.
+  const cancelHosting = async () => {
+    setLeaving(true);
+    try {
+      await stopHosting();
+      sessionStorage.removeItem('jptl_custom_properties');
+      onNavigate('/market');
+    } catch (error) {
+      window.alert(error.message || 'Could not cancel hosting setup.');
+      setLeaving(false);
+    }
+  };
 
   // Read URL query parameter for current step (1 to 4)
   const queryParams = new URLSearchParams(window.location.search);
   const initialStep = parseInt(queryParams.get('step') || '1', 10);
   const [step, setStep] = useState(initialStep);
 
-  // Step 1: Default selected tier to 'pro' (the RECOMMENDED tier)
-  const [selectedTier, setSelectedTier] = useState('pro');
+  // Step 1: everyone starts on Starter. Professional is paid, so it can only be chosen by an
+  // account that already has it; the server refuses to grant it without payment.
+  const hasPro = user?.plan === 'pro';
+  const [selectedTier, setSelectedTier] = useState(hasPro ? 'pro' : 'starter');
 
   // Properties & Units State (strictly real created/live items, no mock units for new users)
   const [propertiesList, setPropertiesList] = useState(() => {
@@ -352,7 +367,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
                 <span className="text-indigo-400 capitalize">{selectedTier} Tier</span>
               </div>
               <p className="text-slate-300 text-xs leading-relaxed">
-                {selectedTier === 'pro' && 'Includes up to 25 properties, automated rent collection, & real-time analytics.'}
+                {selectedTier === 'pro' && 'Up to 10 properties and 20 units, with rent payment tracking and review.'}
                 {selectedTier === 'starter' && 'Includes up to 3 properties & tenant self-service portal.'}
                 {selectedTier === 'enterprise' && 'Includes unlimited properties, custom API integrations, & SLA onboarding.'}
               </p>
@@ -455,6 +470,12 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
         {step === 1 && (
           <p className="mb-6 rounded-lg border border-line bg-surface-sunken px-4 py-3 text-sm">
             Only leasing out land? These steps are for homes. <button type="button" onClick={() => onNavigate('/dashboard-land')} className="btn-link">Go straight to Land</button>
+            {user?.hostingPending && (
+              <>
+                {' '}Changed your mind?{' '}
+                <button type="button" onClick={cancelHosting} disabled={leaving} className="btn-link">{leaving ? 'Cancelling…' : 'Cancel hosting setup'}</button>
+              </>
+            )}
           </p>
         )}
         {step === 1 && (
@@ -489,17 +510,18 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
 
               {/* Professional Tier (₱500/mo) */}
               <div
-                onClick={() => setSelectedTier('pro')}
-                className={`p-6 rounded-3xl border cursor-pointer transition-all flex flex-col justify-between ${
+                onClick={() => hasPro && setSelectedTier('pro')}
+                aria-disabled={!hasPro}
+                className={`p-6 rounded-3xl border transition-all flex flex-col justify-between ${hasPro ? 'cursor-pointer' : 'cursor-not-allowed opacity-75'} ${
                   selectedTier === 'pro'
                     ? 'bg-slate-900 text-white border-indigo-500 ring-2 ring-indigo-500/50 shadow-xl'
-                    : 'bg-white dark:bg-surface-hover text-slate-900 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400'
+                    : `bg-white dark:bg-surface-hover text-slate-900 dark:text-slate-200 border-slate-200 dark:border-slate-800 ${hasPro ? 'hover:border-indigo-400' : ''}`
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <span className="font-mono text-xs font-bold tracking-wider uppercase text-orange-400">
-                      RECOMMENDED
+                      {hasPro ? 'Your plan' : 'Paid plan'}
                     </span>
                     <span className="w-2 h-2 rounded-full bg-orange-500" />
                   </div>
@@ -509,7 +531,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-6">Up to 10 properties and 20 units total, with rent payment tracking and review.</p>
                 </div>
                 <div className={`py-2 px-3 rounded-xl text-xs font-semibold text-center transition-all ${selectedTier === 'pro' ? 'bg-brand text-brand-ink shadow-md' : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400'}`}>
-                  {selectedTier === 'pro' ? 'Selected' : 'Select Pro'}
+                  {!hasPro ? 'Upgrade after setup' : selectedTier === 'pro' ? 'Selected' : 'Select Pro'}
                 </div>
               </div>
 
@@ -541,7 +563,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-300 text-center">
-              You can upgrade to a premium tier at any time from your billing settings.
+              Professional turns on after payment, so everyone starts on Starter. You can upgrade later.
             </p>
           </div>
         )}

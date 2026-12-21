@@ -53,6 +53,17 @@ async function switchRole(req, res) {
   }
 }
 
+/** POST /auth/stop-hosting: leaves an unfinished host setup and drops the landlord role. */
+async function stopHosting(req, res) {
+  try {
+    const { ip, userAgent } = getClientDetails(req);
+    const { user, token } = await authService.stopHosting(req.user.id || req.user._id, { ip, userAgent });
+    return res.status(200).json({ success: true, user, token });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({ success: false, message: err.message });
+  }
+}
+
 /** POST /auth/start-hosting: adds the landlord role to this account and switches to it. */
 async function startHosting(req, res) {
   try {
@@ -275,4 +286,4 @@ async function resendTwoFactorCode(req, res) {
 }
 
 export { verifyTwoFactorLogin, twoFactorStatus, twoFactorSetup, twoFactorEnable, twoFactorDisable, twoFactorEmailSetup, twoFactorEmailEnable, twoFactorEmailDisableCode, resendTwoFactorCode };
-export { signupLandlord, signupTenant, switchRole, startHosting, login, loginSuperadmin, getMe, logout, changePassword, forgotPassword, resetPassword, updateProfile, uploadAvatar, removeAvatar };
+export { signupLandlord, signupTenant, switchRole, startHosting, stopHosting, login, loginSuperadmin, getMe, logout, changePassword, forgotPassword, resetPassword, updateProfile, uploadAvatar, removeAvatar };

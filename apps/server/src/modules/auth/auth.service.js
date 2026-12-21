@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import User, { COMBINABLE_ROLES, rolesOf } from '../../shared/models/user.model.js';
+import Property from '../../shared/models/property.model.js';
 import { recordLoginSession } from '../../shared/services/sessionMonitor.service.js';
 import { getMaintenanceState } from '../../shared/services/systemState.service.js';
 import { sendPasswordResetEmail } from '../../shared/services/email.service.js';
@@ -97,6 +98,8 @@ function sanitizeUser(user, activeRole = user.role) {
     role: rolesOf(user).includes(activeRole) ? activeRole : user.role,
     roles: rolesOf(user),
     mainRole: user.role,
+    hostingPending: Boolean(user.hostingPending),
+    plan: rolesOf(user).includes('landlord') ? (user.plan || 'starter') : undefined,
     landlordId: user.role === 'staff' ? user.landlord : undefined,
     staffType: user.role === 'staff' ? (user.staffType || 'property_manager') : undefined,
     propertyAssignments: user.role === 'staff' ? (user.propertyAssignments || []) : undefined,
@@ -420,10 +423,26 @@ async function startHosting(userId, meta = {}) {
   if (!user || user.status !== 'active') throw new AuthError('Authentication failed.', 401);
   if (!rolesOf(user).every((r) => COMBINABLE_ROLES.includes(r))) throw new AuthError('Staff and admin accounts can’t host. Sign up with a separate email.', 403);
   if (!rolesOf(user).includes('landlord')) {
+    // Hosting starts as a setup in progress: it shows as a full space only once setup is done.
     user.roles = [...rolesOf(user), 'landlord'];
+    user.hostingPending = true;
+    user.onboardingCompleted = false;
     await user.save();
   }
   return issueSession(user, { ...meta, role: 'landlord' });
+}
+
+/** Leaves an unfinished host setup: drops the landlord role again, as long as nothing was created. */
+async function stopHosting(userId, meta = {}) {
+  const user = await User.findById(userId);
+  if (!user || user.status !== 'active') throw new AuthError('Authentication failed.', 401);
+  if (!user.hostingPending) throw new AuthError('Hosting is already set up on this account.', 409);
+  if (user.role === 'landlord') throw new AuthError('This account was made for hosting, so hosting can’t be removed.', 409);
+  if (await Property.exists({ landlord: user._id })) throw new AuthError('You’ve already added a property. Finish setup, or delete the property first.', 409);
+  user.roles = rolesOf(user).filter((r) => r !== 'landlord');
+  user.hostingPending = false;
+  await user.save();
+  return issueSession(user, { ...meta, role: user.role });
 }
 
 /**
@@ -591,4 +610,4 @@ async function removeAvatarService(userId, activeRole) {
   };
 }
 
-export { signupLandlord, signupTenant, switchRole, startHosting, login, loginSuperadmin, completeTwoFactorLogin, resendTwoFactorCode, getUserById, changePasswordService, forgotPassword, resetPassword, updateProfileService, updateAvatarService, removeAvatarService, AuthError };
+export { signupLandlord, signupTenant, switchRole, startHosting, stopHosting, login, loginSuperadmin, completeTwoFactorLogin, resendTwoFactorCode, getUserById, changePasswordService, forgotPassword, resetPassword, updateProfileService, updateAvatarService, removeAvatarService, AuthError };

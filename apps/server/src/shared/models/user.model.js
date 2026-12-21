@@ -51,6 +51,9 @@ const userSchema = new Schema(
     plan: { type: String, enum: ['starter', 'pro', 'enterprise'], default: 'starter' },
     documentExpirationReminderDays: { type: Number, enum: [15, 30, 60], default: 30 },
     onboardingCompleted: { type: Boolean, default: false },
+    // Started "List your property" but hasn't finished host setup: Hosting stays hidden, and
+    // the person can cancel to drop the landlord role again.
+    hostingPending: { type: Boolean, default: false },
     landlord: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     staffType: { type: String, enum: ['property_manager', 'technician'], default: 'property_manager' },
     propertyAssignments: [{ type: Schema.Types.ObjectId, ref: 'Property' }],

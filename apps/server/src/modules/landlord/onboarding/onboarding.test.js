@@ -50,17 +50,24 @@ describe('Landlord Onboarding Module API (/api/landlord/onboarding)', () => {
     expect(res.body.data.onboardingCompleted).toBe(false);
   });
 
-  it('POST /api/landlord/onboarding/plan - should select portfolio plan tier', async () => {
+  it('POST /api/landlord/onboarding/plan - refuses to give an unpaid account Professional', async () => {
     const res = await request(app)
       .post('/api/landlord/onboarding/plan')
       .set('Cookie', [`token=${landlordToken}`])
-      .send({
-        plan: 'pro',
-      });
+      .send({ plan: 'pro' });
+
+    expect(res.status).toBe(402);
+  });
+
+  it('POST /api/landlord/onboarding/plan - keeps Starter', async () => {
+    const res = await request(app)
+      .post('/api/landlord/onboarding/plan')
+      .set('Cookie', [`token=${landlordToken}`])
+      .send({ plan: 'starter' });
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.data.plan).toBe('pro');
+    expect(res.body.data.plan).toBe('starter');
   });
 
   it('POST /api/landlord/onboarding/properties - should create initial property during onboarding', async () => {

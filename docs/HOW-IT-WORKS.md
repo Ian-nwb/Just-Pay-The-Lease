@@ -21,7 +21,7 @@ One person can be several things at once on the same account:
 
 - **Signing in** takes you to your main role: the Market for renters, residents and landlords, the Company portal for companies, the Staff portal for staff.
 - **Switch to…** (in the account menu on the Market, or the **Switch** button in each portal header) moves between Market, My home, Hosting and Company. It shows only the roles your account has.
-- **List your property** in that menu adds hosting to your account and starts host onboarding.
+- **List your property** in that menu starts setting up hosting on your account. Until you finish setup, the menu shows "Finish hosting setup", and you can cancel it from the setup page. Everyone starts on the free Starter plan; Professional turns on only after payment.
 - **Becoming a resident:** when a landlord adds you with an email that already has an account, that account is linked instead of creating a new one. You keep your password and get a notice in the app.
 - **Leaving a lease:** when a landlord removes you as a resident, your own account stays; only the link to that landlord is removed.
 - **Staff and admin accounts** are separate: they can't hold other roles.
