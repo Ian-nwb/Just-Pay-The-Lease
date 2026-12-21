@@ -41,6 +41,16 @@ function ComposerTrigger() {
   );
 }
 
+/** What the current sort shows; For you says when it is still learning. */
+function feedSubtitle(feed, market) {
+  if (feed.sort === 'new') return 'Newest posts first.';
+  if (feed.sort === 'top') return 'Most upvoted first.';
+  if (!feed.loaded || feed.personalized) return 'Picked for you from what you save, vote on, open and ask about.';
+  return market.isMember
+    ? 'Popular posts for now. Save, vote on or open posts and this becomes yours.'
+    : 'Popular posts. Sign in and the feed learns what you like.';
+}
+
 export function MarketFeed() {
   const market = useMarket();
   const { feed } = market;
@@ -66,9 +76,9 @@ export function MarketFeed() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 id="market-feed-heading" className="text-xl font-semibold tracking-tight text-ink-strong">Feed</h1>
-          <p className="text-sm text-ink-muted">Rentals, leases, sales and updates from hosts.</p>
+          <p className="text-sm text-ink-muted">{feedSubtitle(feed, market)}</p>
         </div>
-        <Segmented label="Sort posts" value={feed.sort} onChange={market.setFeedSort} options={[{ value: 'new', label: 'New' }, { value: 'top', label: 'Top' }]} />
+        <Segmented label="Sort posts" value={feed.sort} onChange={market.setFeedSort} options={[{ value: 'foryou', label: 'For you' }, { value: 'new', label: 'New' }, { value: 'top', label: 'Top' }]} />
       </div>
 
       {market.isHost && <ComposerTrigger />}

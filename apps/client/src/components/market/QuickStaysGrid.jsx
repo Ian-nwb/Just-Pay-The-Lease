@@ -104,6 +104,12 @@ export function QuickStaysGrid() {
   const today = manilaToday();
 
   const location = useDebounce(search.location, 350);
+  // A place a member settles on (not each keystroke) teaches their For you feed.
+  const settledPlace = useDebounce(search.location, 1500).trim();
+  useEffect(() => {
+    if (!market.isMember || settledPlace.length < 3) return;
+    marketApi.recordActivity({ kind: 'search', query: settledPlace }).catch(() => {});
+  }, [settledPlace, market.isMember]);
   const minPrice = useDebounce(search.minPrice, 400);
   const maxPrice = useDebounce(search.maxPrice, 400);
   const nights = nightsBetween(search.checkIn, search.checkOut);

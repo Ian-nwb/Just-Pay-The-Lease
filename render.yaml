@@ -64,6 +64,31 @@ services:
         generateValue: true
       - key: CRON_SECRET
         generateValue: true
+      # For you feed ranking (jptl-feed below). The URL is jptl-feed's public URL,
+      # e.g. https://jptl-feed.onrender.com; leave it empty to use the built-in trending order.
+      - key: FEED_SERVICE_URL
+        sync: false
+      - key: FEED_SERVICE_TOKEN
+        fromService:
+          type: web
+          name: jptl-feed
+          envVarKey: FEED_SERVICE_TOKEN
+
+  # ── For you feed ranker (Python, FastAPI) ─────────────────────────────────
+  # Only the API calls it. If it is asleep or down, the API serves a trending order.
+  - type: web
+    name: jptl-feed
+    runtime: python
+    plan: free
+    rootDir: apps/feed
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn feed.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: FEED_SERVICE_TOKEN
+        generateValue: true
 
   # ── Landlord, staff & resident web app (static) ───────────────────────────
   - type: web

@@ -137,3 +137,12 @@ Public routes use `optionalAuth`; signed-in callers also get their own `userVote
 - `cd apps/server && npm run seed:full && npm run seed:market`. New accounts (password `Password123!`): `hotel@jptl.dev` (hotel host) and `guest@jptl.dev` (Market tenant). `landlord@jptl.dev` gets the posts, condo stays and an auto-reply. Demo photos use the client's `/images/property-*.jpg`.
 - API tests: `apps/server/src/modules/market/market.test.js` (in-memory MongoDB). They cover role limits, tenant-only booking, the 10 MB photo limit, the unread invariant, vote counters and tenant sign-up.
 - Browser tests: `tests/market.spec.js`. They need the seeded API and client.
+
+
+## For you feed
+
+`GET /api/market/posts` defaults to `sort=foryou`; `new` and `top` are unchanged. For you is ranked by the Python service in `apps/feed` (see its README) from the viewer's bookmarks, votes, messages, booking requests, opened posts and searched places.
+
+- The API side is `forYou.service.js`. It builds the profile, caches each viewer's order for 15 minutes so the cursor (`{ r, o }`) pages without repeats, and falls back to a trending order when `FEED_SERVICE_URL` is unset or the service fails (1.5 s timeout).
+- `POST /api/market/activity { kind: 'search', query }` records a place a member searched. Opening a post (`GET /posts/:id`) records a view. Both are kept 120 days (`MarketActivity`, TTL index).
+- Each item carries `reason` (text or null) and the page carries `personalized`.

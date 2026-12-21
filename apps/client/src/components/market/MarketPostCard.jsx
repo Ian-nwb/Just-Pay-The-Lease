@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowBigDown, ArrowBigUp, Bookmark, BookmarkCheck, EyeOff, MapPin, MessageCircle, MoreHorizontal, Pencil, Phone, Ruler, Trash2 } from 'lucide-react';
+import { ArrowBigDown, ArrowBigUp, Bookmark, BookmarkCheck, EyeOff, MapPin, MessageCircle, MoreHorizontal, Pencil, Phone, Ruler, Sparkles, Trash2 } from 'lucide-react';
 import { useMarket } from './MarketContext';
 import { Avatar, PhotoCarousel } from './MarketUI';
 import { LISTING_TYPE_LABELS, formatCompact, formatRelative } from './marketUtils';
@@ -146,7 +146,16 @@ export function MarketPostCard({ post }) {
             {post.author?.name}
             {post.author?.company && <span className="font-normal text-ink-muted"> · {post.author.company}</span>}
           </p>
-          <p className="text-xs text-ink-muted"><time dateTime={post.createdAt}>{formatRelative(post.createdAt)}</time></p>
+          <p className="flex min-w-0 items-center gap-1 text-xs text-ink-muted">
+            <time dateTime={post.createdAt} className="shrink-0">{formatRelative(post.createdAt)}</time>
+            {post.reason && (
+              <>
+                <span aria-hidden="true">·</span>
+                <Sparkles className="h-3 w-3 shrink-0 text-cta-fill" aria-hidden="true" />
+                <span className="truncate">{post.reason}</span>
+              </>
+            )}
+          </p>
         </div>
         {post.listingType && <span className="badge badge-info mt-1 shrink-0">{LISTING_TYPE_LABELS[post.listingType]}</span>}
         <OverflowMenu label={`More options for ${post.title}`} items={postMenuItems(market, post)} />

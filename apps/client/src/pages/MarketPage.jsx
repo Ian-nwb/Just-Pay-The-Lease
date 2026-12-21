@@ -197,7 +197,7 @@ export function MarketPage({ onNavigate = () => {} }) {
   }, [isHost]);
 
   /* ── Feed ─────────────────────────────────────────────────────────────── */
-  const [feed, setFeed] = useState({ items: [], nextCursor: null, loading: false, error: '', sort: 'new', loaded: false });
+  const [feed, setFeed] = useState({ items: [], nextCursor: null, loading: false, error: '', sort: 'foryou', personalized: false, loaded: false });
   const feedRef = useRef(feed);
   useEffect(() => { feedRef.current = feed; });
   const feedRequestRef = useRef(0);
@@ -221,6 +221,7 @@ export function MarketPage({ onNavigate = () => {} }) {
         ...state,
         items: reset ? visible : [...state.items, ...visible.filter((post) => !state.items.some((existing) => existing._id === post._id))],
         nextCursor: page?.nextCursor || null,
+        personalized: reset ? Boolean(page?.personalized) : state.personalized,
         loading: false,
         loaded: true,
       }));

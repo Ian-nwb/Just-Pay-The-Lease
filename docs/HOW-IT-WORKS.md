@@ -37,7 +37,13 @@ The Market (`/market`) is open to everyone, signed in or not.
 - **Parking** (per month): car, motorcycle and SUV/van slots. A slot disappears once the host marks it rented.
 - **Land for lease** (per month): parcels for businesses.
 
-**Feed** has posts from hosts about rentals, leases and sales, with up/down votes and no public comments.
+**Feed** has posts from hosts about rentals, leases and sales, with up/down votes and no public comments. It has three orders:
+
+- **For you** (default): every member gets their own order, learned from what they bookmark, vote on, message about, book, open and search for, mixed with fresh and popular posts. Each post says why it's there, e.g. "Because you looked at Legaspi Village". Signed-out visitors and new members see popular posts until they have activity. Posts you already saved or voted on move down, and one host can't fill the top.
+- **New**: newest first, the same for everyone.
+- **Top**: most upvoted first, the same for everyone.
+
+The For you order comes from a separate Python service (`apps/feed`). If it's unavailable, the feed shows popular posts instead of failing.
 
 **What you can do:**
 

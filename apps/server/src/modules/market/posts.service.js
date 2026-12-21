@@ -11,6 +11,7 @@ import {
   parseJsonArray, storeListingPhotos, mergeMedia, serializeMedia, encodeCursor, decodeCursor,
   newestFirstAfter, pageLimit,
 } from './market.shared.js';
+import { forYouPage, recordActivity } from './forYou.service.js';
 
 const FEED_PAGE_SIZE = 10;
 export const MAX_POST_PHOTOS = 6;
@@ -67,11 +68,24 @@ async function decoratePosts(posts, viewer) {
     }));
 }
 
-/** Public feed. sort=new (default) or top. Cursor pagination; nextCursor is null on the last page. */
+const FEED_SORTS = ['foryou', 'new', 'top'];
+
+/**
+ * Public feed. sort=foryou (default: a personal order, see forYou.service.js), new or top.
+ * Cursor pagination; nextCursor is null on the last page.
+ */
 export async function listFeed(viewer, query = {}) {
-  const sort = query.sort === 'top' ? 'top' : 'new';
+  const sort = FEED_SORTS.includes(query.sort) ? query.sort : 'foryou';
   const limit = pageLimit(query.limit, FEED_PAGE_SIZE, 30);
   const cursor = decodeCursor(query.cursor);
+
+  if (sort === 'foryou') {
+    const { page, next, personalized } = await forYouPage(viewer, cursor, limit);
+    const reasons = new Map(page.map(({ post, reason }) => [String(post._id), reason]));
+    const items = (await decoratePosts(page.map(({ post }) => post), viewer))
+      .map((item) => ({ ...item, reason: reasonText(reasons.get(String(item._id)), item) }));
+    return { items, nextCursor: next ? encodeCursor(next) : null, sort, personalized };
+  }
   const filter = { status: 'active' };
 
   if (sort === 'top') {
@@ -100,12 +114,33 @@ export async function listFeed(viewer, query = {}) {
   return { items: await decoratePosts(page, viewer), nextCursor, sort };
 }
 
+const LISTING_TYPE_REASON = { renting: 'rentals', leasing: 'leases', selling: 'properties for sale' };
+
+/** Why a post is in someone's For you feed, in words, e.g. "Because you looked at Makati". */
+function reasonText(reason, post) {
+  if (!reason) return null;
+  if (reason.kind === 'location') {
+    // Name the part of the address that matched, e.g. "Legaspi Village" rather than "legaspi".
+    const word = String(reason.value || '').toLowerCase();
+    const part = [post.location, post.title].join(', ').split(/[,·|-]/).map((p) => p.trim()).find((p) => p.toLowerCase().includes(word));
+    return `Because you looked at ${part && part.length <= 40 ? part : word.charAt(0).toUpperCase() + word.slice(1)}`;
+  }
+  if (reason.kind === 'listingType' && LISTING_TYPE_REASON[reason.value]) return `Because you browse ${LISTING_TYPE_REASON[reason.value]}`;
+  if (reason.kind === 'author') return `More from ${post.author?.name || 'a host you like'}`;
+  if (reason.kind === 'trending') return 'Popular on the Market';
+  return null;
+}
+
+export { recordActivity };
+
 export async function getPost(viewer, postId) {
   const id = assertId(postId, 'post ID');
   const post = await MarketPost.findOne({ _id: id, status: 'active' }).lean();
   if (!post) throw new MarketError('This post is no longer available.', 404);
   const [decorated] = await decoratePosts([post], viewer);
   if (!decorated) throw new MarketError('This post is no longer available.', 404);
+  // Opening a post teaches the member's For you feed; it never blocks or fails the page.
+  if (isMember(viewer)) recordActivity(viewer, { kind: 'view', postId: id }).catch(() => {});
   return decorated;
 }
 

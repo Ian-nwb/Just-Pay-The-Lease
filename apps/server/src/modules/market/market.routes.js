@@ -53,6 +53,8 @@ const booker = [requireAuth, requireRole(...BOOKER_ROLES)];
 router.get('/posts', optionalAuth, c.listPosts);
 router.get('/posts/mine', ...host, c.listMyPosts);
 router.get('/posts/:id', optionalAuth, c.getPost);
+// Places a member searches, for their For you feed. Guests are ignored.
+router.post('/activity', optionalAuth, c.recordActivity);
 router.post('/posts', ...host, strictActionLimiter, acceptPhotos('photos', MAX_POST_PHOTOS), c.createPost);
 router.patch('/posts/:id', ...host, acceptPhotos('photos', MAX_POST_PHOTOS), c.updatePost);
 router.delete('/posts/:id', ...host, c.deletePost);

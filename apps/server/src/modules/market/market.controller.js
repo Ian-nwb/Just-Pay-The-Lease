@@ -18,6 +18,7 @@ const run = (fn, status = 200) => async (req, res) => {
 // Feed posts
 export const listPosts = run((req) => posts.listFeed(req.user, req.query));
 export const getPost = run((req) => posts.getPost(req.user, req.params.id));
+export const recordActivity = run((req) => posts.recordActivity(req.user, req.body));
 export const listMyPosts = run((req) => posts.listMyPosts(req.user));
 export const createPost = run((req) => posts.createPost(req.user, req.body, req.files || []), 201);
 export const updatePost = run((req) => posts.updatePost(req.user, req.params.id, req.body, req.files || []));

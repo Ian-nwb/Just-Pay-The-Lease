@@ -18,6 +18,7 @@ export const marketApi = {
   // Feed posts
   listPosts: ({ cursor, sort } = {}) => data(api.get(`/market/posts${query({ cursor, sort })}`)),
   getPost: (id) => data(api.get(`/market/posts/${id}`)),
+  recordActivity: (body) => data(api.post('/market/activity', body)),
   listMyPosts: () => data(api.get('/market/posts/mine')),
   createPost: (formData) => data(api.post('/market/posts', formData)),
   updatePost: (id, formData) => data(api.patch(`/market/posts/${id}`, formData)),
