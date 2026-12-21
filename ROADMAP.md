@@ -1,6 +1,8 @@
 # Roadmap
 
-What's next for JPTL. None of these is set up yet.
+What's next for JPTL. Part one is building work; part two is the business work that doesn't need code. None of it is done yet.
+
+# Part one: product (code)
 
 ## 1. Google sign-in
 
@@ -35,4 +37,63 @@ Today only workspace Messages and home inquiries update live. The landlord dashb
 - [ ] **Valkey (Redis) pub/sub** so events reach people on any server once the API runs on more than one instance. Settings: `VALKEY_URL` on the API. Without it, one instance works as today.
 - [ ] **Replace the 3-second compliance query** with the same signal.
 - [ ] Phone notifications when the app is closed stay on web push (already set up).
+
+## 4. Stopping fake accounts
+
+Today anyone can sign up with any email, even one they don't own. Email verification is enough for now; add the rest only if fake accounts become a problem.
+
+- [ ] **Email verification:** after sign-up, JPTL emails a link (or a 6-digit code) that expires in 24 hours. Until the email is confirmed, the account can browse the Market but can't message, book, post or list. A banner offers **Resend email**.
+- [ ] **Hosts too:** "List your property" and landlord sign-up need a confirmed email before a listing goes public.
+- [ ] **Existing accounts:** mark current accounts as confirmed, so nobody is locked out.
+- [ ] **Limits:** at most a few sign-ups and resend emails per IP and per email each hour (the rate limiter is already in place).
+- [ ] **Later, if needed:** a phone number check by SMS code for hosts, and the "Verified host" badge from Part two.
+- [ ] **Settings:** uses the email settings already in the API (`SMTP_*`); no new keys.
+
+# Part two: business (non-code)
+
+What turns the product into a business people trust and pay for. Roughly in order: the first three decide whether you can launch at all; the rest decide whether you grow.
+
+## 1. Get paid
+
+- [ ] Open the payment provider account now (PayMongo or Stripe, see Part one, section 2). Business approval can take weeks.
+- [ ] Until online payment works, keep manual payment and have a superadmin turn on Professional.
+
+## 2. Trust and safety
+
+- [ ] **Verified hosts:** owners upload an ID and proof of ownership or authority to rent; a superadmin approves them for a "Verified" badge.
+- [ ] **Reviews:** guests rate the stay and the host after checkout, and hosts rate guests.
+- [ ] **Report a listing:** a button on every listing, reviewed by a superadmin.
+
+## 3. Legal basics
+
+- [ ] Terms of Service and Privacy Policy reviewed by a lawyer.
+- [ ] Data Privacy Act: register with the National Privacy Commission and name a Data Protection Officer. JPTL holds IDs, leases and payment receipts.
+- [ ] Register the business (DTI or SEC, then BIR) so JPTL can issue official receipts for subscriptions.
+
+## 4. Production readiness
+
+- [ ] A separate production database with daily backups, kept apart from the demo data.
+- [ ] Error alerts (for example Sentry's free plan).
+- [ ] Run the full test suites before launch.
+- [ ] Move Render off the free plan, which sleeps after 15 minutes, before real users arrive.
+
+## 5. Know your numbers
+
+- [ ] Track sign-ups, listings created, booking requests and approvals, and hosts who upgrade.
+- [ ] Use a simple analytics tool from day one (PostHog or Plausible).
+
+## 6. Pick one first market
+
+- [ ] Start with one group and place, for example landlords and condo hosts in Metro Manila.
+- [ ] Onboard 10 to 20 real landlords by hand, watch where they get stuck, and fix that before marketing widely.
+
+## 7. Get found
+
+- [ ] Listing pages that show well on Google and when shared (titles, descriptions, preview images).
+- [ ] A Facebook page, and posts in local rental groups that link back to JPTL listings.
+
+## 8. Support
+
+- [ ] A support email or Messenger page that someone answers every day.
+- [ ] Point people to the user guides (already in the app under Help).
 
