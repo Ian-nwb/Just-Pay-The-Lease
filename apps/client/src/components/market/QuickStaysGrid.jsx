@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { BedSingle, Building, Building2, CalendarCheck, DoorOpen, Home, Hotel, House, LandPlot, LayoutGrid, Minus, Plus, RefreshCw, Search, SlidersHorizontal, Warehouse, X } from 'lucide-react';
+import { BedSingle, Building, Building2, CalendarCheck, DoorOpen, Home, Hotel, House, LandPlot, LayoutGrid, Minus, Plus, RefreshCw, Search, SlidersHorizontal, SquareParking, Warehouse, X } from 'lucide-react';
 import { useMarket } from './MarketContext';
 import { QuickStayCard, QuickStayCardSkeleton } from './QuickStayCard';
 import { EmptyState } from './MarketUI';
@@ -93,6 +93,7 @@ const TYPE_GROUPS = [
     { value: 'home:studio', label: 'Studio', icon: BedSingle },
     { value: 'home:room', label: 'Room', icon: DoorOpen },
   ] },
+  { label: 'Parking · per month', items: [{ value: 'parking', label: 'Parking spaces', hint: 'Car and motorcycle slots', icon: SquareParking }] },
   { label: 'Land · per month', items: [{ value: 'land', label: 'Land for lease', hint: 'Parcels for businesses', icon: LandPlot }] },
 ];
 
@@ -111,6 +112,7 @@ export function QuickStaysGrid() {
   const staysMode = ['all', 'condo', 'hotel'].includes(kind);
   const homeFilters = useMemo(() => ({ q: location.trim(), homeType: search.homeType, maxRent: maxPrice }), [location, search.homeType, maxPrice]);
   const landFilters = useMemo(() => ({ q: location.trim(), zoning: search.zoning }), [location, search.zoning]);
+  const parkingFilters = useMemo(() => ({ q: location.trim(), vehicle: search.vehicle, covered: search.covered, maxRate: maxPrice, v: market.parkingVersion }), [location, search.vehicle, search.covered, maxPrice, market.parkingVersion]);
   const params = useMemo(() => ({
     location: location.trim(),
     checkIn: nights ? search.checkIn : '',
@@ -181,8 +183,9 @@ export function QuickStaysGrid() {
           <h1 id="market-stays-heading" className="text-xl font-semibold tracking-tight text-ink-strong">Stays &amp; Rentals</h1>
           <p className="text-sm text-ink-muted">
             {kind === 'home' ? 'Vacant homes and units for monthly rent, straight from their landlords.'
+              : kind === 'parking' ? 'Car and motorcycle slots for rent by the month.'
               : kind === 'land' ? 'Land parcels for lease to businesses.'
-                : 'Condos and hotel rooms for a few nights, homes for rent and land for lease.'}
+                : 'Condos and hotel rooms for a few nights, homes, parking and land for rent.'}
           </p>
         </div>
         <div className="flex gap-2">
@@ -192,8 +195,8 @@ export function QuickStaysGrid() {
             </button>
           )}
           {market.isHost && (
-            <button type="button" onClick={() => market.openComposer({ kind: 'stay' })} className="btn btn-brand btn-sm h-9">
-              <Plus className="h-4 w-4" /> List a stay
+            <button type="button" onClick={() => market.openComposer({ kind: kind === 'parking' ? 'parking' : 'stay' })} className="btn btn-brand btn-sm h-9">
+              <Plus className="h-4 w-4" /> {kind === 'parking' ? 'List parking' : 'List a stay'}
             </button>
           )}
         </div>
@@ -216,7 +219,7 @@ export function QuickStaysGrid() {
               type="search"
               value={search.location}
               onChange={(event) => update({ location: event.target.value })}
-              placeholder={kind === 'home' || kind === 'land' ? 'City or area' : 'City, building or hotel'}
+              placeholder={['home', 'land', 'parking'].includes(kind) ? 'City or area' : 'City, building or hotel'}
               className="h-7 w-full !border-0 !bg-transparent p-0 text-sm !shadow-none focus:!shadow-none"
               aria-label="Where: city, building or hotel"
             />
@@ -253,7 +256,17 @@ export function QuickStaysGrid() {
               ? update({ stayType: 'home', homeType: value.slice(5) })
               : update({ stayType: value, homeType: '' }))}
           />
-          {kind !== 'land' && <PriceFilter minPrice={kind === 'home' ? '' : search.minPrice} maxPrice={search.maxPrice} onChange={update} per={kind === 'home' ? 'month' : 'night'} showMin={kind !== 'home'} />}
+          {kind !== 'land' && <PriceFilter minPrice={kind === 'home' ? '' : search.minPrice} maxPrice={search.maxPrice} onChange={update} per={['home', 'parking'].includes(kind) ? 'month' : 'night'} showMin={!['home', 'parking'].includes(kind)} />}
+          {kind === 'parking' && [['car', 'Car'], ['motorcycle', 'Motorcycle'], ['suv_van', 'SUV / van'], ['covered', 'Covered only']].map(([value, label]) => {
+            const active = value === 'covered' ? search.covered === 'true' : search.vehicle === value;
+            return (
+              <button key={value} type="button" aria-pressed={active}
+                onClick={() => update(value === 'covered' ? { covered: active ? '' : 'true' } : { vehicle: active ? '' : value })}
+                className={`inline-flex h-9 items-center rounded-full border px-3.5 text-sm transition-colors ${active ? 'border-ink-strong bg-ink-strong text-surface' : 'border-line bg-surface text-ink hover:border-line-strong'}`}>
+                {label}
+              </button>
+            );
+          })}
           {kind === 'land' && Object.entries(ZONING).map(([value, label]) => (
             <button key={value} type="button" aria-pressed={search.zoning === value} onClick={() => update({ zoning: search.zoning === value ? '' : value })}
               className={`inline-flex h-9 items-center rounded-full border px-3.5 text-sm transition-colors ${search.zoning === value ? 'border-ink-strong bg-ink-strong text-surface' : 'border-line bg-surface text-ink hover:border-line-strong'}`}>
@@ -323,6 +336,7 @@ export function QuickStaysGrid() {
       )}
 
       {(kind === 'all' || kind === 'home') && <PlaceResults kind="home" filters={homeFilters} preview={kind === 'all'} onSeeAll={() => update({ stayType: 'home' })} />}
+      {(kind === 'all' || kind === 'parking') && <PlaceResults kind="parking" filters={parkingFilters} preview={kind === 'all'} onSeeAll={() => update({ stayType: 'parking' })} />}
       {(kind === 'all' || kind === 'land') && <PlaceResults kind="land" filters={landFilters} preview={kind === 'all'} onSeeAll={() => update({ stayType: 'land' })} />}
     </section>
   );

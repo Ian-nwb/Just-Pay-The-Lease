@@ -2,7 +2,7 @@ import React from 'react';
 import { Bookmark, BookmarkCheck } from 'lucide-react';
 import { useMarket } from './MarketContext';
 import { PhotoCarousel } from './MarketUI';
-import { HOME_TYPE_LABELS, formatPeso, formatSqm, homeSpecs } from './marketUtils';
+import { HOME_TYPE_LABELS, formatPeso, formatSqm, homeSpecs, parkingSpecs } from './marketUtils';
 import { ZONING } from '../land/landFormat';
 
 /** Public listings give photo URLs as strings; the carousel takes { url }. */
@@ -17,7 +17,7 @@ export function landPrice(land) {
 function PlaceCard({ kind, item, badge, title, line2, price, note }) {
   const market = useMarket();
   const bookmarked = market.isBookmarked(kind, item.id);
-  const open = () => (kind === 'home' ? market.openHome(item) : market.openLand(item));
+  const open = () => ({ home: market.openHome, land: market.openLand, parking: market.openParking }[kind])(item);
   const titleId = `market-${kind}-${item.id}`;
   return (
     <article className="group relative" aria-labelledby={titleId}>
@@ -73,6 +73,22 @@ export function LandCard({ land }) {
       line2={[formatSqm(land.areaSqm), ZONING[land.zoning]].filter(Boolean).join(' • ')}
       price={price.main}
       note={price.note}
+    />
+  );
+}
+
+/** A parking slot for rent by the month. Leaves the Market once the host marks it rented. */
+export function ParkingCard({ space }) {
+  const item = { ...space, id: space._id, headline: space.title, photos: (space.media || []).map((photo) => photo.url), listedBy: space.host?.company || space.host?.name };
+  return (
+    <PlaceCard
+      kind="parking"
+      item={item}
+      badge="Parking"
+      title={<>{space.title} <span className="font-normal text-ink-muted">• {space.location}</span></>}
+      line2={parkingSpecs(space)}
+      price={<>{formatPeso(space.monthlyRate)} <span className="font-normal text-ink">/ month</span></>}
+      note={space.status === 'rented' ? 'Rented' : item.listedBy}
     />
   );
 }

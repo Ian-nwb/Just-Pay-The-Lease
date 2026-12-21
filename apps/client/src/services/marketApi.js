@@ -27,7 +27,7 @@ export const marketApi = {
   // Bookmarks: pass true/false to set the state, or leave it out to toggle.
   listBookmarks: () => data(api.get('/market/bookmarks')),
   setBookmark: (targetType, id, bookmarked) => data(api.post(
-    ({ stay: `/market/bookmarks/stays/${id}`, home: `/market/bookmarks/homes/${id}`, land: `/market/bookmarks/land/${id}` })[targetType] || `/market/bookmarks/${id}`,
+    ({ stay: `/market/bookmarks/stays/${id}`, home: `/market/bookmarks/homes/${id}`, land: `/market/bookmarks/land/${id}`, parking: `/market/bookmarks/parking/${id}` })[targetType] || `/market/bookmarks/${id}`,
     bookmarked === undefined ? {} : { bookmarked },
   )),
 
@@ -36,6 +36,15 @@ export const marketApi = {
   getHome: (id) => data(api.get(`/homes/${encodeURIComponent(id)}`)),
   searchLand: (filters = {}) => data(api.get(`/listings${query(filters)}`)),
   getLand: (id) => data(api.get(`/listings/${encodeURIComponent(id)}`)),
+
+  // Parking spaces for rent (monthly)
+  searchParking: (filters = {}) => data(api.get(`/market/parking${query(filters)}`)),
+  getParking: (id) => data(api.get(`/market/parking/${id}`)),
+  listMyParking: () => data(api.get('/market/parking/mine')),
+  listMyBuildings: () => data(api.get('/market/parking/buildings')),
+  createParking: (formData) => data(api.post('/market/parking', formData)),
+  updateParking: (id, formData) => data(api.patch(`/market/parking/${id}`, formData)),
+  archiveParking: (id) => data(api.delete(`/market/parking/${id}`)),
 
   // Quick Stays
   searchStays: (filters = {}) => data(api.get(`/market/stays${query(filters)}`)),

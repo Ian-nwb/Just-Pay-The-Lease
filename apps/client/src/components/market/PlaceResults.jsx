@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Home, LandPlot, RefreshCw } from 'lucide-react';
+import { ArrowRight, Car, Home, LandPlot, RefreshCw } from 'lucide-react';
 import { EmptyState } from './MarketUI';
-import { HomeCard, LandCard } from './PlaceCards';
+import { HomeCard, LandCard, ParkingCard } from './PlaceCards';
 import { QuickStayCardSkeleton } from './QuickStayCard';
 import { marketApi } from '../../services/marketApi';
 
 const COPY = {
   home: { title: 'Homes for rent', empty: 'No homes for rent match your search', emptyHint: 'Landlords list vacant units here; a unit leaves the list once it is rented.', icon: Home },
+  parking: { title: 'Parking for rent', empty: 'No parking spaces match your search', emptyHint: 'Landlords list car and motorcycle slots here; a slot leaves the list once it is rented.', icon: Car },
   land: { title: 'Land for lease', empty: 'No land matches your search', emptyHint: 'Landowners list parcels here for companies to lease.', icon: LandPlot },
 };
 
@@ -15,23 +16,27 @@ const COPY = {
  * `preview` shows the first few as a row in "All" with a See all link.
  */
 export function PlaceResults({ kind, filters, preview = false, onSeeAll }) {
-  const [state, setState] = useState({ items: [], page: 0, pages: 1, total: 0, loading: true, error: '' });
+  const [state, setState] = useState({ items: [], page: 0, pages: 1, total: 0, cursor: null, loading: true, error: '' });
   const requestRef = useRef(0);
   const filtersKey = JSON.stringify(filters);
 
+  // Homes and land page by number; parking (a Market list) pages by cursor.
   const load = async (page) => {
     const requestId = ++requestRef.current;
     setState((current) => ({ ...current, loading: true, error: '' }));
     try {
-      const search = kind === 'home' ? marketApi.searchHomes : marketApi.searchLand;
-      const result = await search({ ...JSON.parse(filtersKey), page });
+      const filters = JSON.parse(filtersKey);
+      const result = kind === 'parking'
+        ? await marketApi.searchParking({ ...filters, cursor: page > 1 ? state.cursor : undefined })
+        : await (kind === 'home' ? marketApi.searchHomes : marketApi.searchLand)({ ...filters, page });
       if (requestId !== requestRef.current) return;
-      const items = Array.isArray(result?.items) ? result.items : [];
+      const items = (Array.isArray(result?.items) ? result.items : []).map((item) => ({ ...item, id: item.id || item._id }));
       setState((current) => ({
         items: page > 1 ? [...current.items, ...items.filter((item) => !current.items.some((existing) => existing.id === item.id))] : items,
         page,
-        pages: result?.pages || 1,
-        total: result?.total || items.length,
+        pages: kind === 'parking' ? (result?.nextCursor ? page + 1 : page) : result?.pages || 1,
+        total: kind === 'parking' ? (page > 1 ? current.items.length : 0) + items.length : result?.total || items.length,
+        cursor: result?.nextCursor || null,
         loading: false,
         error: '',
       }));
@@ -46,7 +51,7 @@ export function PlaceResults({ kind, filters, preview = false, onSeeAll }) {
 
   const copy = COPY[kind];
   const shown = preview ? state.items.slice(0, 3) : state.items;
-  const Card = kind === 'home' ? HomeCard : LandCard;
+  const renderCard = (item) => (kind === 'home' ? <HomeCard key={item.id} home={item} /> : kind === 'land' ? <LandCard key={item.id} land={item} /> : <ParkingCard key={item.id} space={item} />);
   if (preview && !state.loading && !state.error && !state.items.length) return null;
 
   return (
@@ -56,7 +61,7 @@ export function PlaceResults({ kind, filters, preview = false, onSeeAll }) {
           <h2 className="text-lg font-semibold text-ink-strong">{copy.title}</h2>
           {state.total > 0 && (
             <button type="button" onClick={onSeeAll} className="btn btn-ghost btn-sm">
-              See all {state.total} <ArrowRight className="h-4 w-4" />
+              See all{kind === 'parking' && state.cursor ? '' : ` ${state.total}`} <ArrowRight className="h-4 w-4" />
             </button>
           )}
         </div>
@@ -68,7 +73,7 @@ export function PlaceResults({ kind, filters, preview = false, onSeeAll }) {
         </div>
       )}
       <div className="grid gap-x-5 gap-y-7 sm:grid-cols-2 xl:grid-cols-3" aria-busy={state.loading}>
-        {shown.map((item) => (kind === 'home' ? <Card key={item.id} home={item} /> : <Card key={item.id} land={item} />))}
+        {shown.map(renderCard)}
         {state.loading && Array.from({ length: state.items.length ? 3 : preview ? 3 : 6 }, (_, i) => <QuickStayCardSkeleton key={`skeleton-${i}`} />)}
       </div>
       {!preview && !state.loading && !state.error && !state.items.length && (

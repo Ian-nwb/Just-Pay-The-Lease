@@ -12,6 +12,8 @@ import { RightSidePanel, MobileMarketDock } from '../components/market/RightSide
 import { PostDetailModal } from '../components/market/PostDetailModal';
 import { StayDetailModal } from '../components/market/StayDetailModal';
 import { PlaceDetailModal } from '../components/market/PlaceDetailModal';
+import { ParkingDetailModal } from '../components/market/ParkingDetailModal';
+import { CreateParkingModal } from '../components/market/CreateParkingModal';
 import { CreatePostModal } from '../components/market/CreatePostModal';
 import { CreateStayModal } from '../components/market/CreateStayModal';
 import { AutoReplySettingsModal } from '../components/market/AutoReplySettingsModal';
@@ -79,6 +81,8 @@ export function MarketPage({ onNavigate = () => {} }) {
   const [postRequest, setPostRequest] = useState(null);
   const [stayRequest, setStayRequest] = useState(null);
   const [placeRequest, setPlaceRequest] = useState(null); // a home for rent or land parcel
+  const [parkingRequest, setParkingRequest] = useState(null);
+  const [parkingVersion, setParkingVersion] = useState(0);
   const [composer, setComposer] = useState(null);
   const [authGate, setAuthGate] = useState(null);
   const [autoReplyOpen, setAutoReplyOpen] = useState(false);
@@ -168,19 +172,22 @@ export function MarketPage({ onNavigate = () => {} }) {
   /* ── My Listings (hosts) ──────────────────────────────────────────────── */
   const [myPosts, setMyPosts] = useState([]);
   const [myStays, setMyStays] = useState([]);
+  const [myParking, setMyParking] = useState([]);
   const [listingsLoading, setListingsLoading] = useState(false);
 
   const refreshListings = useCallback(async () => {
     if (!isHost) {
       setMyPosts([]);
       setMyStays([]);
+      setMyParking([]);
       return;
     }
     setListingsLoading(true);
     try {
-      const [posts, stays] = await Promise.all([marketApi.listMyPosts(), marketApi.listMyStays()]);
+      const [posts, stays, parking] = await Promise.all([marketApi.listMyPosts(), marketApi.listMyStays(), marketApi.listMyParking()]);
       setMyPosts(Array.isArray(posts) ? posts : []);
       setMyStays(Array.isArray(stays) ? stays : []);
+      setMyParking(Array.isArray(parking) ? parking : []);
     } catch {
       // Keep the current lists; they refresh after the next change.
     } finally {
@@ -272,13 +279,14 @@ export function MarketPage({ onNavigate = () => {} }) {
     autoSubmitToken: autoSubmit ? Date.now() : 0,
   });
 
-  const messageAbout = async ({ postId, stayId, homeId, landId }, { gated = true } = {}) => {
-    if (gated && !requireMember({ type: 'message', postId, stayId, homeId, landId })) return;
+  const messageAbout = async ({ postId, stayId, homeId, landId, parkingId }, { gated = true } = {}) => {
+    if (gated && !requireMember({ type: 'message', postId, stayId, homeId, landId, parkingId })) return;
     try {
-      await chat.startConversation({ postId, stayId, homeId, landId });
+      await chat.startConversation({ postId, stayId, homeId, landId, parkingId });
       setPostRequest(null);
       setStayRequest(null);
       setPlaceRequest(null);
+      setParkingRequest(null);
       if (!isDesktopRef.current) setMobileSheet('messages');
       setChatFocusToken((value) => value + 1);
     } catch (error) {
@@ -327,15 +335,15 @@ export function MarketPage({ onNavigate = () => {} }) {
   useEffect(() => {
     replayRef.current = async (action) => {
       if (action.type === 'bookmark' && action.targetId) {
-        await setBookmarkState(['stay', 'home', 'land'].includes(action.targetType) ? action.targetType : 'post', action.targetId, true);
+        await setBookmarkState(['stay', 'home', 'land', 'parking'].includes(action.targetType) ? action.targetType : 'post', action.targetId, true);
         toast.success('Saved to your bookmarks.');
       } else if (action.type === 'vote' && action.targetId) {
         const result = await marketApi.votePost(action.targetId, action.voteValue);
         patchPost(action.targetId, { userVote: result.userVote, upvoteCount: result.upvoteCount, downvoteCount: result.downvoteCount, score: result.score });
       } else if (action.type === 'book' && action.stayId) {
         openStay(action.stayId, { draft: action.bookingDraft || null, autoSubmit: true });
-      } else if (action.type === 'message' && (action.postId || action.stayId || action.homeId || action.landId)) {
-        await messageAbout({ postId: action.postId, stayId: action.stayId, homeId: action.homeId, landId: action.landId }, { gated: false });
+      } else if (action.type === 'message' && (action.postId || action.stayId || action.homeId || action.landId || action.parkingId)) {
+        await messageAbout({ postId: action.postId, stayId: action.stayId, homeId: action.homeId, landId: action.landId, parkingId: action.parkingId }, { gated: false });
       }
     };
     loadersRef.current = { loadFeed, loadBookmarks, refreshListings };
@@ -371,7 +379,7 @@ export function MarketPage({ onNavigate = () => {} }) {
     // Bookmarks
     bookmarks, bookmarksLoading, isBookmarked, toggleBookmark, noteBookmarks,
     // Listings
-    myPosts, myStays, listingsLoading, refreshListings,
+    myPosts, myStays, myParking, listingsLoading, refreshListings,
     // Feed
     feed, postOverrides, postsVersion,
     loadMoreFeed: () => loadFeed(),
@@ -426,9 +434,28 @@ export function MarketPage({ onNavigate = () => {} }) {
     // Rentals and land come from the public listing APIs, which use `id` (or just an id string).
     openHome: (home) => setPlaceRequest({ kind: 'home', id: placeIdOf(home), item: typeof home === 'object' ? home : null }),
     openLand: (land) => setPlaceRequest({ kind: 'land', id: placeIdOf(land), item: typeof land === 'object' ? land : null }),
+    openParking: (space) => setParkingRequest({ id: placeIdOf(space), item: typeof space === 'object' && space.monthlyRate ? space : null }),
+    // Parking spaces
+    parkingVersion,
+    onParkingSaved: () => { setParkingVersion((value) => value + 1); refreshListings(); },
+    confirmArchiveParking: (space) => setConfirm({
+      title: 'Archive this parking space?',
+      description: 'It leaves the Market and your listings. Conversations about it stay in your messages.',
+      confirmText: 'Archive parking space',
+      danger: true,
+      onConfirm: async () => {
+        await marketApi.archiveParking(space._id);
+        setParkingRequest(null);
+        setParkingVersion((value) => value + 1);
+        refreshListings();
+        loadBookmarks({ quiet: true });
+        toast.success('Parking space archived.');
+      },
+    }),
     openComposer: ({ kind, item = null }) => {
       setPostRequest(null);
       setStayRequest(null);
+      setParkingRequest(null);
       setComposer({ kind, item });
     },
     openAutoReply: () => setAutoReplyOpen(true),
@@ -457,9 +484,11 @@ export function MarketPage({ onNavigate = () => {} }) {
 
         {postRequest && <PostDetailModal key={postRequest.id} request={postRequest} onClose={() => setPostRequest(null)} />}
         {stayRequest && <StayDetailModal key={stayRequest.id} request={stayRequest} onClose={() => setStayRequest(null)} />}
+        {parkingRequest && <ParkingDetailModal key={parkingRequest.id} request={parkingRequest} onClose={() => setParkingRequest(null)} />}
         {placeRequest && <PlaceDetailModal key={`${placeRequest.kind}:${placeRequest.id}`} request={placeRequest} onClose={() => setPlaceRequest(null)} />}
         {composer?.kind === 'post' && <CreatePostModal post={composer.item} onClose={() => setComposer(null)} />}
         {composer?.kind === 'stay' && <CreateStayModal stay={composer.item} onClose={() => setComposer(null)} />}
+        {composer?.kind === 'parking' && <CreateParkingModal space={composer.item} onClose={() => setComposer(null)} />}
         {autoReplyOpen && <AutoReplySettingsModal onClose={() => setAutoReplyOpen(false)} />}
         {bookingsOpen && <MyBookingsModal onClose={() => setBookingsOpen(false)} />}
         {confirm && <ConfirmDialog request={confirm} onClose={() => setConfirm(null)} />}

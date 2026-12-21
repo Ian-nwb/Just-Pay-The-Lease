@@ -12,6 +12,10 @@ export function homeSpecs(home) {
   return [rooms && rooms !== type ? `${rooms} ${type}` : type, home.areaSqm ? `${home.areaSqm} sqm` : ''].filter(Boolean).join(' • ');
 }
 
+export const PARKING_VEHICLE_LABELS = { car: 'Car', motorcycle: 'Motorcycle', suv_van: 'SUV / van' };
+/** "Covered · Car · Slot B2-14" for a parking space. */
+export const parkingSpecs = (space) => [space.covered ? 'Covered' : 'Open-air', PARKING_VEHICLE_LABELS[space.vehicle] || 'Car', space.label ? `Slot ${space.label}` : ''].filter(Boolean).join(' • ');
+
 const sqmFormatter = new Intl.NumberFormat('en-PH', { maximumFractionDigits: 2 });
 export const formatSqm = (value) => `${sqmFormatter.format(Number(value) || 0)} sqm`;
 
@@ -29,7 +33,7 @@ export const AMENITIES = [
   { value: 'Pet-friendly', icon: PawPrint },
 ];
 export const FILTER_AMENITIES = ['Pool', 'Wi-Fi', 'Parking', 'Kitchen', 'Aircon'];
-export const EMPTY_STAY_SEARCH = { location: '', checkIn: '', checkOut: '', guests: 1, stayType: 'all', minPrice: '', maxPrice: '', amenities: [], homeType: '', zoning: '' };
+export const EMPTY_STAY_SEARCH = { location: '', checkIn: '', checkOut: '', guests: 1, stayType: 'all', minPrice: '', maxPrice: '', amenities: [], homeType: '', zoning: '', vehicle: '', covered: '' };
 export const amenityIcon = (value) => AMENITIES.find((item) => item.value === value)?.icon || null;
 
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;

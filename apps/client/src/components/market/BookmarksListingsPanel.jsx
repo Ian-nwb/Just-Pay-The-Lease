@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowBigUp, Bookmark, BookmarkX, Building2, Hotel, LogIn, Newspaper, Plus } from 'lucide-react';
+import { ArrowBigUp, Bookmark, BookmarkX, Building2, Car, Hotel, LogIn, Newspaper, Plus } from 'lucide-react';
 import { useMarket } from './MarketContext';
 import { EmptyState, Segmented, Spinner } from './MarketUI';
 import { LISTING_TYPE_LABELS, STAY_TYPE_LABELS, formatCompact, formatDate } from './marketUtils';
@@ -14,6 +14,7 @@ function BookmarkRow({ bookmark }) {
     stay: () => market.openStay(bookmark.targetId),
     home: () => market.openHome(bookmark.targetId),
     land: () => market.openLand(bookmark.targetId),
+    parking: () => market.openParking(bookmark.targetId),
   }[bookmark.targetType] || (() => market.openPost(bookmark.targetId)))();
   return (
     <li className="group relative">
@@ -25,6 +26,7 @@ function BookmarkRow({ bookmark }) {
           {bookmark.targetType === 'stay' && <span> · {STAY_TYPE_LABELS[bookmark.stayType] || 'Stay'}</span>}
           {bookmark.targetType === 'home' && <span> · For rent</span>}
           {bookmark.targetType === 'land' && <span> · Land</span>}
+          {bookmark.targetType === 'parking' && <span> · Parking</span>}
         </span>
       </button>
       <button
@@ -54,9 +56,9 @@ function BookmarksView() {
 
 function ListingsView() {
   const market = useMarket();
-  const { myPosts, myStays, listingsLoading } = market;
-  if (listingsLoading && !myPosts.length && !myStays.length) return <div className="p-4"><Spinner label="Loading your listings" /></div>;
-  if (!myPosts.length && !myStays.length) {
+  const { myPosts, myStays, myParking = [], listingsLoading } = market;
+  if (listingsLoading && !myPosts.length && !myStays.length && !myParking.length) return <div className="p-4"><Spinner label="Loading your listings" /></div>;
+  if (!myPosts.length && !myStays.length && !myParking.length) {
     return (
       <EmptyState icon={Building2} title="You haven’t listed anything">
         Post a rental, lease or sale to the feed, or list a condo or hotel room in Quick Stays.
@@ -81,6 +83,24 @@ function ListingsView() {
                     {STAY_TYPE_LABELS[stay.stayType]} · {formatDate(stay.createdAt)}
                     {stay.status === 'paused' && <span className="text-warning-ink"> · Paused</span>}
                   </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {myParking.length > 0 && (
+        <section aria-label="Your parking spaces">
+          <h3 className="px-3 pb-1 pt-1.5 text-xs font-semibold text-ink-muted">Parking</h3>
+          <ul className="space-y-0.5">
+            {myParking.map((space) => (
+              <li key={space._id}>
+                <button type="button" onClick={() => market.openParking(space)} className="block w-full rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-surface-hover">
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="line-clamp-2 text-sm font-medium leading-snug text-ink-strong">{space.title}</span>
+                    <span className={`badge shrink-0 ${space.status === 'rented' ? 'badge-neutral' : 'badge-success'}`}>{space.status === 'rented' ? 'Rented' : 'Available'}</span>
+                  </span>
+                  <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-muted"><Car className="h-3.5 w-3.5" aria-hidden="true" />{space.label ? `Slot ${space.label} · ` : ''}{formatDate(space.createdAt)}</span>
                 </button>
               </li>
             ))}
@@ -132,6 +152,7 @@ export function BookmarksListingsPanel({ className = '' }) {
               <div className="flex gap-1">
                 <button type="button" onClick={() => market.openComposer({ kind: 'post' })} className="btn btn-ghost btn-sm h-9 px-2" title="New feed post"><Plus className="h-4 w-4" /> Post</button>
                 <button type="button" onClick={() => market.openComposer({ kind: 'stay' })} className="btn btn-ghost btn-sm h-9 px-2" title="New Quick Stay"><Plus className="h-4 w-4" /> Stay</button>
+                <button type="button" onClick={() => market.openComposer({ kind: 'parking' })} className="btn btn-ghost btn-sm h-9 px-2" title="New parking space"><Plus className="h-4 w-4" /> Parking</button>
               </div>
             )}
           </>

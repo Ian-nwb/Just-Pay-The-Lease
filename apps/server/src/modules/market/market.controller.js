@@ -1,6 +1,7 @@
 import * as posts from './posts.service.js';
 import * as stays from './stays.service.js';
 import * as chat from './chat.service.js';
+import * as parking from './parking.service.js';
 import { searchLocations } from './locations.service.js';
 
 /** Wraps a service call: { success, data } on success, { success: false, message } on error. */
@@ -28,6 +29,7 @@ export const listBookmarks = run((req) => posts.listBookmarks(req.user));
 export const togglePostBookmark = run((req) => posts.setBookmark(req.user, 'post', req.params.postId, posts.parseDesiredBookmark(req.body)));
 export const toggleStayBookmark = run((req) => posts.setBookmark(req.user, 'stay', req.params.stayId, posts.parseDesiredBookmark(req.body)));
 export const toggleHomeBookmark = run((req) => posts.setBookmark(req.user, 'home', req.params.homeId, posts.parseDesiredBookmark(req.body)));
+export const toggleParkingBookmark = run((req) => posts.setBookmark(req.user, 'parking', req.params.parkingId, posts.parseDesiredBookmark(req.body)));
 export const toggleLandBookmark = run((req) => posts.setBookmark(req.user, 'land', req.params.landId, posts.parseDesiredBookmark(req.body)));
 
 // Quick Stays and bookings
@@ -54,3 +56,12 @@ export const saveAutoReply = run((req) => chat.saveAutoReply(req.user, req.body)
 
 // Location picker (PSGC cities and municipalities)
 export const listLocations = run((req) => searchLocations(req.query));
+
+// Parking spaces for rent (monthly)
+export const searchParking = run((req) => parking.searchParking(req.user, req.query));
+export const getParking = run((req) => parking.getParking(req.user, req.params.id));
+export const listMyParking = run((req) => parking.listMyParking(req.user));
+export const listMyBuildings = run((req) => parking.listMyBuildings(req.user));
+export const createParking = run((req) => parking.createParking(req.user, req.body, req.files || []), 201);
+export const updateParking = run((req) => parking.updateParking(req.user, req.params.id, req.body, req.files || []));
+export const archiveParking = run((req) => parking.archiveParking(req.user, req.params.id));

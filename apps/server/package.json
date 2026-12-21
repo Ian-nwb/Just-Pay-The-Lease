@@ -21,6 +21,7 @@
     "seed:land": "SEED_DEMO_CONFIRM=1 node scripts/seed-land.js --execute",
     "seed:minimal": "SEED_DEMO_CONFIRM=1 node scripts/seed-minimal.js --execute",
     "seed:market": "SEED_DEMO_CONFIRM=1 node scripts/seed-market.js --execute",
+    "seed:parking": "SEED_DEMO_CONFIRM=1 node scripts/seed-parking.js --execute",
     "reset:dry-run": "node scripts/reset-except-superadmin.js"
   },
   "keywords": [],

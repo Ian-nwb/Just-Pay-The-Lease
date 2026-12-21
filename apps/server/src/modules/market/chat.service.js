@@ -8,6 +8,7 @@ import User from '../../shared/models/user.model.js';
 import Unit from '../../shared/models/unit.model.js';
 import HomeInquiry from '../../shared/models/homeInquiry.model.js';
 import { LandParcel } from '../../shared/models/land.model.js';
+import ParkingSpace from '../../shared/models/parkingSpace.model.js';
 import { findLiveHome } from '../homes/homes.service.js';
 import { getRenterConversation, sendAsRenter, sendHomeInquiry } from '../homes/homeInquiries.service.js';
 import { findLive as findLiveLand, sendInquiry as sendLandInquiry } from '../listings/listings.service.js';
@@ -25,8 +26,13 @@ export const DEFAULT_AUTO_REPLY = "Thanks for reaching out! I'll review your inq
 
 const previewOf = (text, hasImage) => (text ? text.replace(/\s+/g, ' ').slice(0, PREVIEW_MAX) : hasImage ? 'Sent a photo' : '');
 
-async function loadContext({ postId, stayId, homeId, landId }) {
-  if ([postId, stayId, homeId, landId].filter(Boolean).length > 1) throw new MarketError('Ask about one listing at a time.', 400);
+async function loadContext({ postId, stayId, homeId, landId, parkingId }) {
+  if ([postId, stayId, homeId, landId, parkingId].filter(Boolean).length > 1) throw new MarketError('Ask about one listing at a time.', 400);
+  if (parkingId) {
+    const space = await ParkingSpace.findOne({ _id: assertId(parkingId, 'parking ID'), status: 'available' }).select('hostId title').lean();
+    if (!space) throw new MarketError('This parking space is no longer available.', 404);
+    return { contextType: 'parking', contextId: space._id, ownerId: space.hostId, title: space.title };
+  }
   if (homeId) {
     const { unit, owner } = await findLiveHome(assertId(homeId, 'home ID'));
     return { contextType: 'home', contextId: unit._id, ownerId: owner._id, title: unit.listing?.headline || 'Home for rent' };
@@ -106,20 +112,22 @@ async function unreadTotal(viewer) {
   return total;
 }
 
-const contextIdOf = (c) => c.postId || c.stayId || c.homeId || c.landId;
+const contextIdOf = (c) => c.postId || c.stayId || c.homeId || c.landId || c.parkingId;
 
 async function loadContexts(conversations) {
   const ids = (key) => conversations.filter((c) => c[key]).map((c) => c[key]);
-  const [posts, stays, homes, lands] = await Promise.all([
+  const [posts, stays, homes, lands, parking] = await Promise.all([
     ids('postId').length ? MarketPost.find({ _id: { $in: ids('postId') } }).select('title media status').lean() : [],
     ids('stayId').length ? QuickStay.find({ _id: { $in: ids('stayId') } }).select('title media status').lean() : [],
     ids('homeId').length ? Unit.find({ _id: { $in: ids('homeId') } }).select('listing status tenant').lean() : [],
     ids('landId').length ? LandParcel.find({ _id: { $in: ids('landId') } }).select('listing status').lean() : [],
+    ids('parkingId').length ? ParkingSpace.find({ _id: { $in: ids('parkingId') } }).select('title media status').lean() : [],
   ]);
   // Rentals and land use their listing headline and photos; "available" mirrors the public pages.
   const asContext = (item, live) => ({ _id: item._id, title: item.listing?.headline, media: (item.listing?.photos || []).map((photo) => ({ url: photo.url })), status: live ? 'active' : 'gone' });
   return new Map([
     ...posts, ...stays,
+    ...parking.map((space) => ({ ...space, status: space.status === 'available' ? 'active' : 'gone' })),
     ...homes.map((home) => asContext(home, home.listing?.published && home.status === 'vacant' && !home.tenant)),
     ...lands.map((land) => asContext(land, land.listing?.published && land.status === 'active')),
   ].map((item) => [String(item._id), item]));
@@ -230,6 +238,7 @@ export async function startConversation(user, body = {}) {
     stayId: context.contextType === 'stay' ? context.contextId : null,
     homeId: context.contextType === 'home' ? context.contextId : null,
     landId: context.contextType === 'land' ? context.contextId : null,
+    parkingId: context.contextType === 'parking' ? context.contextId : null,
     contextTitle: context.title,
     inquirerId: userId,
     ownerId: context.ownerId,

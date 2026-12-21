@@ -5,6 +5,7 @@ import QuickStay from '../../shared/models/quickStay.model.js';
 import Unit from '../../shared/models/unit.model.js';
 import Property from '../../shared/models/property.model.js';
 import { LandParcel } from '../../shared/models/land.model.js';
+import ParkingSpace from '../../shared/models/parkingSpace.model.js';
 import {
   MarketError, idOf, isMember, marketHostId, assertId, cleanText, publicProfile, loadProfiles, displayName,
   parseJsonArray, storeListingPhotos, mergeMedia, serializeMedia, encodeCursor, decodeCursor,
@@ -17,7 +18,7 @@ export const MAX_POST_PHOTOS = 6;
 // Rentals and land as the public pages show them: published, and (for homes) still vacant.
 export const LIVE_HOME = { status: 'vacant', tenant: null, isActive: { $ne: false }, 'listing.published': true };
 export const LIVE_LAND = { status: 'active', 'listing.published': true };
-const TARGET_LABEL = { post: 'post', stay: 'stay', home: 'home', land: 'land listing' };
+const TARGET_LABEL = { post: 'post', stay: 'stay', home: 'home', land: 'land listing', parking: 'parking space' };
 const POST_PHOTO_FOLDER = 'jptl_market_posts';
 
 function serializePost(post, { author, viewerId = '', vote = 0, bookmarked = false }) {
@@ -230,6 +231,7 @@ export async function setBookmark(user, targetType, targetId, desired) {
     stay: () => QuickStay.exists({ _id: id, status: 'active' }),
     home: () => Unit.exists({ _id: id, ...LIVE_HOME }),
     land: () => LandParcel.exists({ _id: id, ...LIVE_LAND }),
+    parking: () => ParkingSpace.exists({ _id: id, status: 'available' }),
   }[targetType];
   if (!available || !(await available())) throw new MarketError(`This ${TARGET_LABEL[targetType] || 'listing'} is no longer available.`, 404);
   try {
@@ -250,11 +252,12 @@ export function parseDesiredBookmark(body = {}) {
 export async function listBookmarks(user) {
   const rows = await MarketBookmark.find({ userId: idOf(user) }).sort({ createdAt: -1 }).limit(200).lean();
   const idsOf = (type) => rows.filter((row) => row.targetType === type).map((row) => row.targetId);
-  const [posts, stays, homes, lands] = await Promise.all([
+  const [posts, stays, homes, lands, parking] = await Promise.all([
     idsOf('post').length ? MarketPost.find({ _id: { $in: idsOf('post') }, status: 'active' }).select('title authorId').lean() : [],
     idsOf('stay').length ? QuickStay.find({ _id: { $in: idsOf('stay') }, status: 'active' }).select('title hostId stayType').lean() : [],
     idsOf('home').length ? Unit.find({ _id: { $in: idsOf('home') }, ...LIVE_HOME }).select('listing.headline property').lean() : [],
     idsOf('land').length ? LandParcel.find({ _id: { $in: idsOf('land') }, ...LIVE_LAND }).select('listing.headline owner').lean() : [],
+    idsOf('parking').length ? ParkingSpace.find({ _id: { $in: idsOf('parking') }, status: 'available' }).select('title hostId').lean() : [],
   ]);
   const landlordOf = new Map((homes.length ? await Property.find({ _id: { $in: homes.map((home) => home.property) } }).select('landlord').lean() : [])
     .map((property) => [String(property._id), property.landlord]));
@@ -264,6 +267,7 @@ export async function listBookmarks(user) {
     ...stays.map((stay) => [`stay:${stay._id}`, { title: stay.title, ownerId: stay.hostId, stayType: stay.stayType }]),
     ...homes.map((home) => [`home:${home._id}`, { title: home.listing?.headline, ownerId: landlordOf.get(String(home.property)) }]),
     ...lands.map((land) => [`land:${land._id}`, { title: land.listing?.headline, ownerId: land.owner }]),
+    ...parking.map((space) => [`parking:${space._id}`, { title: space.title, ownerId: space.hostId }]),
   ]);
   const people = await loadProfiles([...targets.values()].map((target) => target.ownerId));
   return rows.flatMap((row) => {

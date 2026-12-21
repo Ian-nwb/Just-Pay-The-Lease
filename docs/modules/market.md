@@ -23,6 +23,15 @@ The first tab, **Stays & Rentals**, has a type dropdown: All types; Quick Stays 
 - **Messaging a home** opens the landlord's existing home inquiry (`HomeInquiry`) for the signed-in renter: the landlord and that building's managers answer in **Messages** as before, and the renter reads and replies in Market chat. Nothing is copied; the Market thread only keeps the renter's private key (`homeInquiryKey`). Rental threads are left out of the host's Market inbox.
 - **Messaging land** is a normal Market thread; its first message also files a lead (stage "new") in the owner's land inquiries, with the usual notification and email.
 
+## 1c. Parking spaces for rent
+
+Hosts (and their property managers) list monthly parking slots from the Market (My Listings → + Parking, or "List parking" with Parking selected): building (optional), title, slot number, location, car / motorcycle / SUV-van, covered or open-air, monthly rate, photos. Model: `ParkingSpace` (`apps/server/src/modules/market/parking.service.js`).
+
+- Public: `GET /api/market/parking?q=&vehicle=&covered=&maxRate=&cursor=`, `GET /api/market/parking/:id`. Only `available` slots show; the host marks a slot **rented** (it leaves the Market) or **available** again, or archives it.
+- Host: `GET /api/market/parking/mine`, `GET /api/market/parking/buildings`, `POST`, `PATCH`, `DELETE /api/market/parking/:id`.
+- Bookmark (`POST /api/market/bookmarks/parking/:id`) and message like any listing; threads are normal Market chat with the host.
+- Demo data: `npm run seed:parking` (four slots in landlord@jptl.dev's buildings).
+
 ## 2. Roles
 
 Role lists live in one place on each side: `apps/server/src/modules/market/market.shared.js` and `apps/client/src/utils/roles.js`.

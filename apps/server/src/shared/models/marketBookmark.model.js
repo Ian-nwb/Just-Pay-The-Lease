@@ -6,7 +6,7 @@ const { Schema } = mongoose;
 const marketBookmarkSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-    targetType: { type: String, enum: ['post', 'stay', 'home', 'land'], required: true },
+    targetType: { type: String, enum: ['post', 'stay', 'home', 'land', 'parking'], required: true },
     targetId: { type: Schema.Types.ObjectId, required: true },
   },
   { timestamps: { createdAt: true, updatedAt: false } }

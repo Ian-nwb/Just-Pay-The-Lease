@@ -5,6 +5,7 @@ import { strictActionLimiter } from '../../shared/middleware/rateLimiter.middlew
 import { MEMBER_ROLES, BOOKER_ROLES, MAX_IMAGE_BYTES, IMAGE_MIME_TYPES, MarketError, isHost, canUseChat } from './market.shared.js';
 import { MAX_POST_PHOTOS } from './posts.service.js';
 import { MAX_STAY_PHOTOS } from './stays.service.js';
+import { MAX_PARKING_PHOTOS } from './parking.service.js';
 import * as c from './market.controller.js';
 
 /**
@@ -62,6 +63,7 @@ router.get('/bookmarks', ...member, c.listBookmarks);
 router.post('/bookmarks/stays/:stayId', ...member, c.toggleStayBookmark);
 router.post('/bookmarks/homes/:homeId', ...member, c.toggleHomeBookmark);
 router.post('/bookmarks/land/:landId', ...member, c.toggleLandBookmark);
+router.post('/bookmarks/parking/:parkingId', ...member, c.toggleParkingBookmark);
 router.post('/bookmarks/:postId', ...member, c.togglePostBookmark);
 
 // Quick Stays
@@ -73,6 +75,15 @@ router.patch('/stays/:id', ...host, acceptPhotos('photos', MAX_STAY_PHOTOS), c.u
 router.delete('/stays/:id', ...host, c.archiveStay);
 // Any signed-in account reaches the service, which answers non-tenants with a 403 that explains why.
 router.post('/stays/:id/bookings', requireAuth, strictActionLimiter, c.requestBooking);
+
+// Parking spaces for rent (monthly): hosts list slots from their buildings
+router.get('/parking', optionalAuth, c.searchParking);
+router.get('/parking/mine', ...host, c.listMyParking);
+router.get('/parking/buildings', ...host, c.listMyBuildings);
+router.get('/parking/:id', optionalAuth, c.getParking);
+router.post('/parking', ...host, strictActionLimiter, acceptPhotos('photos', MAX_PARKING_PHOTOS), c.createParking);
+router.patch('/parking/:id', ...host, acceptPhotos('photos', MAX_PARKING_PHOTOS), c.updateParking);
+router.delete('/parking/:id', ...host, c.archiveParking);
 
 // Booking requests
 router.get('/bookings/mine', ...booker, c.listMyBookings);

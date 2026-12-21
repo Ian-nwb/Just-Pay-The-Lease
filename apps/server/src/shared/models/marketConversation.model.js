@@ -12,7 +12,7 @@ const { Schema } = mongoose;
 const marketConversationSchema = new Schema(
   {
     threadKey: { type: String, required: true, unique: true },
-    contextType: { type: String, enum: ['post', 'stay', 'home', 'land'], required: true },
+    contextType: { type: String, enum: ['post', 'stay', 'home', 'land', 'parking'], required: true },
     postId: { type: Schema.Types.ObjectId, ref: 'MarketPost', default: null },
     stayId: { type: Schema.Types.ObjectId, ref: 'QuickStay', default: null },
     // A vacant unit listed for rent. Its messages live in the HomeInquiry (the landlord answers in
@@ -22,6 +22,7 @@ const marketConversationSchema = new Schema(
     // A land parcel for lease. The first message also records a lead in the owner's land inquiries.
     landId: { type: Schema.Types.ObjectId, ref: 'LandParcel', default: null },
     leadRecorded: { type: Boolean, default: false },
+    parkingId: { type: Schema.Types.ObjectId, ref: 'ParkingSpace', default: null },
     // Listing title when the thread started; notifications use it if the listing is later removed.
     contextTitle: { type: String, trim: true, maxlength: 200, default: '' },
     inquirerId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
