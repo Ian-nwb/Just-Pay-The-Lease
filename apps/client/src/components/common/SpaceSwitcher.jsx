@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeftRight, Briefcase, Building2, Check, ChevronDown, Home, Loader2, Plus, Store } from 'lucide-react';
+import { ArrowLeftRight, BedDouble, Briefcase, Building2, Check, ChevronDown, Home, Loader2, Plus, Store } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useDialog } from '../../context/DialogContext';
@@ -12,6 +12,7 @@ import { MARKET_PATH } from '../../utils/roles';
  */
 const SPACES = [
   { key: 'market', label: 'Market', hint: 'Stays, rentals, parking and land', path: MARKET_PATH, role: null, icon: Store },
+  { key: 'stays', label: 'Quick Stays', hint: 'Your trips, guests and stays', path: '/stays', role: null, icon: BedDouble, combinableOnly: true },
   { key: 'home', label: 'My home', hint: 'Rent, repairs and your lease', path: '/tenant', role: 'tenant', icon: Home },
   { key: 'hosting', label: 'Hosting', hint: 'Your properties, tenants and listings', path: '/dashboard', role: 'landlord', icon: Building2 },
   { key: 'company', label: 'Company', hint: 'Leases, bills and documents', path: '/company', role: 'business', icon: Briefcase },
@@ -20,6 +21,7 @@ const COMBINABLE = ['tenant', 'landlord', 'business'];
 
 const currentSpace = (path = window.location.pathname) => {
   if (path.startsWith('/market')) return 'market';
+  if (path.startsWith('/stays')) return 'stays';
   if (path.startsWith('/tenant')) return 'home';
   if (path.startsWith('/company')) return 'company';
   if (path.startsWith('/dashboard')) return 'hosting';
@@ -29,7 +31,8 @@ const currentSpace = (path = window.location.pathname) => {
 export function useSpaces() {
   const { user } = useAuth();
   const roles = user?.roles?.length ? user.roles : [user?.role].filter(Boolean);
-  const spaces = SPACES.filter((space) => !space.role || roles.includes(space.role))
+  const combinable = roles.length > 0 && roles.every((role) => COMBINABLE.includes(role));
+  const spaces = SPACES.filter((space) => (space.combinableOnly ? combinable : !space.role || roles.includes(space.role)))
     // Hosting that hasn't been set up yet leads back to setup instead of the dashboard.
     .map((space) => (space.key === 'hosting' && user?.hostingPending
       ? { ...space, label: 'Finish hosting setup', hint: 'Add your first property, or cancel', path: '/onboarding' }

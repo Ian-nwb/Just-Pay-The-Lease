@@ -7,6 +7,7 @@ import { DashboardSkeleton, TenantPortalSkeleton } from './components/ui/Skeleto
 import { MARKET_PATH, dashboardFor, homeFor } from './utils/roles';
 
 // Dynamic route-level code splitting via React.lazy
+const StaysPage = lazy(() => import('./pages/StaysPage').then(m => ({ default: m.StaysPage })));
 const LandingPage = lazy(() => import('./pages/LandingPage').then(m => ({ default: m.LandingPage })));
 const RegisterPage = lazy(() => import('./pages/RegisterPage').then(m => ({ default: m.RegisterPage })));
 const SignUpPage = lazy(() => import('./pages/SignUpPage').then(m => ({ default: m.SignUpPage })));
@@ -133,6 +134,8 @@ function AuthLoadingScreen() {
   );
 }
 
+export const isStaysRoute = (path) => Boolean(path && path.toLowerCase().split('?')[0].replace(/\/$/, '') === '/stays');
+
 export const isTenantRoute = (path) => {
   if (!path) return false;
   const p = path.toLowerCase().split('?')[0].replace(/\/$/, '');
@@ -234,6 +237,7 @@ function AppRouter() {
         isTenantRoute(currentPath) ||
         isLandlordRoute(currentPath) ||
         isCompanyRoute(currentPath) ||
+        isStaysRoute(currentPath) ||
         currentPath.startsWith('/onboarding');
       if (!isPublic && isProtected) {
         window.history.replaceState({}, '', '/login');
@@ -252,6 +256,15 @@ function AppRouter() {
 
     // Every signed-in role can open the Market (what they can do there depends on the role).
     if (isMarketRoute(currentPath)) return;
+
+    // Quick Stays is its own space for renters and hosts (any account that isn't staff or admin).
+    if (isStaysRoute(currentPath)) {
+      if (role === 'staff' || role === 'superadmin') {
+        window.history.replaceState({}, '', homeFor(role));
+        setCurrentPath(homeFor(role));
+      }
+      return;
+    }
 
     // A host who hasn't finished setup (started from "List your property") can't open the
     // landlord pages yet: they go back to setup, where they can finish or cancel.
@@ -339,7 +352,7 @@ function AppRouter() {
   if (!isAuthenticated) {
     // /login and /tenant-login are both rendered below, in the same tree position, so
     // switching between them keeps one LoginPage mounted and its panels can animate.
-    const protectedPrefixes = ['/dashboard', '/tenant', '/staff', '/company', '/onboarding'];
+    const protectedPrefixes = ['/dashboard', '/tenant', '/staff', '/company', '/onboarding', '/stays'];
     // '/tenant-login' starts with '/tenant' but is public.
     const isProtected = currentPath !== '/tenant-login' && protectedPrefixes.some(p => currentPath.startsWith(p));
     if (isProtected) {
@@ -379,6 +392,7 @@ function AppRouter() {
         if (isStaffRoute(currentPath)) return <StaffPortalPage onNavigate={navigate} />;
         if (isLandlordRoute(currentPath)) return <DashboardPage currentPath={currentPath} onNavigate={navigate} />;
         if (isMarketRoute(currentPath)) return <MarketPage onNavigate={navigate} />;
+        if (isAuthenticated && isStaysRoute(currentPath)) return <StaysPage onNavigate={navigate} />;
         if (currentPath === '/') return <LandingPage onNavigate={navigate} />;
         return <NotFoundPage onNavigate={navigate} />;
       })()}
