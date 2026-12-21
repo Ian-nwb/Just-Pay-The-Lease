@@ -156,6 +156,10 @@
   mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
 }
 
+/* Market menus and calendars: a short rise and fade, nothing for reduced motion. */
+@keyframes market-pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
+.market-pop { animation: market-pop-in 140ms var(--ease-out) backwards; transform-origin: top; }
+
 /* Market search bar segments: the inputs drop their own ring, so the segment shows focus. */
 .market-field:focus-within { box-shadow: 0 0 0 2px var(--focus); background: var(--surface-hover); }
 

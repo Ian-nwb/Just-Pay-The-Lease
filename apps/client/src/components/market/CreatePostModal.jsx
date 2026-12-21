@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { useMarket } from './MarketContext';
 import { FieldError, MarketModal, ModalHeader } from './MarketUI';
 import { PhotoPicker } from './PhotoPicker';
+import { Dropdown } from './MarketControls';
 import { LocationInput } from './LocationInput';
 import { LISTING_TYPE_LABELS, MAX_POST_PHOTOS } from './marketUtils';
 import { marketApi } from '../../services/marketApi';
@@ -81,13 +82,16 @@ export function CreatePostModal({ post, onClose }) {
           <fieldset className="space-y-3 rounded-xl border border-line p-4">
             <legend className="px-1 text-sm font-medium text-ink-strong">Listing details <span className="font-normal text-ink-muted">(optional)</span></legend>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block">
-                <span className="text-xs font-medium text-ink-soft">Type</span>
-                <select value={form.listingType} onChange={set('listingType')} className={inputClass}>
-                  <option value="">Not specified</option>
-                  {Object.entries(LISTING_TYPE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </select>
-              </label>
+              <div className="block">
+                <span id="post-type-label" className="text-xs font-medium text-ink-soft">Type</span>
+                <Dropdown
+                  label="Listing type"
+                  className="mt-1"
+                  value={form.listingType}
+                  onChange={(listingType) => setForm((current) => ({ ...current, listingType }))}
+                  groups={[{ items: [{ value: '', label: 'Not specified' }, ...Object.entries(LISTING_TYPE_LABELS).map(([value, label]) => ({ value, label }))] }]}
+                />
+              </div>
               <label className="block">
                 <span className="text-xs font-medium text-ink-soft">Location</span>
                 <LocationInput value={form.location} onChange={(location) => setForm((current) => ({ ...current, location }))} placeholder="e.g. Quezon City" className={inputClass} />

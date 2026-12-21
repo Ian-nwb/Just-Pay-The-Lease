@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { CalendarCheck, Loader2, Zap } from 'lucide-react';
 import { useMarket } from './MarketContext';
 import { FieldError, MarketModal, ModalHeader, Segmented } from './MarketUI';
 import { PhotoPicker } from './PhotoPicker';
+import { ChoiceCard, Dropdown, Stepper, TIME_OPTIONS } from './MarketControls';
 import { LocationInput } from './LocationInput';
 import { AMENITIES, MAX_STAY_PHOTOS } from './marketUtils';
 import { marketApi } from '../../services/marketApi';
@@ -90,28 +91,34 @@ export function CreateStayModal({ stay, onClose }) {
               <input inputMode="decimal" value={form.pricePerNight} onChange={(event) => setForm((current) => ({ ...current, pricePerNight: event.target.value.replace(/[^\d.]/g, '') }))} aria-invalid={Boolean(errors.pricePerNight)} placeholder="2800" className={inputClass} />
               <FieldError>{errors.pricePerNight}</FieldError>
             </label>
-            <label className="block">
-              <span className="text-sm font-medium text-ink-strong">Maximum guests <span className="text-danger-ink">*</span></span>
-              <input type="number" min={1} max={50} value={form.maxGuests} onChange={set('maxGuests')} aria-invalid={Boolean(errors.maxGuests)} className={inputClass} />
+            <div>
+              <span id="stay-guests-label" className="text-sm font-medium text-ink-strong">Maximum guests <span className="text-danger-ink">*</span></span>
+              <div className="mt-1"><Stepper labelledBy="stay-guests-label" unit="guests" value={form.maxGuests} onChange={(maxGuests) => setForm((current) => ({ ...current, maxGuests: String(maxGuests) }))} /></div>
               <FieldError>{errors.maxGuests}</FieldError>
-            </label>
-            <label className="block">
+            </div>
+            <div>
               <span className="text-sm font-medium text-ink-strong">Bedrooms</span>
-              <select value={form.bedrooms} onChange={set('bedrooms')} className={inputClass}>
-                <option value="">Not specified</option>
-                <option value="0">Studio</option>
-                {[1, 2, 3, 4, 5, 6].map((count) => <option key={count} value={String(count)}>{count} bedroom{count === 1 ? '' : 's'}</option>)}
-              </select>
-            </label>
+              <Dropdown
+                label="Bedrooms"
+                className="mt-1"
+                value={form.bedrooms}
+                onChange={(bedrooms) => setForm((current) => ({ ...current, bedrooms }))}
+                groups={[{ items: [{ value: '', label: 'Not specified' }, { value: '0', label: 'Studio' }, ...[1, 2, 3, 4, 5, 6].map((count) => ({ value: String(count), label: `${count} bedroom${count === 1 ? '' : 's'}` }))] }]}
+              />
+            </div>
             <div className="grid grid-cols-2 gap-3">
-              <label className="block">
-                <span className="text-sm font-medium text-ink-strong">Check-in</span>
-                <input type="time" value={form.checkInTime} onChange={set('checkInTime')} className={inputClass} />
-              </label>
-              <label className="block">
-                <span className="text-sm font-medium text-ink-strong">Check-out</span>
-                <input type="time" value={form.checkOutTime} onChange={set('checkOutTime')} className={inputClass} />
-              </label>
+              {[['checkInTime', 'Check-in'], ['checkOutTime', 'Check-out']].map(([key, label]) => (
+                <div key={key}>
+                  <span className="text-sm font-medium text-ink-strong">{label}</span>
+                  <Dropdown
+                    label={`${label} time`}
+                    className="mt-1"
+                    value={form[key]}
+                    onChange={(time) => setForm((current) => ({ ...current, [key]: time }))}
+                    groups={[{ items: TIME_OPTIONS }]}
+                  />
+                </div>
+              ))}
             </div>
           </div>
 
@@ -159,14 +166,10 @@ export function CreateStayModal({ stay, onClose }) {
 
           <fieldset className="rounded-xl border border-line p-4">
             <legend className="px-1 text-sm font-medium text-ink-strong">Booking</legend>
-            <label className="flex items-start gap-2.5 text-sm text-ink">
-              <input type="radio" name="booking-mode" checked readOnly className="mt-1" />
-              <span><span className="font-medium text-ink-strong">Request to Book.</span> You approve or decline each request.</span>
-            </label>
-            <label className="mt-2 flex items-start gap-2.5 text-sm text-ink-muted">
-              <input type="radio" name="booking-mode" disabled className="mt-1" />
-              <span>Instant Book with payment: coming in a later release.</span>
-            </label>
+            <div className="mt-1 grid gap-2 sm:grid-cols-2">
+              <ChoiceCard name="booking-mode" value="request" checked onChange={() => {}} icon={CalendarCheck} title="Request to Book" hint="You approve or decline each request." />
+              <ChoiceCard name="booking-mode" value="instant" checked={false} disabled onChange={() => {}} icon={Zap} title="Instant Book" hint="With payment. Coming in a later release." />
+            </div>
           </fieldset>
           {errors.form && <p role="alert" className="rounded-lg border border-danger-line bg-danger-bg px-3 py-2 text-sm text-danger-ink">{errors.form}</p>}
         </div>

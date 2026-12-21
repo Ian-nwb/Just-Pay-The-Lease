@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Building2, Eye, EyeOff, Loader2, Search } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { authApi } from '../../services/api';
 import { FieldError, MarketModal, ModalHeader, Segmented } from './MarketUI';
+import { ChoiceCard } from './MarketControls';
 
 const HEADINGS = {
   bookmark: ['Sign in to save this', 'Keep posts and stays in your Bookmarks.'],
@@ -161,20 +162,11 @@ export function AuthGateModal({ action, initialMode = 'signin', onClose, onAuthe
                   <legend className="text-sm font-medium text-ink-strong">I want to</legend>
                   <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
                     {[
-                      ['tenant', 'Find a place', 'Book stays, save and message hosts'],
-                      ['landlord', 'List property', 'Post rentals and Quick Stays'],
-                    ].map(([value, label, hint]) => {
-                      const disabled = bookingOnly && value === 'landlord';
-                      return (
-                        <label key={value} className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 transition-colors ${accountType === value ? 'border-ink-strong bg-surface-hover' : 'border-line'} ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}>
-                          <input type="radio" name="account-type" value={value} checked={accountType === value} disabled={disabled} onChange={() => setAccountType(value)} className="mt-0.5" />
-                          <span>
-                            <span className="block text-sm font-medium text-ink-strong">{label}</span>
-                            <span className="block text-xs text-ink-muted">{hint}</span>
-                          </span>
-                        </label>
-                      );
-                    })}
+                      ['tenant', 'Find a place', 'Book stays, save and message hosts', Search],
+                      ['landlord', 'List property', 'Post rentals and Quick Stays', Building2],
+                    ].map(([value, label, hint, Icon]) => (
+                      <ChoiceCard key={value} name="account-type" value={value} checked={accountType === value} disabled={bookingOnly && value === 'landlord'} onChange={setAccountType} icon={Icon} title={label} hint={hint} />
+                    ))}
                   </div>
                   {bookingOnly && <p className="mt-1.5 text-xs text-ink-muted">Booking a stay needs a tenant account.</p>}
                 </fieldset>

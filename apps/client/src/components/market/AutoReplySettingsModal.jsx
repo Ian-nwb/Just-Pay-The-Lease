@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Bot, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useMarket } from './MarketContext';
 import { FieldError, MarketModal, ModalHeader, Spinner } from './MarketUI';
+import { Toggle } from './MarketControls';
 import { marketApi } from '../../services/marketApi';
 
 /** Host auto-reply: answers the first message of a new inquiry. The thread stays unread for the host. */
@@ -44,23 +45,12 @@ export function AutoReplySettingsModal({ onClose }) {
       {!settings && error && <p role="alert" className="p-6 text-sm text-danger-ink">{error}</p>}
       {settings && (
         <form onSubmit={save} className="space-y-4 px-5 py-4">
-          <label className="flex items-center justify-between gap-4 rounded-xl border border-line p-3.5">
-            <span className="flex items-center gap-2.5">
-              <Bot className="h-5 w-5 text-ink-muted" aria-hidden="true" />
-              <span>
-                <span className="block text-sm font-medium text-ink-strong">Auto-reply</span>
-                <span className="block text-xs text-ink-muted">{settings.enabled ? 'On' : 'Off'}</span>
-              </span>
-            </span>
-            <input
-              type="checkbox"
-              role="switch"
-              checked={settings.enabled}
-              onChange={(event) => setSettings((current) => ({ ...current, enabled: event.target.checked }))}
-              className="h-5 w-9 cursor-pointer"
-              aria-label="Turn auto-reply on or off"
-            />
-          </label>
+          <Toggle
+            checked={settings.enabled}
+            onChange={(enabled) => setSettings((current) => ({ ...current, enabled }))}
+            label="Auto-reply"
+            description={settings.enabled ? 'On: new inquiries get this message' : 'Off'}
+          />
           <label className="block">
             <span className="text-sm font-medium text-ink-strong">Message</span>
             <textarea

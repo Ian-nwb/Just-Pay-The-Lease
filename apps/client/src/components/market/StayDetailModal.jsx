@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Archive, Bookmark, BookmarkCheck, CalendarDays, Clock, Info, Loader2, MapPin, MessageCircle, Minus, PauseCircle, Pencil, PlayCircle, Plus, RefreshCw, ScrollText, UserRound } from 'lucide-react';
 import { useMarket } from './MarketContext';
 import { Avatar, EmptyState, FieldError, MarketModal, ModalHeader, PhotoCarousel, Spinner } from './MarketUI';
-import { STAY_TYPE_LABELS, addDays, amenityIcon, formatPeso, formatStayRange, manilaToday, nightsBetween, staySpecs } from './marketUtils';
+import { DateRangePicker } from './MarketControls';
+import { STAY_TYPE_LABELS, amenityIcon, formatPeso, formatStayRange, manilaToday, nightsBetween, staySpecs } from './marketUtils';
 import { marketApi } from '../../services/marketApi';
 
 const MAX_NIGHTS = 30;
@@ -240,33 +241,16 @@ function BookingBox({ stay, setStay, draft, autoSubmitToken, onChanged }) {
           <span className="font-semibold text-ink-strong">{formatPeso(stay.pricePerNight)}</span> / night
         </p>
         <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-line-strong">
-          <label className="border-r border-line-strong px-3 py-2">
-            <span className="block text-xs font-medium text-ink-strong">Check in</span>
-            <input
-              type="date"
-              required
-              value={checkIn}
+          <div className="col-span-2">
+            <DateRangePicker
+              variant="booking"
+              checkIn={checkIn}
+              checkOut={checkOut}
               min={today}
-              onChange={(event) => {
-                const value = event.target.value;
-                setCheckIn(value);
-                if (checkOut && value && checkOut <= value) setCheckOut('');
-              }}
-              className="h-7 w-full !border-0 !bg-transparent p-0 text-sm"
+              maxNights={MAX_NIGHTS}
+              onChange={(range) => { setCheckIn(range.checkIn); setCheckOut(range.checkOut); }}
             />
-          </label>
-          <label className="px-3 py-2">
-            <span className="block text-xs font-medium text-ink-strong">Check out</span>
-            <input
-              type="date"
-              required
-              value={checkOut}
-              min={checkIn ? addDays(checkIn, 1) : addDays(today, 1)}
-              max={checkIn ? addDays(checkIn, MAX_NIGHTS) : undefined}
-              onChange={(event) => setCheckOut(event.target.value)}
-              className="h-7 w-full !border-0 !bg-transparent p-0 text-sm"
-            />
-          </label>
+          </div>
           <div className="col-span-2 flex items-center justify-between border-t border-line-strong px-3 py-2">
             <span id="booking-guests" className="text-xs font-medium text-ink-strong">Guests <span className="font-normal text-ink-muted">(up to {stay.maxGuests})</span></span>
             <div className="flex items-center gap-1" role="group" aria-labelledby="booking-guests">

@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarCheck, ChevronDown, Hotel, Minus, Plus, RefreshCw, Search, SlidersHorizontal, X } from 'lucide-react';
+import { BedSingle, Building, Building2, CalendarCheck, DoorOpen, Home, Hotel, House, LandPlot, LayoutGrid, Minus, Plus, RefreshCw, Search, SlidersHorizontal, Warehouse, X } from 'lucide-react';
 import { useMarket } from './MarketContext';
 import { QuickStayCard, QuickStayCardSkeleton } from './QuickStayCard';
 import { EmptyState } from './MarketUI';
-import { EMPTY_STAY_SEARCH, FILTER_AMENITIES, HOME_TYPE_LABELS, addDays, amenityIcon, formatPeso, manilaToday, nightsBetween } from './marketUtils';
+import { EMPTY_STAY_SEARCH, FILTER_AMENITIES, amenityIcon, formatPeso, manilaToday, nightsBetween } from './marketUtils';
 import { PlaceResults } from './PlaceResults';
+import { DateRangePicker, Dropdown } from './MarketControls';
 import { ZONING } from '../land/landFormat';
 import { marketApi } from '../../services/marketApi';
 import { useDebounce } from '../../hooks/useDebounce';
@@ -76,31 +77,24 @@ function PriceFilter({ minPrice, maxPrice, onChange, per = 'night', showMin = tr
   );
 }
 
-/** One dropdown for what to browse: nightly stays, homes for rent by type, or land. */
-function TypeSelect({ value, onChange }) {
-  return (
-    <label className="relative inline-flex">
-      <span className="sr-only">Type of place</span>
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-9 cursor-pointer appearance-none rounded-full border py-0 pl-3.5 pr-9 text-sm font-medium"
-      >
-        <option value="all">All types</option>
-        <optgroup label="Quick Stays (per night)">
-          <option value="condo">Condo</option>
-          <option value="hotel">Hotel</option>
-        </optgroup>
-        <optgroup label="Homes for rent (per month)">
-          <option value="home">All homes for rent</option>
-          {Object.entries(HOME_TYPE_LABELS).map(([type, label]) => <option key={type} value={`home:${type}`}>{label}</option>)}
-        </optgroup>
-        <option value="land">Land for lease</option>
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
-    </label>
-  );
-}
+/** What to browse: nightly stays, homes for rent by type, or land. Land sits apart as its own group. */
+const TYPE_GROUPS = [
+  { items: [{ value: 'all', label: 'All types', hint: 'Stays, rentals and land', icon: LayoutGrid }] },
+  { label: 'Quick Stays · per night', items: [
+    { value: 'condo', label: 'Condo', hint: 'Condo units for a few nights', icon: Building2 },
+    { value: 'hotel', label: 'Hotel', hint: 'Hotel rooms', icon: Hotel },
+  ] },
+  { label: 'Homes for rent · per month', items: [
+    { value: 'home', label: 'All homes for rent', hint: 'Every vacant unit', icon: Home },
+    { value: 'home:apartment', label: 'Apartment', icon: Building },
+    { value: 'home:house', label: 'House', icon: House },
+    { value: 'home:townhouse', label: 'Townhouse', icon: Warehouse },
+    { value: 'home:condo', label: 'Condo', icon: Building2 },
+    { value: 'home:studio', label: 'Studio', icon: BedSingle },
+    { value: 'home:room', label: 'Room', icon: DoorOpen },
+  ] },
+  { label: 'Land · per month', items: [{ value: 'land', label: 'Land for lease', hint: 'Parcels for businesses', icon: LandPlot }] },
+];
 
 export function QuickStaysGrid() {
   const market = useMarket();
@@ -228,29 +222,12 @@ export function QuickStaysGrid() {
             />
           </label>
           {staysMode && <>
-          <label className="market-field flex min-w-0 flex-col rounded-xl px-3 py-1 md:rounded-full">
-            <span className="text-xs font-medium text-ink-strong">Check in</span>
-            <input
-              type="date"
-              value={search.checkIn}
-              min={today}
-              onChange={(event) => {
-                const checkIn = event.target.value;
-                update({ checkIn, checkOut: search.checkOut && checkIn && search.checkOut <= checkIn ? '' : search.checkOut });
-              }}
-              className="h-7 w-full !border-0 !bg-transparent p-0 text-sm !shadow-none focus:!shadow-none"
-            />
-          </label>
-          <label className="market-field flex min-w-0 flex-col rounded-xl px-3 py-1 md:rounded-full">
-            <span className="text-xs font-medium text-ink-strong">Check out</span>
-            <input
-              type="date"
-              value={search.checkOut}
-              min={search.checkIn ? addDays(search.checkIn, 1) : addDays(today, 1)}
-              onChange={(event) => update({ checkOut: event.target.value })}
-              className="h-7 w-full !border-0 !bg-transparent p-0 text-sm !shadow-none focus:!shadow-none"
-            />
-          </label>
+          <DateRangePicker
+            checkIn={search.checkIn}
+            checkOut={search.checkOut}
+            min={today}
+            onChange={(range) => update(range)}
+          />
           </>}
           <div className={`col-span-2 flex items-center justify-between gap-2 px-3 md:col-span-1 md:pl-3 md:pr-1 ${staysMode ? '' : 'md:col-start-4'}`}>
             {staysMode ? (
@@ -266,7 +243,11 @@ export function QuickStaysGrid() {
         </form>
 
         <div className="flex flex-wrap items-center gap-2">
-          <TypeSelect
+          <Dropdown
+            variant="pill"
+            label="Type of place"
+            menuWidth={280}
+            groups={TYPE_GROUPS}
             value={kind === 'home' && search.homeType ? `home:${search.homeType}` : kind}
             onChange={(value) => (value.startsWith('home:')
               ? update({ stayType: 'home', homeType: value.slice(5) })
