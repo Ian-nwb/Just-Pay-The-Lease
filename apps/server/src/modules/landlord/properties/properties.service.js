@@ -153,6 +153,34 @@ export async function getPropertyById(landlordId, propertyId) {
 /**
  * CREATE a new property
  */
+const UTILITY_TYPES = ['electricity', 'water', 'gas', 'internet', 'other'];
+const UTILITY_MODES = ['shared_actual', 'shared_fixed', 'own_meter', 'none'];
+
+/** Checks a property's utility defaults: [{ utilityType, mode, monthlyShare }]. */
+function readUtilityDefaults(list) {
+  if (list === undefined) return undefined;
+  if (!Array.isArray(list) || list.length > UTILITY_TYPES.length) throw new PropertyError('Utility settings are not valid', 400);
+  const seen = new Set();
+  return list.map((item) => {
+    const share = Number(item?.monthlyShare || 0);
+    if (!UTILITY_TYPES.includes(item?.utilityType) || !UTILITY_MODES.includes(item?.mode) || seen.has(item.utilityType) || !Number.isFinite(share) || share < 0) {
+      throw new PropertyError('Utility settings are not valid', 400);
+    }
+    seen.add(item.utilityType);
+    return { utilityType: item.utilityType, mode: item.mode, monthlyShare: share };
+  });
+}
+
+/** A unit's utility entries from the building's defaults (none = not billed, so no entry). */
+function unitUtilitiesFromDefaults(defaults = []) {
+  return defaults.filter((d) => d.mode !== 'none').map((d) => ({
+    utilityType: d.utilityType,
+    billingMode: d.mode === 'own_meter' ? 'separate_meter' : 'shared_meter',
+    chargeMode: d.mode === 'shared_actual' ? 'actual_bill' : 'fixed_in_rent',
+    monthlyShare: d.mode === 'shared_actual' ? (d.monthlyShare || 1) : d.mode === 'shared_fixed' ? d.monthlyShare : 0,
+  }));
+}
+
 export async function createProperty(landlordId, payload, ipAddress = '') {
   const { name, address, city, category, image, timezone = 'Asia/Manila' } = payload;
   const renewalWindowDays = Number(payload.renewalWindowDays ?? 60);
@@ -166,6 +194,7 @@ export async function createProperty(landlordId, payload, ipAddress = '') {
   if (!isValidTimezone(timezone)) throw new PropertyError('Choose a valid property timezone', 400);
   if (!Number.isInteger(renewalWindowDays) || renewalWindowDays < 0 || renewalWindowDays > 365) throw new PropertyError('Renewal window must be between 0 and 365 days', 400);
   validatePropertyDetails(payload);
+  const utilityDefaults = readUtilityDefaults(payload.utilityDefaults) || [];
   await assertCanAddToLandlordPlan(landlordId, { properties: 1 });
 
   const property = await Property.create({
@@ -181,6 +210,7 @@ export async function createProperty(landlordId, payload, ipAddress = '') {
     parkingAvailable: Boolean(payload.parkingAvailable),
     accessCodes: payload.accessCodes || {},
     buildingRules: Array.isArray(payload.buildingRules) ? payload.buildingRules.map((rule) => String(rule).trim()).filter(Boolean) : [],
+    utilityDefaults,
     unitsCount: 0,
     occupancyRate: 0,
   });
@@ -241,6 +271,7 @@ export async function updateProperty(landlordId, propertyId, payload, ipAddress 
     property.category = payload.category;
   }
   if (payload.image) property.image = payload.image;
+  if (payload.utilityDefaults !== undefined) property.utilityDefaults = readUtilityDefaults(payload.utilityDefaults);
   if (payload.featured !== undefined) property.featured = Boolean(payload.featured);
 
   // Access codes (gate, wifi) — any provided key is updated individually
@@ -378,7 +409,10 @@ export async function addUnitToProperty(landlordId, propertyId, payload, ipAddre
     parkingSpot: hasParking ? String(parkingSpot).trim() : null,
     parkingFee: hasParking ? Number(parkingFee) || 0 : 0,
     ...(petsAllowed !== undefined ? { petsAllowed } : {}),
-    utilityBilling: (payload.utilityBilling || []).map((item) => ({ ...item, monthlyShare: Number(item.monthlyShare || 0), notes: String(item.notes || '').trim() })),
+    // Without its own utility settings, a new unit starts from the building's defaults.
+    utilityBilling: payload.utilityBilling === undefined
+      ? unitUtilitiesFromDefaults((await Property.findById(propertyId).select('utilityDefaults').lean())?.utilityDefaults)
+      : (payload.utilityBilling || []).map((item) => ({ ...item, monthlyShare: Number(item.monthlyShare || 0), notes: String(item.notes || '').trim() })),
     status: 'vacant',
   });
 

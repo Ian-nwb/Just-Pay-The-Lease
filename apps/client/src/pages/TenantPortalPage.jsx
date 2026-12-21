@@ -4,6 +4,7 @@ import { MarketToggleButton } from '../components/common/MarketToggleButton';
 import { SpaceSwitcher } from '../components/common/SpaceSwitcher';
 import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../context/AuthContext';
+import { useUnreadNotifications } from '../hooks/useUnreadNotifications';
 import { useToast } from '../context/ToastContext';
 import { tenantApi } from '../services/api';
 
@@ -161,6 +162,7 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
   const [paymentToSubmit, setPaymentToSubmit] = useState(null);
   const [isReportIssueOpen, setIsReportIssueOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const unreadNotifications = useUnreadNotifications(isNotificationOpen);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   // Load live data from server on mount + auto-refresh polling
@@ -471,11 +473,15 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
               {/* Notification Bell */}
               <button
                 onClick={() => setIsNotificationOpen(true)}
-                aria-label="Open notifications"
+                aria-label={unreadNotifications ? `Open notifications, ${unreadNotifications} unread` : 'Open notifications'}
                 className="btn btn-ghost btn-icon relative"
               >
                 <Bell className="w-4 h-4" />
-                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-indigo-500" />
+                {unreadNotifications > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
+                    {unreadNotifications > 99 ? '99+' : unreadNotifications}
+                  </span>
+                )}
               </button>
 
               {/* Theme Toggle */}

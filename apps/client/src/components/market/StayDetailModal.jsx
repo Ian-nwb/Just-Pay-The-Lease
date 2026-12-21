@@ -421,7 +421,7 @@ export function StayDetailModal({ request, onClose }) {
                     </h3>
                     <p className="flex items-center gap-1 text-sm text-ink-muted">
                       <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
-                      {stay.stayType === 'hotel' && stay.host?.company ? stay.host?.name : stay.host?.company || 'Host'}
+                      {stay.stayType === 'hotel' && stay.host?.company ? stay.host?.name : stay.host?.company || 'Individual host'}
                       {stay.host?.memberSince && ` · on JPTL since ${new Date(stay.host.memberSince).getFullYear()}`}
                     </p>
                   </div>

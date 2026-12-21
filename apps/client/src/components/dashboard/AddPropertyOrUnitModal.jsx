@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { PROPERTY_TYPES } from '../../utils/propertyTypes';
+import { defaultUtilityRows, rowsToDefaults, rowsToUnitEntries } from '../../utils/utilityModes';
+import { UtilityRows } from './UtilityRows';
 import { X, Building2, Layers, DollarSign, Home, Check, AlertCircle, Plus, MapPin, Maximize2, Loader2 } from 'lucide-react';
 import { onlyDecimal, onlyDigits, handleNumericKeyDown } from '../../utils/numberSanitizers';
 import { useToast } from '../../context/ToastContext';
@@ -43,7 +45,9 @@ export const AddPropertyOrUnitModal = ({
   const [unitPetPolicy, setUnitPetPolicy] = useState('inherit');
   const [parkingSpot, setParkingSpot] = useState('');
   const [parkingFee, setParkingFee] = useState('0');
-  const [utilityBilling, setUtilityBilling] = useState(['electricity', 'water', 'internet'].map((utilityType) => ({ utilityType, billingMode: 'separate_meter', monthlyShare: '0' })));
+  const [utilityBilling, setUtilityBilling] = useState(() => defaultUtilityRows());
+  // How utilities are usually paid in a new property; its units start from this.
+  const [propertyUtilities, setPropertyUtilities] = useState(() => defaultUtilityRows());
 
   const [errors, setErrors] = useState({});
   const [successMessage, setSuccessMessage] = useState('');
@@ -79,7 +83,8 @@ export const AddPropertyOrUnitModal = ({
       setUnitPetPolicy('inherit');
       setParkingSpot('');
       setParkingFee('0');
-      setUtilityBilling(['electricity', 'water', 'internet'].map((utilityType) => ({ utilityType, billingMode: 'separate_meter', monthlyShare: '0' })));
+      setUtilityBilling(defaultUtilityRows());
+      setPropertyUtilities(defaultUtilityRows());
 
       if (initialPropertyId) {
         setSelectedPropertyId(initialPropertyId);
@@ -88,6 +93,12 @@ export const AddPropertyOrUnitModal = ({
       }
     }
   }, [isOpen, initialTab, properties, initialPropertyId, defaultTimezone]);
+
+  // A new unit starts from its building's utility settings.
+  useEffect(() => {
+    const property = properties.find((p) => String(p.id || p._id) === String(selectedPropertyId));
+    setUtilityBilling(defaultUtilityRows(property?.utilityDefaults || []));
+  }, [selectedPropertyId, properties]);
 
   if (!isOpen) return null;
 
@@ -123,6 +134,7 @@ export const AddPropertyOrUnitModal = ({
       parkingAvailable,
       accessCodes: { gateCode: gateCode.trim(), wifiSsid: wifiSsid.trim(), wifiPassword },
       buildingRules: buildingRulesText.split('\n').map((rule) => rule.trim()).filter(Boolean),
+      utilityDefaults: rowsToDefaults(propertyUtilities),
     };
 
     try {
@@ -173,7 +185,7 @@ export const AddPropertyOrUnitModal = ({
       parkingSpot: hasParking ? parkingSpot.trim() : '',
       parkingFee: hasParking ? Number(parkingFee) || 0 : 0,
       petsAllowed: unitPetPolicy === 'inherit' ? undefined : unitPetPolicy === 'allowed',
-      utilityBilling: utilityBilling.map((bill) => ({ ...bill, monthlyShare: Number(bill.monthlyShare) || 0 })),
+      utilityBilling: rowsToUnitEntries(utilityBilling),
     };
 
     setIsSubmitting(true);
@@ -370,6 +382,12 @@ export const AddPropertyOrUnitModal = ({
               </div>
             </details>
 
+            <details className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+              <summary className="cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-300">Utilities in this building</summary>
+              <p className="mt-2 text-[11px] text-slate-500">How each utility is usually paid here. New units start with these, and you can change any unit later.</p>
+              <div className="mt-3"><UtilityRows idPrefix="prop-util" rows={propertyUtilities} onChange={setPropertyUtilities} /></div>
+            </details>
+
             <div className="pt-3 flex items-center justify-end gap-3">
               <button
                 type="button"
@@ -494,8 +512,8 @@ export const AddPropertyOrUnitModal = ({
 
             <details className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
               <summary className="cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-300">Utility billing</summary>
-              <p className="mt-2 text-[11px] text-slate-500">Separate meter bills are paid outside rent. Shared meter amounts are included in the monthly rent invoice.</p>
-              <div className="mt-3 space-y-2">{utilityBilling.map((bill, index) => <div key={bill.utilityType} className="grid grid-cols-[90px_1fr_100px] items-center gap-2"><span className="text-xs capitalize">{bill.utilityType}</span><select value={bill.billingMode} onChange={(event) => setUtilityBilling((current) => current.map((entry, i) => i === index ? { ...entry, billingMode: event.target.value } : entry))} className="input px-2"><option value="separate_meter">Separate meter</option><option value="shared_meter">Shared meter</option></select><input aria-label={`${bill.utilityType} shared monthly amount`} type="number" min="0" step="0.01" disabled={bill.billingMode !== 'shared_meter'} value={bill.monthlyShare} onChange={(event) => setUtilityBilling((current) => current.map((entry, i) => i === index ? { ...entry, monthlyShare: event.target.value } : entry))} placeholder="₱ share" className="input w-full px-2" /></div>)}</div>
+              <p className="mt-2 text-[11px] text-slate-500">Starts from the building’s settings. You can change this unit later in Rent Roll, under Utility bills.</p>
+              <div className="mt-3"><UtilityRows idPrefix="unit-util" rows={utilityBilling} onChange={setUtilityBilling} /></div>
             </details>
 
             <div className="grid grid-cols-3 gap-3">

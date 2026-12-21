@@ -44,7 +44,7 @@ export function PostDetailModal({ request, onClose }) {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-ink-strong">
                   {post.author?.name}
-                  {post.author?.company && <span className="font-normal text-ink-muted"> · {post.author.company}</span>}
+                  <span className="font-normal text-ink-muted"> · {post.author?.company || 'Individual host'}</span>
                 </p>
                 <p className="text-xs text-ink-muted"><time dateTime={post.createdAt}>{formatDate(post.createdAt)}</time></p>
               </div>

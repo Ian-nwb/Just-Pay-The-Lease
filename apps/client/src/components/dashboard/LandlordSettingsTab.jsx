@@ -443,13 +443,15 @@ export const LandlordSettingsTab = ({
               </div>
 
               <div>
-                <label className="label">Company / Holding Group</label>
+                <label className="label">Company <span className="font-normal text-slate-400">(optional)</span></label>
                 <input
                   type="text"
                   value={landlordProfile.company}
                   onChange={(e) => setLandlordProfile((p) => ({ ...p, company: e.target.value }))}
+                  placeholder="e.g. Dizon Realty Corp. Leave empty if you rent out as an individual."
                   className="input w-full"
                 />
+                <p className="mt-1 text-xs text-slate-500">Shown on your Market posts and stays. Without a company, you appear as an individual host.</p>
               </div>
             </div>
           </div>

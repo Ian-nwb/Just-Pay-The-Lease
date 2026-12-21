@@ -144,7 +144,7 @@ export function MarketPostCard({ post }) {
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-ink-strong">
             {post.author?.name}
-            {post.author?.company && <span className="font-normal text-ink-muted"> · {post.author.company}</span>}
+            <span className="font-normal text-ink-muted"> · {post.author?.company || 'Individual host'}</span>
           </p>
           <p className="flex min-w-0 items-center gap-1 text-xs text-ink-muted">
             <time dateTime={post.createdAt} className="shrink-0">{formatRelative(post.createdAt)}</time>

@@ -42,6 +42,14 @@ const propertySchema = new mongoose.Schema(
       wifiPassword: { type: String, default: '' },
     },
     buildingRules: [{ type: String }],
+    // How each utility is usually paid in this building. New units start from these; each unit
+    // can still be set on its own (Rent Roll, Utility bills, Who pays).
+    utilityDefaults: [{
+      _id: false,
+      utilityType: { type: String, enum: ['electricity', 'water', 'gas', 'internet', 'other'], required: true },
+      mode: { type: String, enum: ['shared_actual', 'shared_fixed', 'own_meter', 'none'], required: true },
+      monthlyShare: { type: Number, default: 0, min: 0 },
+    }],
     landlord: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',

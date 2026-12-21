@@ -39,6 +39,7 @@ import { MobileNavDrawer } from '../components/common/MobileNavDrawer';
 import { ConfirmationModal } from '../components/common/ConfirmationModal';
 import { LayoutDashboard, FileCheck, Settings, CalendarClock, ShieldAlert, LandPlot, Globe, MessageCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useUnreadNotifications } from '../hooks/useUnreadNotifications';
 import { landlordApi } from '../services/api';
 import { DashboardSkeleton } from '../components/ui/SkeletonLoader';
 import { shortRef, humanize } from '../utils/ref';
@@ -194,6 +195,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
   const [isNewTicketOpen, setIsNewTicketOpen] = useState(false);
   const [isNewAnnouncementOpen, setIsNewAnnouncementOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const unreadNotifications = useUnreadNotifications(isNotificationOpen);
 
   // Property / Unit Sub-Tab & Delete Property State
   const { unread: unreadMessages } = useInbox(user);
@@ -299,6 +301,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
         parkingAvailable: newProp.parkingAvailable,
         accessCodes: newProp.accessCodes,
         buildingRules: newProp.buildingRules,
+        utilityDefaults: newProp.utilityDefaults,
       });
       const created = res.data || newProp;
       const finalProp = { ...created, id: created._id || created.id, units: [] };
@@ -953,13 +956,13 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
               {/* Notification Bell */}
               <button
                 onClick={() => setIsNotificationOpen(true)}
-                aria-label="Open notifications"
+                aria-label={unreadNotifications ? `Open notifications, ${unreadNotifications} unread` : 'Open notifications'}
                 className="btn btn-ghost btn-icon relative"
               >
                 <Bell className="w-4 h-4" />
-                {pendingTickets > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-xs font-bold flex items-center justify-center">
-                    {pendingTickets}
+                {unreadNotifications > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
+                    {unreadNotifications > 99 ? '99+' : unreadNotifications}
                   </span>
                 )}
               </button>

@@ -138,6 +138,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
         parkingAvailable: newProp.parkingAvailable,
         accessCodes: newProp.accessCodes,
         buildingRules: newProp.buildingRules,
+        utilityDefaults: newProp.utilityDefaults,
       });
       const created = res.data || newProp;
       const finalProp = { ...created, id: created._id || created.id };
