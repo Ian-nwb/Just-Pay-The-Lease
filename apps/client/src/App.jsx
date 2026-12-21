@@ -25,8 +25,9 @@ const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage').then(
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 const MarketPage = lazy(() => import('./pages/MarketPage').then(m => ({ default: m.MarketPage })));
 
-// Local-only account switcher: `import.meta.env.DEV` is false in production builds, so this page is never shipped.
-const DevPreviewPage = import.meta.env.DEV ? lazy(() => import('./pages/DevPreviewPage')) : null;
+// Local-only account switcher (/preview and the "Switch account" button). Only with `npm run dev:preview`,
+// which runs Vite in the "devpreview" mode; plain `npm run dev` and production builds never include it.
+const DevPreviewPage = import.meta.env.DEV && import.meta.env.MODE === 'devpreview' ? lazy(() => import('./pages/DevPreviewPage')) : null;
 /* ─────────────────────────────────────────────
    Service Worker + Push Notification Registration
 ───────────────────────────────────────────── */

@@ -89,7 +89,7 @@ export default function DevPreviewPage({ onNavigate }) {
             <h1 className="title-page">Open the app as anyone</h1>
             <p className="max-w-xl text-sm text-ink-muted">
               One click signs in with a seeded demo account and opens its home page. Use the
-              “Switch account” button at the bottom left to come back here. This page only exists on the local dev server.
+              “Switch account” button at the bottom left to come back here. This page only exists when you run npm run dev:preview.
             </p>
           </div>
           {isAuthenticated && (
