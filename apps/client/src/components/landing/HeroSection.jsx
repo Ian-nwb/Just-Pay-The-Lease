@@ -24,13 +24,14 @@ function RotatingWord() {
     return () => clearInterval(timer);
   }, [reduce]);
   return (
-    <span className="relative inline-flex overflow-hidden pb-[0.12em] align-bottom">
+    // No overflow clipping here: it would move the word off the line's baseline.
+    <span className="relative inline-block">
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={WORDS[index]}
-          initial={{ y: '100%', opacity: 0 }}
+          initial={{ y: '0.35em', opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          exit={{ y: '-100%', opacity: 0 }}
+          exit={{ y: '-0.35em', opacity: 0 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className="inline-block whitespace-nowrap"
         >
