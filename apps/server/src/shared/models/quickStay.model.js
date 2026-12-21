@@ -10,6 +10,8 @@ export const STAY_AMENITIES = ['Wi-Fi', 'Aircon', 'Pool', 'Parking', 'Kitchen', 
 const quickStaySchema = new Schema(
   {
     hostId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    // Who created it: the host, or a property manager acting for them.
+    createdBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     title: { type: String, required: true, trim: true, maxlength: 200 },
     description: { type: String, trim: true, maxlength: 3000, default: '' },
     stayType: { type: String, enum: STAY_TYPES, required: true },

@@ -3,7 +3,7 @@ import MarketVote from '../../shared/models/marketVote.model.js';
 import MarketBookmark from '../../shared/models/marketBookmark.model.js';
 import QuickStay from '../../shared/models/quickStay.model.js';
 import {
-  MarketError, idOf, isMember, assertId, cleanText, publicProfile, loadProfiles, displayName,
+  MarketError, idOf, isMember, marketHostId, assertId, cleanText, publicProfile, loadProfiles, displayName,
   parseJsonArray, storeListingPhotos, mergeMedia, serializeMedia, encodeCursor, decodeCursor,
   newestFirstAfter, pageLimit,
 } from './market.shared.js';
@@ -39,6 +39,7 @@ function serializePost(post, { author, viewerId = '', vote = 0, bookmarked = fal
 async function decoratePosts(posts, viewer) {
   if (!posts.length) return [];
   const viewerId = idOf(viewer);
+  const ownerId = marketHostId(viewer) || viewerId;
   const postIds = posts.map((post) => post._id);
   const [authors, votes, bookmarks] = await Promise.all([
     loadProfiles(posts.map((post) => post.authorId)),
@@ -51,7 +52,7 @@ async function decoratePosts(posts, viewer) {
     .filter((post) => authors.get(String(post.authorId))?.status === 'active')
     .map((post) => serializePost(post, {
       author: authors.get(String(post.authorId)),
-      viewerId,
+      viewerId: ownerId,
       vote: voteByPost.get(String(post._id)) || 0,
       bookmarked: bookmarked.has(String(post._id)),
     }));
@@ -100,7 +101,7 @@ export async function getPost(viewer, postId) {
 }
 
 export async function listMyPosts(user) {
-  const posts = await MarketPost.find({ authorId: idOf(user), status: 'active' }).sort({ createdAt: -1 }).limit(100).lean();
+  const posts = await MarketPost.find({ authorId: marketHostId(user), status: 'active' }).sort({ createdAt: -1 }).limit(100).lean();
   return decoratePosts(posts, user);
 }
 
@@ -127,7 +128,7 @@ export async function createPost(user, body, files = []) {
   if (files.length > MAX_POST_PHOTOS) throw new MarketError(`Add up to ${MAX_POST_PHOTOS} photos.`, 400);
   if (!fields.body && !files.length) throw new MarketError('Add a description or at least one photo.', 400);
   const media = await storeListingPhotos(files, POST_PHOTO_FOLDER);
-  const post = await MarketPost.create({ ...fields, media, authorId: idOf(user) });
+  const post = await MarketPost.create({ ...fields, media, authorId: marketHostId(user), createdBy: idOf(user) });
   return getPost(user, post._id);
 }
 
@@ -135,7 +136,7 @@ async function findOwnPost(user, postId) {
   const id = assertId(postId, 'post ID');
   const post = await MarketPost.findOne({ _id: id, status: 'active' });
   if (!post) throw new MarketError('This post is no longer available.', 404);
-  if (String(post.authorId) !== idOf(user)) throw new MarketError('You can only change your own posts.', 403);
+  if (String(post.authorId) !== marketHostId(user)) throw new MarketError('You can only change your own posts.', 403);
   return post;
 }
 

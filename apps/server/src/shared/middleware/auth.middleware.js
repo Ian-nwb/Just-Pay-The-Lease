@@ -66,9 +66,13 @@ async function optionalAuth(req, res, next) {
   }
 
   try {
-    const account = await User.findById(decoded.id || decoded._id).select('status role').lean();
+    const account = await User.findById(decoded.id || decoded._id).select('status role landlord staffType').lean();
     if (account?.status === 'active') {
       decoded.role = account.role;
+      if (account.role === 'staff') {
+        decoded.landlord = account.landlord ? account.landlord.toString() : null;
+        decoded.staffType = account.staffType || 'property_manager';
+      }
       req.user = decoded;
     }
   } catch (error) {

@@ -38,6 +38,7 @@ function MessageBubble({ message, showTime }) {
       {message.isAutomated && (
         <span className="mb-1 inline-flex items-center gap-1 text-xs text-ink-muted"><Bot className="h-3.5 w-3.5" aria-hidden="true" /> Auto-reply</span>
       )}
+      {!message.isAutomated && message.senderLabel && <span className="mb-1 text-xs text-ink-muted">{message.senderLabel}</span>}
       <div
         className={`max-w-[85%] overflow-hidden rounded-2xl text-sm leading-relaxed ${
           message.isAutomated
@@ -241,8 +242,8 @@ export function MarketChatPanel({ className = '' }) {
         Ask about a post or stay. Conversations stay between you and the host.
       </EmptyState>
     );
-  } else if (!market.isMember) {
-    body = <EmptyState icon={MessageCircle} title="Market chat is for tenant and landlord accounts" />;
+  } else if (!market.isMember && !market.isHost) {
+    body = <EmptyState icon={MessageCircle} title="Browsing only">Market chat is for tenants, hosts and property managers.</EmptyState>;
   } else if (chat.activeId) {
     body = <ThreadView />;
   } else {

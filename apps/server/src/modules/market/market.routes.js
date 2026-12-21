@@ -2,7 +2,7 @@ import { Router } from 'express';
 import multer from 'multer';
 import { requireAuth, optionalAuth, requireRole } from '../../shared/middleware/auth.middleware.js';
 import { strictActionLimiter } from '../../shared/middleware/rateLimiter.middleware.js';
-import { HOST_ROLES, MEMBER_ROLES, BOOKER_ROLES, MAX_IMAGE_BYTES, IMAGE_MIME_TYPES, MarketError } from './market.shared.js';
+import { MEMBER_ROLES, BOOKER_ROLES, MAX_IMAGE_BYTES, IMAGE_MIME_TYPES, MarketError, isHost, canUseChat } from './market.shared.js';
 import { MAX_POST_PHOTOS } from './posts.service.js';
 import { MAX_STAY_PHOTOS } from './stays.service.js';
 import * as c from './market.controller.js';
@@ -39,8 +39,13 @@ const acceptPhotos = (field, max) => (req, res, next) =>
 const acceptPhoto = (field) => (req, res, next) =>
   photoUpload.single(field)(req, res, (error) => (error ? uploadErrorResponse(error, res) : next()));
 
+const allow = (check, message) => (req, res, next) => (check(req.user) ? next() : res.status(403).json({ success: false, message }));
+
 const member = [requireAuth, requireRole(...MEMBER_ROLES)];
-const host = [requireAuth, requireRole(...HOST_ROLES)];
+// Hosts, and property managers acting for their landlord.
+const host = [requireAuth, allow(isHost, 'Only hosts and their property managers can manage Market listings.')];
+// The inquiry inbox: members' own threads, or a host's threads (also open to their property managers).
+const inbox = [requireAuth, allow(canUseChat, 'Market chat is for tenants, hosts and property managers.')];
 const booker = [requireAuth, requireRole(...BOOKER_ROLES)];
 
 // Feed posts (no comments by design: inquiries go through private chat)
@@ -74,11 +79,11 @@ router.patch('/bookings/:id/cancel', ...booker, c.cancelBooking);
 router.patch('/bookings/:id', ...host, c.respondToBooking);
 
 // Direct inquiry chat (text for everyone, photos for hosts; no calls)
-router.get('/chats', ...member, c.listChats);
+router.get('/chats', ...inbox, c.listChats);
 router.post('/chats', ...member, c.startChat);
-router.get('/chats/:id/messages', ...member, c.getMessages);
-router.post('/chats/:id/messages', ...member, acceptPhoto('image'), c.sendMessage);
-router.post('/chats/:id/read', ...member, c.markRead);
+router.get('/chats/:id/messages', ...inbox, c.getMessages);
+router.post('/chats/:id/messages', ...inbox, acceptPhoto('image'), c.sendMessage);
+router.post('/chats/:id/read', ...inbox, c.markRead);
 
 // Location suggestions for the listing composers (Philippine cities and municipalities)
 router.get('/locations', c.listLocations);

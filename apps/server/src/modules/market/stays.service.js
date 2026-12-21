@@ -5,7 +5,7 @@ import User from '../../shared/models/user.model.js';
 import { createNotification } from '../../shared/services/notification.service.js';
 import { calendarDateAsUTCDate, propertyToday } from '../../shared/utils/propertyDatePolicy.js';
 import {
-  MarketError, BOOKER_ROLES, idOf, isMember, assertId, cleanText, escapeRegex, publicProfile, loadProfiles,
+  MarketError, BOOKER_ROLES, idOf, isMember, marketHostId, assertId, cleanText, escapeRegex, publicProfile, loadProfiles,
   displayName, parseJsonArray, storeListingPhotos, mergeMedia, serializeMedia, encodeCursor, decodeCursor,
   newestFirstAfter, pageLimit,
 } from './market.shared.js';
@@ -47,11 +47,11 @@ function serializeStay(stay, { host, viewerId = '', bookmarked = false } = {}) {
 
 async function decorateStays(stays, viewer, { includeInactiveHosts = false } = {}) {
   if (!stays.length) return [];
-  const viewerId = idOf(viewer);
+  const viewerId = marketHostId(viewer) || idOf(viewer);
   const [hosts, bookmarks] = await Promise.all([
     loadProfiles(stays.map((stay) => stay.hostId)),
     isMember(viewer)
-      ? MarketBookmark.find({ userId: viewerId, targetType: 'stay', targetId: { $in: stays.map((stay) => stay._id) } }).select('targetId').lean()
+      ? MarketBookmark.find({ userId: idOf(viewer), targetType: 'stay', targetId: { $in: stays.map((stay) => stay._id) } }).select('targetId').lean()
       : [],
   ]);
   const bookmarked = new Set(bookmarks.map((bookmark) => String(bookmark.targetId)));
@@ -134,7 +134,7 @@ export async function getStay(viewer, stayId) {
   const id = assertId(stayId, 'stay ID');
   const viewerId = idOf(viewer);
   const stay = await QuickStay.findById(id).lean();
-  const isOwner = Boolean(stay) && String(stay.hostId) === viewerId;
+  const isOwner = Boolean(stay) && String(stay.hostId) === marketHostId(viewer);
   if (!stay || stay.status === 'archived' || (stay.status !== 'active' && !isOwner)) {
     throw new MarketError('This stay is no longer available.', 404);
   }
@@ -150,7 +150,7 @@ export async function getStay(viewer, stayId) {
 }
 
 export async function listMyStays(user) {
-  const stays = await QuickStay.find({ hostId: idOf(user), status: { $in: ['active', 'paused'] } }).sort({ createdAt: -1 }).limit(100).lean();
+  const stays = await QuickStay.find({ hostId: marketHostId(user), status: { $in: ['active', 'paused'] } }).sort({ createdAt: -1 }).limit(100).lean();
   if (!stays.length) return [];
   const decorated = await decorateStays(stays, user, { includeInactiveHosts: true });
   const pending = await StayBookingRequest.aggregate([
@@ -212,7 +212,7 @@ export async function createStay(user, body, files = []) {
   if (!files.length) throw new MarketError('Add at least one photo.', 400);
   if (files.length > MAX_STAY_PHOTOS) throw new MarketError(`Add up to ${MAX_STAY_PHOTOS} photos.`, 400);
   const media = await storeListingPhotos(files, STAY_PHOTO_FOLDER);
-  const stay = await QuickStay.create({ ...fields, media, bookingMode: 'request', hostId: idOf(user) });
+  const stay = await QuickStay.create({ ...fields, media, bookingMode: 'request', hostId: marketHostId(user), createdBy: idOf(user) });
   return getStay(user, stay._id);
 }
 
@@ -220,7 +220,7 @@ async function findOwnStay(user, stayId) {
   const id = assertId(stayId, 'stay ID');
   const stay = await QuickStay.findOne({ _id: id, status: { $ne: 'archived' } });
   if (!stay) throw new MarketError('This stay is no longer available.', 404);
-  if (String(stay.hostId) !== idOf(user)) throw new MarketError('You can only change your own stays.', 403);
+  if (String(stay.hostId) !== marketHostId(user)) throw new MarketError('You can only change your own stays.', 403);
   return stay;
 }
 
@@ -353,7 +353,7 @@ export async function listMyBookings(user) {
 }
 
 export async function listIncomingBookings(user, query = {}) {
-  const filter = { hostId: idOf(user) };
+  const filter = { hostId: marketHostId(user) };
   if (query.status) {
     if (!['pending', 'approved', 'declined', 'cancelled'].includes(query.status)) throw new MarketError('Unknown booking status.', 400);
     filter.status = query.status;
@@ -368,7 +368,7 @@ export async function listIncomingBookings(user, query = {}) {
 export async function respondToBooking(user, bookingId, status) {
   const id = assertId(bookingId, 'booking ID');
   if (!['approved', 'declined'].includes(status)) throw new MarketError('Status must be approved or declined.', 400);
-  const booking = await StayBookingRequest.findOne({ _id: id, hostId: idOf(user) }).lean();
+  const booking = await StayBookingRequest.findOne({ _id: id, hostId: marketHostId(user) }).lean();
   if (!booking) throw new MarketError('Booking request not found.', 404);
   if (booking.status !== 'pending') throw new MarketError(`This request is already ${booking.status}.`, 409);
   const stay = await QuickStay.findById(booking.stayId).select('title location stayType media status').lean();
@@ -385,7 +385,7 @@ export async function respondToBooking(user, bookingId, status) {
   }
 
   const updated = await StayBookingRequest.findOneAndUpdate(
-    { _id: id, hostId: idOf(user), status: 'pending' },
+    { _id: id, hostId: marketHostId(user), status: 'pending' },
     { $set: { status, respondedAt: new Date() } },
     { returnDocument: 'after' },
   ).lean();

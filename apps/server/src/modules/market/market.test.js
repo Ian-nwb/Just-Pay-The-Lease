@@ -345,3 +345,63 @@ describe('Market post counters', () => {
     expect(counters.every((post) => post.upvoteCount >= 0 && post.downvoteCount >= 0)).toBe(true);
   });
 });
+
+describe('Market roles: property managers, technicians and companies', () => {
+  let manager;
+  let technician;
+  let company;
+  let managerToken;
+  let technicianToken;
+  let companyToken;
+
+  beforeAll(async () => {
+    manager = await User.create({ firstName: 'Kristine', lastName: 'Bautista', email: 'market-pm@example.test', password: 'Password123!', role: 'staff', staffType: 'property_manager', landlord: landlord._id, status: 'active' });
+    technician = await User.create({ firstName: 'Ramil', lastName: 'Tolentino', email: 'market-tech@example.test', password: 'Password123!', role: 'staff', staffType: 'technician', landlord: landlord._id, status: 'active' });
+    company = await User.create({ firstName: 'Marisol', lastName: 'Cruz', email: 'market-company@example.test', password: 'Password123!', role: 'business', company: 'Harbor View Hotel', status: 'active' });
+    managerToken = tokenFor(manager);
+    technicianToken = tokenFor(technician);
+    companyToken = tokenFor(company);
+  });
+
+  it('lets a property manager publish and edit for their landlord, but not bookmark', async () => {
+    const created = await createPost(managerToken, { title: 'Posted by the property manager' });
+    expect(created.status).toBe(201);
+    expect(created.body.data.author.name).toBe('Rafael Dizon');
+    expect(created.body.data.isOwner).toBe(true);
+    const mine = await request(app).get('/api/market/posts/mine').set(auth(landlordToken));
+    expect(mine.body.data.some((post) => post._id === created.body.data._id)).toBe(true);
+    expect((await request(app).post(`/api/market/bookmarks/${created.body.data._id}`).set(auth(managerToken)).send({ bookmarked: true })).status).toBe(403);
+  });
+
+  it('lets a property manager answer the landlord inbox; the reply is labelled and stops the auto-reply', async () => {
+    const post = (await createPost(landlordToken, { title: 'Team inbox post' })).body.data;
+    const started = await request(app).post('/api/market/chats').set(auth(otherTenantToken)).send({ postId: post._id, initialMessage: 'Hello?' });
+    const conversationId = started.body.data.conversation._id;
+    const inbox = await request(app).get('/api/market/chats').set(auth(managerToken));
+    expect(inbox.body.data.conversations.find((c) => c._id === conversationId).role).toBe('owner');
+
+    const reply = await request(app).post(`/api/market/chats/${conversationId}/messages`).set(auth(managerToken)).send({ text: 'Yes, still available.' });
+    expect(reply.status).toBe(201);
+    expect(reply.body.data.isMine).toBe(true);
+    const seenByTenant = await request(app).get(`/api/market/chats/${conversationId}/messages`).set(auth(otherTenantToken));
+    const fromManager = seenByTenant.body.data.messages.find((m) => m.text === 'Yes, still available.');
+    expect(fromManager.isMine).toBe(false);
+    expect(fromManager.senderLabel).toBe('Kristine Bautista · Dizon Realty');
+    expect((await MarketConversation.findById(conversationId).lean()).inquirerUnreadCount).toBeGreaterThanOrEqual(1);
+  });
+
+  it('keeps technicians to browsing', async () => {
+    expect((await request(app).get('/api/market/posts').set(auth(technicianToken))).status).toBe(200);
+    expect((await createPost(technicianToken)).status).toBe(403);
+    expect((await request(app).get('/api/market/chats').set(auth(technicianToken))).status).toBe(403);
+    expect((await request(app).get('/api/market/bookings/incoming').set(auth(technicianToken))).status).toBe(403);
+  });
+
+  it('lets companies host stays but not book them', async () => {
+    const stay = await createStay(companyToken, { title: 'Company hotel room', stayType: 'hotel' });
+    expect(stay.status).toBe(201);
+    expect(stay.body.data.host.company).toBe('Harbor View Hotel');
+    const booking = await request(app).post(`/api/market/stays/${stay.body.data._id}/bookings`).set(auth(companyToken)).send({ checkIn: dayFromNow(60), checkOut: dayFromNow(61), guests: 1 });
+    expect(booking.status).toBe(403);
+  });
+});

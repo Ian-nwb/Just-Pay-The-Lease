@@ -42,7 +42,10 @@ function AccountMenu() {
   const ref = useRef(null);
   const user = market.user;
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.email || 'Account';
-  const roleLabel = user?.role === 'landlord' ? 'Landlord' : user?.role === 'tenant' ? 'Tenant' : user?.role;
+  const roleLabel = ({ landlord: 'Landlord', tenant: 'Tenant', business: 'Company', superadmin: 'Superadmin' })[user?.role]
+    || (user?.role === 'staff' ? (user.staffType === 'technician' ? 'Technician' : 'Property manager') : user?.role);
+  const hasWorkspace = user?.role !== 'superadmin';
+  const workspaceLabel = { tenant: 'Resident portal', staff: 'Staff portal', business: 'Company portal' }[user?.role] || 'Dashboard';
 
   useEffect(() => {
     if (!open) return undefined;
@@ -69,9 +72,9 @@ function AccountMenu() {
             <p className="truncate text-sm font-semibold text-ink-strong">{name}</p>
             <p className="truncate text-xs text-ink-muted">{user?.email}</p>
           </div>
-          {market.isMember && (
+          {hasWorkspace && (
             <button type="button" role="menuitem" onClick={() => { setOpen(false); market.navigate(dashboardFor(user?.role)); }} className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-ink hover:bg-surface-hover">
-              <LayoutDashboard className="h-4 w-4" aria-hidden="true" /> {user?.role === 'tenant' ? 'Resident portal' : 'Dashboard'}
+              <LayoutDashboard className="h-4 w-4" aria-hidden="true" /> {workspaceLabel}
             </button>
           )}
           <button type="button" role="menuitem" onClick={() => { setOpen(false); market.signOut(); }} className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-ink hover:bg-surface-hover">
@@ -102,7 +105,7 @@ export function MarketNavbar({ tab, onTabChange, theme, onToggleTheme }) {
           </button>
           {market.isAuthenticated ? (
             <>
-              {market.isMember && <MarketToggleButton to="dashboard" dashboardPath={dashboardFor(market.user?.role)} onNavigate={market.navigate} />}
+              {market.role !== 'superadmin' && <MarketToggleButton to="dashboard" dashboardPath={dashboardFor(market.user?.role)} onNavigate={market.navigate} />}
               <AccountMenu />
             </>
           ) : (

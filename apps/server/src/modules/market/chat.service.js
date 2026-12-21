@@ -8,7 +8,7 @@ import User from '../../shared/models/user.model.js';
 import { createNotification } from '../../shared/services/notification.service.js';
 import { uploadMarketImageToCloudinary, getPrivatePaymentAssetUrl } from '../../shared/config/cloudinary.js';
 import {
-  MarketError, HOST_ROLES, idOf, assertId, cleanText, publicProfile, loadProfiles, displayName, assertImageFile,
+  MarketError, idOf, isHost, marketHostId, assertId, cleanText, publicProfile, loadProfiles, displayName, assertImageFile,
 } from './market.shared.js';
 
 const MESSAGE_MAX = 2000;
@@ -34,26 +34,40 @@ async function loadContext({ postId, stayId }) {
   throw new MarketError('Choose the post or stay you are asking about.', 400);
 }
 
-/** Loads a conversation the caller takes part in; anyone else gets a 404. */
-async function findConversation(user, conversationId) {
+/**
+ * Who is looking: their own id, and the host they act for (themselves for a host, their landlord
+ * for a property manager, null otherwise). A property manager works the landlord's side of threads.
+ */
+const viewerOf = (user) => ({ userId: idOf(user), hostId: marketHostId(user) });
+const sideOf = (conversation, viewer) => (viewer.hostId && String(conversation.ownerId) === viewer.hostId ? 'owner' : 'inquirer');
+
+/** Loads a conversation the caller takes part in (directly, or as the host's team); anyone else gets a 404. */
+async function findConversation(viewer, conversationId) {
   const id = assertId(conversationId, 'conversation ID');
   const conversation = await MarketConversation.findById(id).lean();
-  const userId = idOf(user);
-  if (!conversation || (String(conversation.inquirerId) !== userId && String(conversation.ownerId) !== userId)) {
-    throw new MarketError('Conversation not found.', 404);
-  }
+  const asInquirer = conversation && String(conversation.inquirerId) === viewer.userId;
+  const asOwner = conversation && viewer.hostId && String(conversation.ownerId) === viewer.hostId;
+  if (!asInquirer && !asOwner) throw new MarketError('Conversation not found.', 404);
   return conversation;
 }
 
-const unreadFieldFor = (conversation, userId) => (String(conversation.ownerId) === userId ? 'ownerUnreadCount' : 'inquirerUnreadCount');
+const unreadFieldFor = (conversation, viewer) => (sideOf(conversation, viewer) === 'owner' ? 'ownerUnreadCount' : 'inquirerUnreadCount');
 
-async function unreadTotal(userId) {
-  const id = new mongoose.Types.ObjectId(userId);
+async function unreadTotal(viewer) {
+  const me = new mongoose.Types.ObjectId(viewer.userId);
   const [row] = await MarketConversation.aggregate([
-    { $match: { $or: [{ ownerId: id }, { inquirerId: id }] } },
-    { $group: { _id: null, total: { $sum: { $cond: [{ $eq: ['$ownerId', id] }, '$ownerUnreadCount', '$inquirerUnreadCount'] } } } },
+    { $match: { inquirerId: me } },
+    { $group: { _id: null, total: { $sum: '$inquirerUnreadCount' } } },
   ]);
-  return row?.total || 0;
+  let total = row?.total || 0;
+  if (viewer.hostId) {
+    const [owned] = await MarketConversation.aggregate([
+      { $match: { ownerId: new mongoose.Types.ObjectId(viewer.hostId) } },
+      { $group: { _id: null, total: { $sum: '$ownerUnreadCount' } } },
+    ]);
+    total += owned?.total || 0;
+  }
+  return total;
 }
 
 async function loadContexts(conversations) {
@@ -66,8 +80,8 @@ async function loadContexts(conversations) {
   return new Map([...posts, ...stays].map((item) => [String(item._id), item]));
 }
 
-function serializeConversation(conversation, userId, { people, contexts }) {
-  const role = String(conversation.ownerId) === userId ? 'owner' : 'inquirer';
+function serializeConversation(conversation, viewer, { people, contexts }) {
+  const role = sideOf(conversation, viewer);
   const counterpartId = role === 'owner' ? conversation.inquirerId : conversation.ownerId;
   const contextId = conversation.contextType === 'post' ? conversation.postId : conversation.stayId;
   const context = contexts.get(String(contextId));
@@ -89,24 +103,41 @@ function serializeConversation(conversation, userId, { people, contexts }) {
   };
 }
 
-async function describeConversations(conversations, userId) {
+async function describeConversations(conversations, viewer) {
   const [people, contexts] = await Promise.all([
     loadProfiles(conversations.flatMap((c) => [c.inquirerId, c.ownerId])),
     loadContexts(conversations),
   ]);
-  return conversations.map((conversation) => serializeConversation(conversation, userId, { people, contexts }));
+  return conversations.map((conversation) => serializeConversation(conversation, viewer, { people, contexts }));
 }
 
-async function serializeMessage(message, userId) {
+/**
+ * isMine means "from my side of the thread", so a landlord and their property manager share a side.
+ * senderLabel names who wrote a host-side message when that isn't obvious: a property manager's
+ * replies always carry their name and the host's company; the host's own replies are named only
+ * for their team.
+ */
+async function serializeMessage(message, conversation, viewer, people = new Map()) {
   let imageUrl = message.imageUrl || '';
   if (message.imagePrivate && message.imagePublicId) {
     imageUrl = (await getPrivatePaymentAssetUrl(message.imagePublicId, message.imageFormat || 'jpg', 'image')) || imageUrl;
+  }
+  const senderId = String(message.senderId);
+  const fromOwnerSide = senderId !== String(conversation.inquirerId);
+  const viewerSide = sideOf(conversation, viewer);
+  let senderLabel = '';
+  if (fromOwnerSide && !message.isAutomated && senderId !== viewer.userId) {
+    const sender = people.get(senderId);
+    const host = people.get(String(conversation.ownerId));
+    if (senderId !== String(conversation.ownerId)) senderLabel = [displayName(sender), host?.company || displayName(host)].filter(Boolean).join(' · ');
+    else if (viewerSide === 'owner') senderLabel = displayName(sender);
   }
   return {
     _id: message._id,
     conversationId: message.conversationId,
     senderId: message.senderId,
-    isMine: String(message.senderId) === userId,
+    isMine: (fromOwnerSide ? 'owner' : 'inquirer') === viewerSide,
+    senderLabel,
     text: message.text || '',
     imageUrl,
     isAutomated: Boolean(message.isAutomated),
@@ -116,15 +147,15 @@ async function serializeMessage(message, userId) {
 
 /** Inquiry threads for the caller, newest activity first, with their unread counts. */
 export async function listConversations(user) {
-  const userId = idOf(user);
+  const viewer = viewerOf(user);
   const conversations = await MarketConversation.find({
     $or: [
-      { inquirerId: userId },
-      // A host only sees a thread once the inquirer has written something.
-      { ownerId: userId, lastMessageAt: { $ne: null } },
+      { inquirerId: viewer.userId },
+      // A host (and their property managers) only see a thread once the inquirer has written something.
+      ...(viewer.hostId ? [{ ownerId: viewer.hostId, lastMessageAt: { $ne: null } }] : []),
     ],
   }).sort({ lastMessageAt: -1, updatedAt: -1 }).limit(100).lean();
-  return { conversations: await describeConversations(conversations, userId), unreadTotal: await unreadTotal(userId) };
+  return { conversations: await describeConversations(conversations, viewer), unreadTotal: await unreadTotal(viewer) };
 }
 
 /**
@@ -132,9 +163,10 @@ export async function listConversations(user) {
  * The host of the listing is the other participant.
  */
 export async function startConversation(user, body = {}) {
-  const userId = idOf(user);
+  const viewer = viewerOf(user);
+  const userId = viewer.userId;
   const context = await loadContext(body);
-  if (String(context.ownerId) === userId) throw new MarketError('This is your own listing.', 400);
+  if (String(context.ownerId) === userId || String(context.ownerId) === viewer.hostId) throw new MarketError('This is your own listing.', 400);
   const owner = await User.findById(context.ownerId).select('status').lean();
   if (owner?.status !== 'active') throw new MarketError('This host is not available.', 404);
   const initialMessage = cleanText(body.initialMessage, MESSAGE_MAX, 'Message');
@@ -160,14 +192,14 @@ export async function startConversation(user, body = {}) {
   let message = null;
   if (initialMessage) message = await postMessage(user, conversation, { text: initialMessage });
   const fresh = await MarketConversation.findById(conversation._id).lean();
-  const [described] = await describeConversations([fresh], userId);
+  const [described] = await describeConversations([fresh], viewer);
   return { conversation: described, message };
 }
 
 /** Messages in a thread, oldest first. `after` (ISO time) returns only newer messages, for polling. */
 export async function getMessages(user, conversationId, query = {}) {
-  const userId = idOf(user);
-  const conversation = await findConversation(user, conversationId);
+  const viewer = viewerOf(user);
+  const conversation = await findConversation(viewer, conversationId);
   const filter = { conversationId: conversation._id };
   if (query.after) {
     const after = new Date(String(query.after));
@@ -176,25 +208,27 @@ export async function getMessages(user, conversationId, query = {}) {
     filter.createdAt = { $gte: after };
   }
   const newestFirst = await MarketMessage.find(filter).sort({ createdAt: -1, _id: -1 }).limit(MESSAGE_PAGE).lean();
-  const messages = await Promise.all(newestFirst.reverse().map((message) => serializeMessage(message, userId)));
-  const [described] = await describeConversations([conversation], userId);
-  return { conversation: described, messages, unreadTotal: await unreadTotal(userId) };
+  const people = await loadProfiles([...newestFirst.map((message) => message.senderId), conversation.ownerId]);
+  const messages = await Promise.all(newestFirst.reverse().map((message) => serializeMessage(message, conversation, viewer, people)));
+  const [described] = await describeConversations([conversation], viewer);
+  return { conversation: described, messages, unreadTotal: await unreadTotal(viewer) };
 }
 
 /** Sends a message. Photos are for host accounts only; tenants can send text. */
 export async function sendMessage(user, conversationId, body = {}, file = null) {
-  const conversation = await findConversation(user, conversationId);
+  const conversation = await findConversation(viewerOf(user), conversationId);
   return postMessage(user, conversation, { text: body.text, file });
 }
 
 async function postMessage(user, conversation, { text: rawText, file = null }) {
-  const userId = idOf(user);
+  const viewer = viewerOf(user);
+  const userId = viewer.userId;
   const text = cleanText(rawText, MESSAGE_MAX, 'Message');
   if (!text && !file) throw new MarketError('Write a message first.', 400);
 
   let image = null;
   if (file) {
-    if (!HOST_ROLES.includes(user?.role)) throw new MarketError('Only hosts can send photos in Market chat.', 403);
+    if (!isHost(user)) throw new MarketError('Only hosts and their property managers can send photos in Market chat.', 403);
     assertImageFile(file);
     const uploaded = await uploadMarketImageToCloudinary(file.buffer, file.originalname, { folder: CHAT_PHOTO_FOLDER, privateAsset: true });
     image = {
@@ -205,7 +239,7 @@ async function postMessage(user, conversation, { text: rawText, file = null }) {
     };
   }
 
-  const recipientIsOwner = String(conversation.ownerId) !== userId;
+  const recipientIsOwner = sideOf(conversation, viewer) === 'inquirer';
   if (recipientIsOwner) {
     const owner = await User.findById(conversation.ownerId).select('status').lean();
     if (owner?.status !== 'active') throw new MarketError('This host is not available.', 409);
@@ -230,7 +264,8 @@ async function postMessage(user, conversation, { text: rawText, file = null }) {
   }
 
   if (recipientIsOwner) await sendAutoReplyIfDue(conversation);
-  return serializeMessage(message.toObject(), userId);
+  const people = await loadProfiles([userId, conversation.ownerId]);
+  return serializeMessage(message.toObject(), conversation, viewer, people);
 }
 
 /**
@@ -242,7 +277,8 @@ async function sendAutoReplyIfDue(conversation) {
   const config = await MarketAutoReply.findOne({ hostId: conversation.ownerId, enabled: true }).lean();
   const text = config?.message?.trim();
   if (!text) return;
-  if (await MarketMessage.exists({ conversationId: conversation._id, senderId: conversation.ownerId, isAutomated: false })) return;
+  // Anyone on the host side (the host or a property manager) replying in person stops the auto-reply.
+  if (await MarketMessage.exists({ conversationId: conversation._id, senderId: { $ne: conversation.inquirerId }, isAutomated: false })) return;
   const claimed = await MarketConversation.findOneAndUpdate(
     { _id: conversation._id, autoReplySent: false },
     { $set: { autoReplySent: true } },
@@ -258,14 +294,14 @@ async function sendAutoReplyIfDue(conversation) {
 
 /** Clears the caller's unread count. Called only when the caller opens the thread. */
 export async function markRead(user, conversationId) {
-  const userId = idOf(user);
-  const conversation = await findConversation(user, conversationId);
-  await MarketConversation.updateOne({ _id: conversation._id }, { $set: { [unreadFieldFor(conversation, userId)]: 0 } });
-  return { conversationId: conversation._id, unreadCount: 0, unreadTotal: await unreadTotal(userId) };
+  const viewer = viewerOf(user);
+  const conversation = await findConversation(viewer, conversationId);
+  await MarketConversation.updateOne({ _id: conversation._id }, { $set: { [unreadFieldFor(conversation, viewer)]: 0 } });
+  return { conversationId: conversation._id, unreadCount: 0, unreadTotal: await unreadTotal(viewer) };
 }
 
 export async function getAutoReply(user) {
-  const config = await MarketAutoReply.findOne({ hostId: idOf(user) }).lean();
+  const config = await MarketAutoReply.findOne({ hostId: marketHostId(user) }).lean();
   return { enabled: Boolean(config?.enabled), message: config?.message || DEFAULT_AUTO_REPLY, updatedAt: config?.updatedAt || null };
 }
 
@@ -274,7 +310,7 @@ export async function saveAutoReply(user, body = {}) {
   const message = cleanText(body.message, 500, 'Auto-reply message');
   if (body.enabled && !message) throw new MarketError('Write the auto-reply message before turning it on.', 400);
   const config = await MarketAutoReply.findOneAndUpdate(
-    { hostId: idOf(user) },
+    { hostId: marketHostId(user) },
     { $set: { enabled: body.enabled, message } },
     { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
   ).lean();

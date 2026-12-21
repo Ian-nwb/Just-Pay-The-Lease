@@ -111,15 +111,17 @@ function ListingsView() {
 export function BookmarksListingsPanel({ className = '' }) {
   const market = useMarket();
   const [view, setView] = useState('bookmarks');
-  const showingListings = market.isHost && view === 'listings';
+  // Property managers have no bookmarks of their own: they see their landlord's listings.
+  const listingsOnly = market.isHost && !market.isMember;
+  const showingListings = market.isHost && (listingsOnly || view === 'listings');
 
   return (
     <section aria-labelledby="market-saved-heading" className={`card flex min-h-0 flex-col overflow-hidden ${className}`}>
       <header className="flex min-h-[3.25rem] items-center justify-between gap-2 border-b border-line px-4 py-2">
         {market.isHost ? (
           <>
-            <h2 id="market-saved-heading" className="sr-only">{showingListings ? 'My Listings' : 'Bookmarks'}</h2>
-            <Segmented label="Show" value={view} onChange={setView} options={[{ value: 'bookmarks', label: 'Bookmarks' }, { value: 'listings', label: 'My Listings' }]} />
+            <h2 id="market-saved-heading" className={listingsOnly ? 'font-semibold text-ink-strong' : 'sr-only'}>{listingsOnly ? 'Landlord’s listings' : showingListings ? 'My Listings' : 'Bookmarks'}</h2>
+            {!listingsOnly && <Segmented label="Show" value={view} onChange={setView} options={[{ value: 'bookmarks', label: 'Bookmarks' }, { value: 'listings', label: 'My Listings' }]} />}
             {showingListings && (
               <div className="flex gap-1">
                 <button type="button" onClick={() => market.openComposer({ kind: 'post' })} className="btn btn-ghost btn-sm h-9 px-2" title="New feed post"><Plus className="h-4 w-4" /> Post</button>
@@ -143,8 +145,8 @@ export function BookmarksListingsPanel({ className = '' }) {
           >
             Sign in to bookmark listings and find them here later.
           </EmptyState>
-        ) : !market.isMember ? (
-          <EmptyState icon={Bookmark} title="Bookmarks are for tenant and landlord accounts" />
+        ) : !market.isMember && !market.isHost ? (
+          <EmptyState icon={Bookmark} title="Browsing only">Bookmarks are for tenant, landlord and company accounts.</EmptyState>
         ) : (
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={showingListings ? 'listings' : 'bookmarks'} {...FADE}>

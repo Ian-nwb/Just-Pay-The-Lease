@@ -1,9 +1,10 @@
 import User from '../../shared/models/user.model.js';
 import { uploadMarketImageToCloudinary } from '../../shared/config/cloudinary.js';
 
-// Hosts publish feed posts and Quick Stays, approve bookings and may send photos in chat.
-// Add 'business' here once that account type exists (market spec §5).
-export const HOST_ROLES = ['landlord'];
+// Hosts publish feed posts and Quick Stays, approve bookings and may send photos in chat:
+// landlords (condo units) and companies (e.g. hotels). Property managers act for their
+// landlord (see marketHostId); technicians only browse.
+export const HOST_ROLES = ['landlord', 'business'];
 // Signed-in accounts that can bookmark, vote and send inquiries.
 export const MEMBER_ROLES = ['tenant', ...HOST_ROLES];
 // Only tenant accounts can request to book a Quick Stay.
@@ -22,8 +23,21 @@ export class MarketError extends Error {
 const OBJECT_ID = /^[a-f\d]{24}$/i;
 
 export const idOf = (user) => String(user?.id || user?._id || '');
-export const isHost = (user) => HOST_ROLES.includes(user?.role);
 export const isMember = (user) => MEMBER_ROLES.includes(user?.role);
+
+/**
+ * The host account a caller acts for on the Market: hosts act for themselves, and a property
+ * manager acts for the landlord they work for (listings, bookings, inbox, auto-reply).
+ * Technicians and everyone else get null (browse only).
+ */
+export function marketHostId(user) {
+  if (HOST_ROLES.includes(user?.role)) return idOf(user);
+  if (user?.role === 'staff' && (user.staffType || 'property_manager') === 'property_manager' && user.landlord) return String(user.landlord);
+  return null;
+}
+export const isHost = (user) => Boolean(marketHostId(user));
+/** Can open the inquiry inbox: members (their own threads) or hosts and their property managers. */
+export const canUseChat = (user) => isMember(user) || isHost(user);
 
 export function assertId(value, label = 'ID') {
   const id = String(value ?? '');

@@ -17,18 +17,18 @@ Tenants and landlords land on `/market` after signing in. A green button next to
 
 Role lists live in one place on each side: `apps/server/src/modules/market/market.shared.js` and `apps/client/src/utils/roles.js`.
 
-| Capability | Guest | Tenant | Landlord (host) |
-| --- | --- | --- | --- |
-| Browse Quick Stays and Feed | Yes | Yes | Yes |
-| Bookmark, vote, message a host | Sign-in modal, then the action runs | Yes | Yes |
-| Request to Book | Sign-in modal, then the request is sent | Yes | No (403; the UI offers to switch to a tenant account) |
-| Create, edit and delete posts and Quick Stays | No | No | Yes |
-| Approve or decline booking requests | No | No | Yes (own stays) |
-| Photos in chat (JPG, PNG, WebP, GIF, up to 10 MB) | No | No (403) | Yes |
-| Auto-reply | No | No | Yes |
-| Voice or video calls | No | No | No |
+| Capability | Guest | Tenant | Landlord or Company (host) | Property manager | Technician |
+| --- | --- | --- | --- | --- | --- |
+| Lands on after sign-in | – | `/market` | `/market` (landlord), `/company` (company) | `/staff` | `/staff` |
+| Browse Quick Stays and Feed | Yes | Yes | Yes | Yes | Yes |
+| Bookmark, vote, message a host | Sign-in modal, then the action runs | Yes | Yes | No | No |
+| Request to Book | Sign-in modal, then the request is sent | Yes | No (403; the UI offers a tenant account) | No | No |
+| Create, edit and delete posts and Quick Stays | No | No | Yes | Yes, for their landlord | No |
+| Approve or decline booking requests | No | No | Yes (own stays) | Yes, the landlord's | No |
+| Answer inquiries, photos in chat (up to 10 MB), auto-reply | No | Text only | Yes | Yes, in the landlord's inbox | No |
+| Voice or video calls | No | No | No | No | No |
 
-The spec also describes a **Business** account (hotels, `/company`). That account type doesn't exist yet. Hotels are listed by landlord accounts (`stayType: 'hotel'`). To add Business later, add `'business'` to both host-role lists, then build its sign-up and dashboard.
+Property managers act for the landlord they work for (`marketHostId` in `market.shared.js`): listings they create belong to the landlord (`createdBy` records who made them), they share the landlord's inbox and unread count, and their chat replies show "Name · Landlord's company". A reply from anyone on the host side counts as a personal reply, so the auto-reply stops. Every signed-in role can open `/market`; staff and companies reach it with the green Market button in their portal.
 
 Guests who sign up from the modal choose **Find a place** (a tenant account via `POST /api/auth/signup/tenant`) or **List property** (the existing landlord sign-up). Market tenant accounts aren't linked to a landlord; their resident portal stays read-only until a landlord assigns a lease.
 

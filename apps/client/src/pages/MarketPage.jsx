@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useTheme } from '../hooks/useTheme';
 import { marketApi } from '../services/marketApi';
-import { MARKET_HOST_ROLES, MARKET_MEMBER_ROLES } from '../utils/roles';
+import { MARKET_MEMBER_ROLES, canHostOnMarket } from '../utils/roles';
 import { MarketContext } from '../components/market/MarketContext';
 import { MarketNavbar } from '../components/market/MarketNavbar';
 import { QuickStaysGrid } from '../components/market/QuickStaysGrid';
@@ -38,8 +38,11 @@ export function MarketPage({ onNavigate = () => {} }) {
   const toast = useToast();
   const { theme, toggleTheme } = useTheme();
   const role = isAuthenticated ? user?.role : null;
+  // Members (tenants, landlords, companies) save, vote and ask; hosts (landlords, companies and
+  // property managers for their landlord) list and answer. Technicians and superadmin browse.
   const isMember = MARKET_MEMBER_ROLES.includes(role);
-  const isHost = MARKET_HOST_ROLES.includes(role);
+  const isHost = isAuthenticated && canHostOnMarket(user);
+  const isPropertyManager = isHost && role === 'staff';
   const isTenant = role === 'tenant';
   const viewerKey = isAuthenticated ? String(user?.id || user?._id || 'member') : 'guest';
 
@@ -80,7 +83,7 @@ export function MarketPage({ onNavigate = () => {} }) {
   const [confirm, setConfirm] = useState(null);
 
   /* ── Chat ─────────────────────────────────────────────────────────────── */
-  const chat = useMarketChat({ enabled: isMember, visible: isDesktop || mobileSheet === 'messages' });
+  const chat = useMarketChat({ enabled: isMember || isHost, visible: isDesktop || mobileSheet === 'messages' });
   const [chatFocusToken, setChatFocusToken] = useState(0);
 
   /* ── Bookmarks ────────────────────────────────────────────────────────── */
@@ -250,7 +253,9 @@ export function MarketPage({ onNavigate = () => {} }) {
       return false;
     }
     if (!isMember) {
-      toast.info('Market actions are for tenant and landlord accounts.');
+      toast.info(isPropertyManager
+        ? 'Saving, voting and asking hosts are for your own tenant or host account. Here you manage your landlord’s listings and messages.'
+        : 'This account can browse the Market. Saving, voting and messaging are for tenant, landlord and company accounts.');
       return false;
     }
     return true;
@@ -353,7 +358,7 @@ export function MarketPage({ onNavigate = () => {} }) {
   }, [viewerKey]);
 
   const market = {
-    user, role, isAuthenticated, isMember, isHost, isTenant, viewerKey, toast,
+    user, role, isAuthenticated, isMember, isHost, isPropertyManager, isTenant, viewerKey, toast,
     navigate: onNavigate,
     requireMember,
     openAuth: ({ mode = 'signin' } = {}) => { clearPendingAction(); setAuthGate({ action: null, mode }); },

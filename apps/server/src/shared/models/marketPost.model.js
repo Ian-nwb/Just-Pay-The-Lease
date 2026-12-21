@@ -9,6 +9,8 @@ export const LISTING_TYPES = ['renting', 'leasing', 'selling'];
 const marketPostSchema = new Schema(
   {
     authorId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    // Who created it: the host, or a property manager acting for them.
+    createdBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     title: { type: String, required: true, trim: true, maxlength: 200 },
     body: { type: String, trim: true, maxlength: 3000, default: '' },
     media: { type: [marketMediaSchema], default: [] },
