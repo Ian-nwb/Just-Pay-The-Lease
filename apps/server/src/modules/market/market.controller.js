@@ -27,6 +27,8 @@ export const votePost = run((req) => posts.votePost(req.user, req.params.id, req
 export const listBookmarks = run((req) => posts.listBookmarks(req.user));
 export const togglePostBookmark = run((req) => posts.setBookmark(req.user, 'post', req.params.postId, posts.parseDesiredBookmark(req.body)));
 export const toggleStayBookmark = run((req) => posts.setBookmark(req.user, 'stay', req.params.stayId, posts.parseDesiredBookmark(req.body)));
+export const toggleHomeBookmark = run((req) => posts.setBookmark(req.user, 'home', req.params.homeId, posts.parseDesiredBookmark(req.body)));
+export const toggleLandBookmark = run((req) => posts.setBookmark(req.user, 'land', req.params.landId, posts.parseDesiredBookmark(req.body)));
 
 // Quick Stays and bookings
 export const searchStays = run((req) => stays.searchStays(req.user, req.query));

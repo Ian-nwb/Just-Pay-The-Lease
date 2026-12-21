@@ -5,6 +5,12 @@ import MarketAutoReply from '../../shared/models/marketAutoReply.model.js';
 import MarketPost from '../../shared/models/marketPost.model.js';
 import QuickStay from '../../shared/models/quickStay.model.js';
 import User from '../../shared/models/user.model.js';
+import Unit from '../../shared/models/unit.model.js';
+import HomeInquiry from '../../shared/models/homeInquiry.model.js';
+import { LandParcel } from '../../shared/models/land.model.js';
+import { findLiveHome } from '../homes/homes.service.js';
+import { getRenterConversation, sendAsRenter, sendHomeInquiry } from '../homes/homeInquiries.service.js';
+import { findLive as findLiveLand, sendInquiry as sendLandInquiry } from '../listings/listings.service.js';
 import { createNotification } from '../../shared/services/notification.service.js';
 import { uploadMarketImageToCloudinary, getPrivatePaymentAssetUrl } from '../../shared/config/cloudinary.js';
 import {
@@ -19,8 +25,16 @@ export const DEFAULT_AUTO_REPLY = "Thanks for reaching out! I'll review your inq
 
 const previewOf = (text, hasImage) => (text ? text.replace(/\s+/g, ' ').slice(0, PREVIEW_MAX) : hasImage ? 'Sent a photo' : '');
 
-async function loadContext({ postId, stayId }) {
-  if (postId && stayId) throw new MarketError('Ask about one post or one stay at a time.', 400);
+async function loadContext({ postId, stayId, homeId, landId }) {
+  if ([postId, stayId, homeId, landId].filter(Boolean).length > 1) throw new MarketError('Ask about one listing at a time.', 400);
+  if (homeId) {
+    const { unit, owner } = await findLiveHome(assertId(homeId, 'home ID'));
+    return { contextType: 'home', contextId: unit._id, ownerId: owner._id, title: unit.listing?.headline || 'Home for rent' };
+  }
+  if (landId) {
+    const { parcel } = await findLiveLand(assertId(landId, 'land ID'));
+    return { contextType: 'land', contextId: parcel._id, ownerId: parcel.owner, title: parcel.listing?.headline || 'Land for lease', parcel };
+  }
   if (postId) {
     const post = await MarketPost.findOne({ _id: assertId(postId, 'post ID'), status: 'active' }).select('authorId title').lean();
     if (!post) throw new MarketError('This post is no longer available.', 404);
@@ -44,11 +58,31 @@ const sideOf = (conversation, viewer) => (viewer.hostId && String(conversation.o
 /** Loads a conversation the caller takes part in (directly, or as the host's team); anyone else gets a 404. */
 async function findConversation(viewer, conversationId) {
   const id = assertId(conversationId, 'conversation ID');
-  const conversation = await MarketConversation.findById(id).lean();
+  const conversation = await MarketConversation.findById(id).select('+homeInquiryKey').lean();
+  // Rental threads belong to the renter here; the landlord's side is their Messages inbox.
+  if (conversation?.contextType === 'home' && String(conversation.inquirerId) !== viewer.userId) throw new MarketError('Conversation not found.', 404);
   const asInquirer = conversation && String(conversation.inquirerId) === viewer.userId;
   const asOwner = conversation && viewer.hostId && String(conversation.ownerId) === viewer.hostId;
   if (!asInquirer && !asOwner) throw new MarketError('Conversation not found.', 404);
   return conversation;
+}
+
+/* Rentals: the thread is the landlord's HomeInquiry, reached through the renter's private key. */
+const homeInquiryIdOf = (key) => (key ? key.split('.')[0] : null);
+
+/** Unread replies, last message and preview of each rental thread, from its HomeInquiry. */
+async function homeStates(conversations) {
+  const withKey = conversations.filter((c) => c.contextType === 'home' && c.homeInquiryKey);
+  if (!withKey.length) return new Map();
+  const inquiries = await HomeInquiry.find({ _id: { $in: withKey.map((c) => homeInquiryIdOf(c.homeInquiryKey)) } }).select('messages renterSeenAt lastMessageAt').lean();
+  const byId = new Map(inquiries.map((inquiry) => [String(inquiry._id), inquiry]));
+  return new Map(withKey.map((c) => {
+    const inquiry = byId.get(homeInquiryIdOf(c.homeInquiryKey));
+    if (!inquiry) return [String(c._id), { unread: 0, gone: true }];
+    const last = inquiry.messages[inquiry.messages.length - 1];
+    const unread = inquiry.messages.filter((m) => m.from === 'owner' && m.createdAt > inquiry.renterSeenAt).length;
+    return [String(c._id), { unread, lastMessageAt: inquiry.lastMessageAt, preview: previewOf(last?.body || '', false) }];
+  }));
 }
 
 const unreadFieldFor = (conversation, viewer) => (sideOf(conversation, viewer) === 'owner' ? 'ownerUnreadCount' : 'inquirerUnreadCount');
@@ -60,6 +94,8 @@ async function unreadTotal(viewer) {
     { $group: { _id: null, total: { $sum: '$inquirerUnreadCount' } } },
   ]);
   let total = row?.total || 0;
+  const homeThreads = await MarketConversation.find({ inquirerId: me, contextType: 'home', homeInquiryKey: { $ne: '' } }).select('+homeInquiryKey contextType').lean();
+  for (const state of (await homeStates(homeThreads)).values()) total += state.unread || 0;
   if (viewer.hostId) {
     const [owned] = await MarketConversation.aggregate([
       { $match: { ownerId: new mongoose.Types.ObjectId(viewer.hostId) } },
@@ -70,20 +106,29 @@ async function unreadTotal(viewer) {
   return total;
 }
 
+const contextIdOf = (c) => c.postId || c.stayId || c.homeId || c.landId;
+
 async function loadContexts(conversations) {
-  const postIds = conversations.filter((c) => c.postId).map((c) => c.postId);
-  const stayIds = conversations.filter((c) => c.stayId).map((c) => c.stayId);
-  const [posts, stays] = await Promise.all([
-    postIds.length ? MarketPost.find({ _id: { $in: postIds } }).select('title media status').lean() : [],
-    stayIds.length ? QuickStay.find({ _id: { $in: stayIds } }).select('title media status').lean() : [],
+  const ids = (key) => conversations.filter((c) => c[key]).map((c) => c[key]);
+  const [posts, stays, homes, lands] = await Promise.all([
+    ids('postId').length ? MarketPost.find({ _id: { $in: ids('postId') } }).select('title media status').lean() : [],
+    ids('stayId').length ? QuickStay.find({ _id: { $in: ids('stayId') } }).select('title media status').lean() : [],
+    ids('homeId').length ? Unit.find({ _id: { $in: ids('homeId') } }).select('listing status tenant').lean() : [],
+    ids('landId').length ? LandParcel.find({ _id: { $in: ids('landId') } }).select('listing status').lean() : [],
   ]);
-  return new Map([...posts, ...stays].map((item) => [String(item._id), item]));
+  // Rentals and land use their listing headline and photos; "available" mirrors the public pages.
+  const asContext = (item, live) => ({ _id: item._id, title: item.listing?.headline, media: (item.listing?.photos || []).map((photo) => ({ url: photo.url })), status: live ? 'active' : 'gone' });
+  return new Map([
+    ...posts, ...stays,
+    ...homes.map((home) => asContext(home, home.listing?.published && home.status === 'vacant' && !home.tenant)),
+    ...lands.map((land) => asContext(land, land.listing?.published && land.status === 'active')),
+  ].map((item) => [String(item._id), item]));
 }
 
 function serializeConversation(conversation, viewer, { people, contexts }) {
   const role = sideOf(conversation, viewer);
   const counterpartId = role === 'owner' ? conversation.inquirerId : conversation.ownerId;
-  const contextId = conversation.contextType === 'post' ? conversation.postId : conversation.stayId;
+  const contextId = contextIdOf(conversation);
   const context = contexts.get(String(contextId));
   return {
     _id: conversation._id,
@@ -104,11 +149,16 @@ function serializeConversation(conversation, viewer, { people, contexts }) {
 }
 
 async function describeConversations(conversations, viewer) {
-  const [people, contexts] = await Promise.all([
+  const [people, contexts, homes] = await Promise.all([
     loadProfiles(conversations.flatMap((c) => [c.inquirerId, c.ownerId])),
     loadContexts(conversations),
+    homeStates(conversations),
   ]);
-  return conversations.map((conversation) => serializeConversation(conversation, viewer, { people, contexts }));
+  return conversations.map((conversation) => {
+    const described = serializeConversation(conversation, viewer, { people, contexts });
+    const home = homes.get(String(conversation._id));
+    return home && !home.gone ? { ...described, unreadCount: home.unread, lastMessageAt: home.lastMessageAt, lastMessagePreview: home.preview } : described;
+  });
 }
 
 /**
@@ -152,9 +202,10 @@ export async function listConversations(user) {
     $or: [
       { inquirerId: viewer.userId },
       // A host (and their property managers) only see a thread once the inquirer has written something.
-      ...(viewer.hostId ? [{ ownerId: viewer.hostId, lastMessageAt: { $ne: null } }] : []),
+      // Rental threads are answered in the landlord's Messages (home inquiries), not here.
+      ...(viewer.hostId ? [{ ownerId: viewer.hostId, lastMessageAt: { $ne: null }, contextType: { $ne: 'home' } }] : []),
     ],
-  }).sort({ lastMessageAt: -1, updatedAt: -1 }).limit(100).lean();
+  }).select('+homeInquiryKey').sort({ lastMessageAt: -1, updatedAt: -1 }).limit(100).lean();
   return { conversations: await describeConversations(conversations, viewer), unreadTotal: await unreadTotal(viewer) };
 }
 
@@ -177,21 +228,23 @@ export async function startConversation(user, body = {}) {
     contextType: context.contextType,
     postId: context.contextType === 'post' ? context.contextId : null,
     stayId: context.contextType === 'stay' ? context.contextId : null,
+    homeId: context.contextType === 'home' ? context.contextId : null,
+    landId: context.contextType === 'land' ? context.contextId : null,
     contextTitle: context.title,
     inquirerId: userId,
     ownerId: context.ownerId,
   };
   let conversation;
   try {
-    conversation = await MarketConversation.findOneAndUpdate({ threadKey }, { $setOnInsert: fields }, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }).lean();
+    conversation = await MarketConversation.findOneAndUpdate({ threadKey }, { $setOnInsert: fields }, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }).select('+homeInquiryKey').lean();
   } catch (error) {
     if (error?.code !== 11000) throw error;
-    conversation = await MarketConversation.findOne({ threadKey }).lean();
+    conversation = await MarketConversation.findOne({ threadKey }).select('+homeInquiryKey').lean();
   }
 
   let message = null;
   if (initialMessage) message = await postMessage(user, conversation, { text: initialMessage });
-  const fresh = await MarketConversation.findById(conversation._id).lean();
+  const fresh = await MarketConversation.findById(conversation._id).select('+homeInquiryKey').lean();
   const [described] = await describeConversations([fresh], viewer);
   return { conversation: described, message };
 }
@@ -200,6 +253,11 @@ export async function startConversation(user, body = {}) {
 export async function getMessages(user, conversationId, query = {}) {
   const viewer = viewerOf(user);
   const conversation = await findConversation(viewer, conversationId);
+  if (conversation.contextType === 'home') {
+    const messages = conversation.homeInquiryKey ? await homeMessages(conversation) : [];
+    const [described] = await describeConversations([conversation], viewer);
+    return { conversation: described, messages, unreadTotal: await unreadTotal(viewer) };
+  }
   const filter = { conversationId: conversation._id };
   if (query.after) {
     const after = new Date(String(query.after));
@@ -225,6 +283,7 @@ async function postMessage(user, conversation, { text: rawText, file = null }) {
   const userId = viewer.userId;
   const text = cleanText(rawText, MESSAGE_MAX, 'Message');
   if (!text && !file) throw new MarketError('Write a message first.', 400);
+  if (conversation.contextType === 'home') return postHomeMessage(user, conversation, text, file);
 
   let image = null;
   if (file) {
@@ -263,6 +322,7 @@ async function postMessage(user, conversation, { text: rawText, file = null }) {
     });
   }
 
+  if (recipientIsOwner && conversation.contextType === 'land') await recordLandLead(user, conversation, text);
   if (recipientIsOwner) await sendAutoReplyIfDue(conversation);
   const people = await loadProfiles([userId, conversation.ownerId]);
   return serializeMessage(message.toObject(), conversation, viewer, people);
@@ -296,6 +356,10 @@ async function sendAutoReplyIfDue(conversation) {
 export async function markRead(user, conversationId) {
   const viewer = viewerOf(user);
   const conversation = await findConversation(viewer, conversationId);
+  if (conversation.contextType === 'home') {
+    if (conversation.homeInquiryKey) await getRenterConversation(conversation.homeInquiryKey); // marks the landlord's replies seen
+    return { conversationId: conversation._id, unreadCount: 0, unreadTotal: await unreadTotal(viewer) };
+  }
   await MarketConversation.updateOne({ _id: conversation._id }, { $set: { [unreadFieldFor(conversation, viewer)]: 0 } });
   return { conversationId: conversation._id, unreadCount: 0, unreadTotal: await unreadTotal(viewer) };
 }
@@ -315,4 +379,68 @@ export async function saveAutoReply(user, body = {}) {
     { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
   ).lean();
   return { enabled: config.enabled, message: config.message, updatedAt: config.updatedAt };
+}
+
+/* ---------- Rentals (home inquiries) and land leads ---------- */
+
+/** The renter's view of a rental thread. Reading it also marks the landlord's replies seen. */
+async function homeMessages(conversation) {
+  let thread;
+  try {
+    thread = await getRenterConversation(conversation.homeInquiryKey);
+  } catch (error) {
+    if (error?.statusCode !== 404) throw error;
+    // The landlord deleted the inquiry: the next message starts a new one.
+    await MarketConversation.updateOne({ _id: conversation._id }, { $set: { homeInquiryKey: '' } });
+    return [];
+  }
+  return thread.messages.map((message) => ({
+    _id: message.id,
+    conversationId: conversation._id,
+    isMine: message.mine,
+    senderLabel: message.mine ? '' : thread.listedBy,
+    text: message.body,
+    imageUrl: '',
+    isAutomated: false,
+    createdAt: message.createdAt,
+  }));
+}
+
+/**
+ * A renter writing about a home. The first message opens a home inquiry for the landlord (their
+ * Messages inbox, with the usual notification and email); later ones continue that conversation.
+ */
+async function postHomeMessage(user, conversation, text, file) {
+  if (file) throw new MarketError('Photos can’t be sent in rental inquiries.', 400);
+  let key = conversation.homeInquiryKey;
+  if (key) {
+    await sendAsRenter(key, { body: text });
+  } else {
+    const account = await User.findById(idOf(user)).select('firstName lastName email phone').lean();
+    ({ key } = await sendHomeInquiry(String(conversation.homeId), { name: displayName(account), email: account.email, phone: account.phone || '', message: text }));
+    await MarketConversation.updateOne({ _id: conversation._id }, { $set: { homeInquiryKey: key } });
+  }
+  await MarketConversation.updateOne({ _id: conversation._id }, { $set: { lastMessageAt: new Date(), lastMessagePreview: previewOf(text, false) } });
+  const messages = await homeMessages({ ...conversation, homeInquiryKey: key });
+  return messages[messages.length - 1];
+}
+
+/** First message about a land parcel: also files a lead in the owner's land inquiries (stage "new"). */
+async function recordLandLead(user, conversation, text) {
+  const claimed = await MarketConversation.findOneAndUpdate({ _id: conversation._id, leadRecorded: false }, { $set: { leadRecorded: true } }).lean();
+  if (!claimed) return;
+  const account = await User.findById(idOf(user)).select('firstName lastName email phone company').lean();
+  try {
+    await sendLandInquiry(String(conversation.landId), {
+      companyName: account.company || displayName(account),
+      contactName: displayName(account),
+      email: account.email,
+      phone: account.phone || '',
+      message: `${text}\n\n(Sent from the JPTL Market. Reply in your Market messages.)`,
+    });
+  } catch (error) {
+    // The chat message is already sent; a missing lead must not look like a failed message.
+    console.error('[market] Could not record the land inquiry:', error.message);
+    await MarketConversation.updateOne({ _id: conversation._id }, { $set: { leadRecorded: false } });
+  }
 }

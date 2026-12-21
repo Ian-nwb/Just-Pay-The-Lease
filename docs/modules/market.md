@@ -13,6 +13,16 @@ Guests can browse both tabs and open any listing. Bookmarking, voting, requestin
 
 Tenants and landlords land on `/market` after signing in. A green button next to the profile control switches between the Market ("Dashboard") and their dashboard ("Market"). Staff and Superadmin keep their own home pages.
 
+## 1b. Stays & Rentals: homes for rent and land
+
+The first tab, **Stays & Rentals**, has a type dropdown: All types; Quick Stays (Condo, Hotel; per night); Homes for rent (all, or Apartment, House, Townhouse, Studio, Room, Condo; per month); Land for lease. "All" shows Quick Stays, then a row of homes for rent and a row of land, each with "See all".
+
+- **Homes for rent** are the vacant units a landlord publishes on the Listings page (the same list as `/homes`, via `GET /api/homes`). A unit leaves the Market as soon as a tenant is assigned, so a full property shows nothing.
+- **Land for lease** is the published parcels (`/land`, via `GET /api/listings`).
+- Both can be bookmarked (`POST /api/market/bookmarks/homes/:id`, `/bookmarks/land/:id`) and messaged from the Market, with the sign-in modal for guests.
+- **Messaging a home** opens the landlord's existing home inquiry (`HomeInquiry`) for the signed-in renter: the landlord and that building's managers answer in **Messages** as before, and the renter reads and replies in Market chat. Nothing is copied; the Market thread only keeps the renter's private key (`homeInquiryKey`). Rental threads are left out of the host's Market inbox.
+- **Messaging land** is a normal Market thread; its first message also files a lead (stage "new") in the owner's land inquiries, with the usual notification and email.
+
 ## 2. Roles
 
 Role lists live in one place on each side: `apps/server/src/modules/market/market.shared.js` and `apps/client/src/utils/roles.js`.

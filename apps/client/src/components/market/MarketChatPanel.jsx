@@ -176,8 +176,8 @@ function ThreadView() {
 
   const openContext = () => {
     if (!conversation?.context?.available) return;
-    if (conversation.contextType === 'stay') market.openStay(conversation.context._id);
-    else market.openPost(conversation.context._id);
+    const id = conversation.context._id;
+    ({ stay: market.openStay, home: market.openHome, land: market.openLand }[conversation.contextType] || market.openPost)(id);
   };
 
   return (
@@ -189,7 +189,7 @@ function ThreadView() {
           <p className="truncate text-sm font-semibold text-ink-strong">{conversation?.counterpart?.name || 'Conversation'}</p>
           {conversation?.context && (
             <button type="button" onClick={openContext} disabled={!conversation.context.available} className="block max-w-full truncate text-left text-xs text-info-text hover:underline disabled:text-ink-muted disabled:no-underline">
-              {conversation.contextType === 'stay' ? 'Stay' : 'Post'}: {conversation.context.title}{!conversation.context.available && ' (no longer listed)'}
+              {({ stay: 'Stay', home: 'For rent', land: 'Land' })[conversation.contextType] || 'Post'}: {conversation.context.title}{!conversation.context.available && ' (no longer listed)'}
             </button>
           )}
         </div>

@@ -2,11 +2,11 @@ import mongoose from 'mongoose';
 
 const { Schema } = mongoose;
 
-/** A saved feed post or Quick Stay. createdAt is the "Date added" shown in the Bookmarks panel. */
+/** A saved feed post, Quick Stay, home for rent or land parcel. createdAt is the "Date added" in the Bookmarks panel. */
 const marketBookmarkSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-    targetType: { type: String, enum: ['post', 'stay'], required: true },
+    targetType: { type: String, enum: ['post', 'stay', 'home', 'land'], required: true },
     targetId: { type: Schema.Types.ObjectId, required: true },
   },
   { timestamps: { createdAt: true, updatedAt: false } }

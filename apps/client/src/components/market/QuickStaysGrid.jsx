@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarCheck, Hotel, Minus, Plus, RefreshCw, Search, SlidersHorizontal, X } from 'lucide-react';
+import { CalendarCheck, ChevronDown, Hotel, Minus, Plus, RefreshCw, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useMarket } from './MarketContext';
 import { QuickStayCard, QuickStayCardSkeleton } from './QuickStayCard';
-import { EmptyState, Segmented } from './MarketUI';
-import { EMPTY_STAY_SEARCH, FILTER_AMENITIES, addDays, amenityIcon, formatPeso, manilaToday, nightsBetween } from './marketUtils';
+import { EmptyState } from './MarketUI';
+import { EMPTY_STAY_SEARCH, FILTER_AMENITIES, HOME_TYPE_LABELS, addDays, amenityIcon, formatPeso, manilaToday, nightsBetween } from './marketUtils';
+import { PlaceResults } from './PlaceResults';
+import { ZONING } from '../land/landFormat';
 import { marketApi } from '../../services/marketApi';
 import { useDebounce } from '../../hooks/useDebounce';
 
@@ -22,13 +24,13 @@ function GuestStepper({ value, onChange, max = 16, id }) {
   );
 }
 
-function PriceFilter({ minPrice, maxPrice, onChange }) {
+function PriceFilter({ minPrice, maxPrice, onChange, per = 'night', showMin = true }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const active = minPrice !== '' || maxPrice !== '';
   const label = active
     ? `${minPrice !== '' ? formatPeso(minPrice) : 'Any'} – ${maxPrice !== '' ? formatPeso(maxPrice) : 'Any'}`
-    : 'Price / night';
+    : per === 'month' ? 'Rent / month' : 'Price / night';
 
   useEffect(() => {
     if (!open) return undefined;
@@ -53,12 +55,12 @@ function PriceFilter({ minPrice, maxPrice, onChange }) {
       </button>
       {open && (
         <div className="card-pop absolute left-0 top-11 z-30 w-64 space-y-3 p-4">
-          <p className="text-sm font-medium text-ink-strong">Price per night</p>
-          <div className="grid grid-cols-2 gap-2">
-            <label className="text-xs text-ink-muted">
+          <p className="text-sm font-medium text-ink-strong">{per === 'month' ? 'Monthly rent' : 'Price per night'}</p>
+          <div className={`grid gap-2 ${showMin ? 'grid-cols-2' : ''}`}>
+            {showMin && <label className="text-xs text-ink-muted">
               Minimum (₱)
               <input inputMode="numeric" value={minPrice} onChange={(event) => onChange({ minPrice: numeric(event.target.value) })} placeholder="0" className="mt-1 h-10 w-full rounded-lg border px-3 text-sm" />
-            </label>
+            </label>}
             <label className="text-xs text-ink-muted">
               Maximum (₱)
               <input inputMode="numeric" value={maxPrice} onChange={(event) => onChange({ maxPrice: numeric(event.target.value) })} placeholder="Any" className="mt-1 h-10 w-full rounded-lg border px-3 text-sm" />
@@ -74,6 +76,32 @@ function PriceFilter({ minPrice, maxPrice, onChange }) {
   );
 }
 
+/** One dropdown for what to browse: nightly stays, homes for rent by type, or land. */
+function TypeSelect({ value, onChange }) {
+  return (
+    <label className="relative inline-flex">
+      <span className="sr-only">Type of place</span>
+      <select
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="h-9 cursor-pointer appearance-none rounded-full border py-0 pl-3.5 pr-9 text-sm font-medium"
+      >
+        <option value="all">All types</option>
+        <optgroup label="Quick Stays (per night)">
+          <option value="condo">Condo</option>
+          <option value="hotel">Hotel</option>
+        </optgroup>
+        <optgroup label="Homes for rent (per month)">
+          <option value="home">All homes for rent</option>
+          {Object.entries(HOME_TYPE_LABELS).map(([type, label]) => <option key={type} value={`home:${type}`}>{label}</option>)}
+        </optgroup>
+        <option value="land">Land for lease</option>
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
+    </label>
+  );
+}
+
 export function QuickStaysGrid() {
   const market = useMarket();
   const search = market.staySearch;
@@ -84,6 +112,11 @@ export function QuickStaysGrid() {
   const minPrice = useDebounce(search.minPrice, 400);
   const maxPrice = useDebounce(search.maxPrice, 400);
   const nights = nightsBetween(search.checkIn, search.checkOut);
+  // all / condo / hotel show Quick Stays; home and land show rentals and land for lease.
+  const kind = search.stayType;
+  const staysMode = ['all', 'condo', 'hotel'].includes(kind);
+  const homeFilters = useMemo(() => ({ q: location.trim(), homeType: search.homeType, maxRent: maxPrice }), [location, search.homeType, maxPrice]);
+  const landFilters = useMemo(() => ({ q: location.trim(), zoning: search.zoning }), [location, search.zoning]);
   const params = useMemo(() => ({
     location: location.trim(),
     checkIn: nights ? search.checkIn : '',
@@ -125,8 +158,8 @@ export function QuickStaysGrid() {
   useEffect(() => { loadRef.current = load; });
 
   useEffect(() => {
-    loadRef.current();
-  }, [paramsKey, market.staysVersion]);
+    if (staysMode) loadRef.current();
+  }, [paramsKey, market.staysVersion, staysMode]);
 
   const sentinelRef = useRef(null);
   const stateRef = useRef(results);
@@ -151,8 +184,12 @@ export function QuickStaysGrid() {
     <section aria-labelledby="market-stays-heading" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 id="market-stays-heading" className="text-xl font-semibold tracking-tight text-ink-strong">Quick Stays</h1>
-          <p className="text-sm text-ink-muted">Condos and hotel rooms for a few nights. Request to book; the host confirms.</p>
+          <h1 id="market-stays-heading" className="text-xl font-semibold tracking-tight text-ink-strong">Stays &amp; Rentals</h1>
+          <p className="text-sm text-ink-muted">
+            {kind === 'home' ? 'Vacant homes and units for monthly rent, straight from their landlords.'
+              : kind === 'land' ? 'Land parcels for lease to businesses.'
+                : 'Condos and hotel rooms for a few nights, homes for rent and land for lease.'}
+          </p>
         </div>
         <div className="flex gap-2">
           {market.isTenant && (
@@ -185,11 +222,12 @@ export function QuickStaysGrid() {
               type="search"
               value={search.location}
               onChange={(event) => update({ location: event.target.value })}
-              placeholder="City, building or hotel"
+              placeholder={kind === 'home' || kind === 'land' ? 'City or area' : 'City, building or hotel'}
               className="h-7 w-full !border-0 !bg-transparent p-0 text-sm !shadow-none focus:!shadow-none"
               aria-label="Where: city, building or hotel"
             />
           </label>
+          {staysMode && <>
           <label className="market-field flex min-w-0 flex-col rounded-xl px-3 py-1 md:rounded-full">
             <span className="text-xs font-medium text-ink-strong">Check in</span>
             <input
@@ -213,11 +251,14 @@ export function QuickStaysGrid() {
               className="h-7 w-full !border-0 !bg-transparent p-0 text-sm !shadow-none focus:!shadow-none"
             />
           </label>
-          <div className="col-span-2 flex items-center justify-between gap-2 px-3 md:col-span-1 md:pl-3 md:pr-1">
-            <div>
-              <span id="stay-search-guests" className="block text-xs font-medium text-ink-strong">Guests</span>
-              <GuestStepper id="stay-search-guests" value={search.guests} onChange={(guests) => update({ guests })} />
-            </div>
+          </>}
+          <div className={`col-span-2 flex items-center justify-between gap-2 px-3 md:col-span-1 md:pl-3 md:pr-1 ${staysMode ? '' : 'md:col-start-4'}`}>
+            {staysMode ? (
+              <div>
+                <span id="stay-search-guests" className="block text-xs font-medium text-ink-strong">Guests</span>
+                <GuestStepper id="stay-search-guests" value={search.guests} onChange={(guests) => update({ guests })} />
+              </div>
+            ) : <span />}
             <button type="submit" aria-label="Search stays" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-cta-fill text-white transition-colors hover:bg-[var(--cta-fill-hover)]">
               <Search className="h-5 w-5" />
             </button>
@@ -225,14 +266,20 @@ export function QuickStaysGrid() {
         </form>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Segmented
-            label="Stay type"
-            value={search.stayType}
-            onChange={(stayType) => update({ stayType })}
-            options={[{ value: 'all', label: 'All' }, { value: 'condo', label: 'Condo' }, { value: 'hotel', label: 'Hotel' }]}
+          <TypeSelect
+            value={kind === 'home' && search.homeType ? `home:${search.homeType}` : kind}
+            onChange={(value) => (value.startsWith('home:')
+              ? update({ stayType: 'home', homeType: value.slice(5) })
+              : update({ stayType: value, homeType: '' }))}
           />
-          <PriceFilter minPrice={search.minPrice} maxPrice={search.maxPrice} onChange={update} />
-          {FILTER_AMENITIES.map((value) => {
+          {kind !== 'land' && <PriceFilter minPrice={kind === 'home' ? '' : search.minPrice} maxPrice={search.maxPrice} onChange={update} per={kind === 'home' ? 'month' : 'night'} showMin={kind !== 'home'} />}
+          {kind === 'land' && Object.entries(ZONING).map(([value, label]) => (
+            <button key={value} type="button" aria-pressed={search.zoning === value} onClick={() => update({ zoning: search.zoning === value ? '' : value })}
+              className={`inline-flex h-9 items-center rounded-full border px-3.5 text-sm transition-colors ${search.zoning === value ? 'border-ink-strong bg-ink-strong text-surface' : 'border-line bg-surface text-ink hover:border-line-strong'}`}>
+              {label}
+            </button>
+          ))}
+          {staysMode && FILTER_AMENITIES.map((value) => {
             const Icon = amenityIcon(value);
             const active = search.amenities.includes(value);
             return (
@@ -256,6 +303,8 @@ export function QuickStaysGrid() {
         </div>
       </div>
 
+      {staysMode && (
+        <>
       {results.error && (
         <div className="card flex flex-wrap items-center justify-between gap-3 p-4" role="alert">
           <p className="text-sm text-danger-ink">{results.error}</p>
@@ -282,12 +331,18 @@ export function QuickStaysGrid() {
         </div>
       )}
 
-      <div ref={sentinelRef} aria-hidden="true" className="h-px" />
+      {/* In "All", stays load page by page from the button so the rentals and land rows stay reachable. */}
+      <div ref={kind === 'all' ? undefined : sentinelRef} aria-hidden="true" className="h-px" />
       {results.nextCursor && !results.loading && !results.error && (
         <div className="flex justify-center">
           <button type="button" onClick={() => loadRef.current({ cursor: results.nextCursor })} className="btn btn-secondary btn-sm">Show more stays</button>
         </div>
       )}
+        </>
+      )}
+
+      {(kind === 'all' || kind === 'home') && <PlaceResults kind="home" filters={homeFilters} preview={kind === 'all'} onSeeAll={() => update({ stayType: 'home' })} />}
+      {(kind === 'all' || kind === 'land') && <PlaceResults kind="land" filters={landFilters} preview={kind === 'all'} onSeeAll={() => update({ stayType: 'land' })} />}
     </section>
   );
 }

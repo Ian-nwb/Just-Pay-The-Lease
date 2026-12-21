@@ -2,6 +2,9 @@ import MarketPost, { LISTING_TYPES } from '../../shared/models/marketPost.model.
 import MarketVote from '../../shared/models/marketVote.model.js';
 import MarketBookmark from '../../shared/models/marketBookmark.model.js';
 import QuickStay from '../../shared/models/quickStay.model.js';
+import Unit from '../../shared/models/unit.model.js';
+import Property from '../../shared/models/property.model.js';
+import { LandParcel } from '../../shared/models/land.model.js';
 import {
   MarketError, idOf, isMember, marketHostId, assertId, cleanText, publicProfile, loadProfiles, displayName,
   parseJsonArray, storeListingPhotos, mergeMedia, serializeMedia, encodeCursor, decodeCursor,
@@ -10,6 +13,11 @@ import {
 
 const FEED_PAGE_SIZE = 10;
 export const MAX_POST_PHOTOS = 6;
+
+// Rentals and land as the public pages show them: published, and (for homes) still vacant.
+export const LIVE_HOME = { status: 'vacant', tenant: null, isActive: { $ne: false }, 'listing.published': true };
+export const LIVE_LAND = { status: 'active', 'listing.published': true };
+const TARGET_LABEL = { post: 'post', stay: 'stay', home: 'home', land: 'land listing' };
 const POST_PHOTO_FOLDER = 'jptl_market_posts';
 
 function serializePost(post, { author, viewerId = '', vote = 0, bookmarked = false }) {
@@ -210,17 +218,20 @@ export async function votePost(user, postId, rawValue) {
  * action is replayed after signing in); undefined toggles it.
  */
 export async function setBookmark(user, targetType, targetId, desired) {
-  const id = assertId(targetId, targetType === 'stay' ? 'stay ID' : 'post ID');
+  const id = assertId(targetId, `${TARGET_LABEL[targetType] || 'listing'} ID`);
   const key = { userId: idOf(user), targetType, targetId: id };
   const want = desired === undefined ? !(await MarketBookmark.exists(key)) : Boolean(desired);
   if (!want) {
     await MarketBookmark.deleteOne(key);
     return { targetType, targetId: id, bookmarked: false };
   }
-  const available = targetType === 'post'
-    ? await MarketPost.exists({ _id: id, status: 'active' })
-    : await QuickStay.exists({ _id: id, status: 'active' });
-  if (!available) throw new MarketError(`This ${targetType === 'post' ? 'post' : 'stay'} is no longer available.`, 404);
+  const available = {
+    post: () => MarketPost.exists({ _id: id, status: 'active' }),
+    stay: () => QuickStay.exists({ _id: id, status: 'active' }),
+    home: () => Unit.exists({ _id: id, ...LIVE_HOME }),
+    land: () => LandParcel.exists({ _id: id, ...LIVE_LAND }),
+  }[targetType];
+  if (!available || !(await available())) throw new MarketError(`This ${TARGET_LABEL[targetType] || 'listing'} is no longer available.`, 404);
   try {
     await MarketBookmark.updateOne(key, { $setOnInsert: key }, { upsert: true });
   } catch (error) {
@@ -238,27 +249,35 @@ export function parseDesiredBookmark(body = {}) {
 /** The Bookmarks panel: author, title and date added for each saved post or stay still listed. */
 export async function listBookmarks(user) {
   const rows = await MarketBookmark.find({ userId: idOf(user) }).sort({ createdAt: -1 }).limit(200).lean();
-  const postIds = rows.filter((row) => row.targetType === 'post').map((row) => row.targetId);
-  const stayIds = rows.filter((row) => row.targetType === 'stay').map((row) => row.targetId);
-  const [posts, stays] = await Promise.all([
-    postIds.length ? MarketPost.find({ _id: { $in: postIds }, status: 'active' }).select('title authorId').lean() : [],
-    stayIds.length ? QuickStay.find({ _id: { $in: stayIds }, status: 'active' }).select('title hostId stayType').lean() : [],
+  const idsOf = (type) => rows.filter((row) => row.targetType === type).map((row) => row.targetId);
+  const [posts, stays, homes, lands] = await Promise.all([
+    idsOf('post').length ? MarketPost.find({ _id: { $in: idsOf('post') }, status: 'active' }).select('title authorId').lean() : [],
+    idsOf('stay').length ? QuickStay.find({ _id: { $in: idsOf('stay') }, status: 'active' }).select('title hostId stayType').lean() : [],
+    idsOf('home').length ? Unit.find({ _id: { $in: idsOf('home') }, ...LIVE_HOME }).select('listing.headline property').lean() : [],
+    idsOf('land').length ? LandParcel.find({ _id: { $in: idsOf('land') }, ...LIVE_LAND }).select('listing.headline owner').lean() : [],
   ]);
-  const postById = new Map(posts.map((post) => [String(post._id), post]));
-  const stayById = new Map(stays.map((stay) => [String(stay._id), stay]));
-  const people = await loadProfiles([...posts.map((post) => post.authorId), ...stays.map((stay) => stay.hostId)]);
+  const landlordOf = new Map((homes.length ? await Property.find({ _id: { $in: homes.map((home) => home.property) } }).select('landlord').lean() : [])
+    .map((property) => [String(property._id), property.landlord]));
+  // Every saved item as { title, ownerId, stayType } keyed by `${type}:${id}`.
+  const targets = new Map([
+    ...posts.map((post) => [`post:${post._id}`, { title: post.title, ownerId: post.authorId }]),
+    ...stays.map((stay) => [`stay:${stay._id}`, { title: stay.title, ownerId: stay.hostId, stayType: stay.stayType }]),
+    ...homes.map((home) => [`home:${home._id}`, { title: home.listing?.headline, ownerId: landlordOf.get(String(home.property)) }]),
+    ...lands.map((land) => [`land:${land._id}`, { title: land.listing?.headline, ownerId: land.owner }]),
+  ]);
+  const people = await loadProfiles([...targets.values()].map((target) => target.ownerId));
   return rows.flatMap((row) => {
-    const target = row.targetType === 'post' ? postById.get(String(row.targetId)) : stayById.get(String(row.targetId));
+    const target = targets.get(`${row.targetType}:${row.targetId}`);
     if (!target) return [];
-    const owner = people.get(String(row.targetType === 'post' ? target.authorId : target.hostId));
+    const owner = people.get(String(target.ownerId));
     if (owner?.status !== 'active') return [];
     return [{
       _id: row._id,
       targetType: row.targetType,
       targetId: row.targetId,
-      title: target.title,
-      authorName: displayName(owner),
-      stayType: row.targetType === 'stay' ? target.stayType : undefined,
+      title: target.title || 'Listing',
+      authorName: owner.company || displayName(owner),
+      stayType: target.stayType,
       createdAt: row.createdAt,
     }];
   });

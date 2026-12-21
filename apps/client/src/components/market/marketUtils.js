@@ -2,6 +2,18 @@ import { Wifi, Snowflake, Waves, Car, CookingPot, WashingMachine, Dumbbell, Lapt
 
 export const LISTING_TYPE_LABELS = { renting: 'For Rent', leasing: 'For Lease', selling: 'For Sale' };
 export const STAY_TYPE_LABELS = { condo: 'Condo', hotel: 'Hotel' };
+// Keep in step with HOME_TYPES in apps/server/src/shared/models/unit.model.js.
+export const HOME_TYPE_LABELS = { apartment: 'Apartment', condo: 'Condo', house: 'House', townhouse: 'Townhouse', studio: 'Studio', room: 'Room' };
+/** "1BR Apartment • 45 sqm" for a home for rent. */
+export function homeSpecs(home) {
+  if (!home) return '';
+  const rooms = home.bedrooms === 0 ? 'Studio' : home.bedrooms ? `${home.bedrooms}BR` : '';
+  const type = HOME_TYPE_LABELS[home.homeType] || 'Home';
+  return [rooms && rooms !== type ? `${rooms} ${type}` : type, home.areaSqm ? `${home.areaSqm} sqm` : ''].filter(Boolean).join(' • ');
+}
+
+const sqmFormatter = new Intl.NumberFormat('en-PH', { maximumFractionDigits: 2 });
+export const formatSqm = (value) => `${sqmFormatter.format(Number(value) || 0)} sqm`;
 
 // Keep in step with STAY_AMENITIES in apps/server/src/shared/models/quickStay.model.js.
 export const AMENITIES = [
@@ -17,7 +29,7 @@ export const AMENITIES = [
   { value: 'Pet-friendly', icon: PawPrint },
 ];
 export const FILTER_AMENITIES = ['Pool', 'Wi-Fi', 'Parking', 'Kitchen', 'Aircon'];
-export const EMPTY_STAY_SEARCH = { location: '', checkIn: '', checkOut: '', guests: 1, stayType: 'all', minPrice: '', maxPrice: '', amenities: [] };
+export const EMPTY_STAY_SEARCH = { location: '', checkIn: '', checkOut: '', guests: 1, stayType: 'all', minPrice: '', maxPrice: '', amenities: [], homeType: '', zoning: '' };
 export const amenityIcon = (value) => AMENITIES.find((item) => item.value === value)?.icon || null;
 
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;

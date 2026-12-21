@@ -11,6 +11,7 @@ import { MarketFeed } from '../components/market/MarketFeed';
 import { RightSidePanel, MobileMarketDock } from '../components/market/RightSidePanel';
 import { PostDetailModal } from '../components/market/PostDetailModal';
 import { StayDetailModal } from '../components/market/StayDetailModal';
+import { PlaceDetailModal } from '../components/market/PlaceDetailModal';
 import { CreatePostModal } from '../components/market/CreatePostModal';
 import { CreateStayModal } from '../components/market/CreateStayModal';
 import { AutoReplySettingsModal } from '../components/market/AutoReplySettingsModal';
@@ -23,6 +24,7 @@ import { EMPTY_STAY_SEARCH, clearPendingAction, hidePost as rememberHiddenPost, 
 const DESKTOP_QUERY = '(min-width: 1024px)';
 const keyOf = (type, id) => `${type}:${id}`;
 const idOf = (item) => String(typeof item === 'object' && item ? item._id : item);
+const placeIdOf = (item) => String(typeof item === 'object' && item ? item.id || item._id : item);
 
 function initialTab() {
   return new URLSearchParams(window.location.search).get('tab') === 'feed' ? 'feed' : 'stays';
@@ -76,6 +78,7 @@ export function MarketPage({ onNavigate = () => {} }) {
   /* ── Modals ───────────────────────────────────────────────────────────── */
   const [postRequest, setPostRequest] = useState(null);
   const [stayRequest, setStayRequest] = useState(null);
+  const [placeRequest, setPlaceRequest] = useState(null); // a home for rent or land parcel
   const [composer, setComposer] = useState(null);
   const [authGate, setAuthGate] = useState(null);
   const [autoReplyOpen, setAutoReplyOpen] = useState(false);
@@ -269,12 +272,13 @@ export function MarketPage({ onNavigate = () => {} }) {
     autoSubmitToken: autoSubmit ? Date.now() : 0,
   });
 
-  const messageAbout = async ({ postId, stayId }, { gated = true } = {}) => {
-    if (gated && !requireMember({ type: 'message', postId, stayId })) return;
+  const messageAbout = async ({ postId, stayId, homeId, landId }, { gated = true } = {}) => {
+    if (gated && !requireMember({ type: 'message', postId, stayId, homeId, landId })) return;
     try {
-      await chat.startConversation({ postId, stayId });
+      await chat.startConversation({ postId, stayId, homeId, landId });
       setPostRequest(null);
       setStayRequest(null);
+      setPlaceRequest(null);
       if (!isDesktopRef.current) setMobileSheet('messages');
       setChatFocusToken((value) => value + 1);
     } catch (error) {
@@ -323,15 +327,15 @@ export function MarketPage({ onNavigate = () => {} }) {
   useEffect(() => {
     replayRef.current = async (action) => {
       if (action.type === 'bookmark' && action.targetId) {
-        await setBookmarkState(action.targetType === 'stay' ? 'stay' : 'post', action.targetId, true);
+        await setBookmarkState(['stay', 'home', 'land'].includes(action.targetType) ? action.targetType : 'post', action.targetId, true);
         toast.success('Saved to your bookmarks.');
       } else if (action.type === 'vote' && action.targetId) {
         const result = await marketApi.votePost(action.targetId, action.voteValue);
         patchPost(action.targetId, { userVote: result.userVote, upvoteCount: result.upvoteCount, downvoteCount: result.downvoteCount, score: result.score });
       } else if (action.type === 'book' && action.stayId) {
         openStay(action.stayId, { draft: action.bookingDraft || null, autoSubmit: true });
-      } else if (action.type === 'message' && (action.postId || action.stayId)) {
-        await messageAbout({ postId: action.postId, stayId: action.stayId }, { gated: false });
+      } else if (action.type === 'message' && (action.postId || action.stayId || action.homeId || action.landId)) {
+        await messageAbout({ postId: action.postId, stayId: action.stayId, homeId: action.homeId, landId: action.landId }, { gated: false });
       }
     };
     loadersRef.current = { loadFeed, loadBookmarks, refreshListings };
@@ -419,6 +423,9 @@ export function MarketPage({ onNavigate = () => {} }) {
     }),
     // Navigation between views
     openPost, openStay, messageAbout,
+    // Rentals and land come from the public listing APIs, which use `id` (or just an id string).
+    openHome: (home) => setPlaceRequest({ kind: 'home', id: placeIdOf(home), item: typeof home === 'object' ? home : null }),
+    openLand: (land) => setPlaceRequest({ kind: 'land', id: placeIdOf(land), item: typeof land === 'object' ? land : null }),
     openComposer: ({ kind, item = null }) => {
       setPostRequest(null);
       setStayRequest(null);
@@ -450,6 +457,7 @@ export function MarketPage({ onNavigate = () => {} }) {
 
         {postRequest && <PostDetailModal key={postRequest.id} request={postRequest} onClose={() => setPostRequest(null)} />}
         {stayRequest && <StayDetailModal key={stayRequest.id} request={stayRequest} onClose={() => setStayRequest(null)} />}
+        {placeRequest && <PlaceDetailModal key={`${placeRequest.kind}:${placeRequest.id}`} request={placeRequest} onClose={() => setPlaceRequest(null)} />}
         {composer?.kind === 'post' && <CreatePostModal post={composer.item} onClose={() => setComposer(null)} />}
         {composer?.kind === 'stay' && <CreateStayModal stay={composer.item} onClose={() => setComposer(null)} />}
         {autoReplyOpen && <AutoReplySettingsModal onClose={() => setAutoReplyOpen(false)} />}

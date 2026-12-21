@@ -52,7 +52,7 @@ test.describe('Market: guests', () => {
     await page.goto('/');
     await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Market' }).click();
     await expect(page).toHaveURL(/\/market/);
-    await expect(page.getByRole('heading', { name: 'Quick Stays' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Stays & Rentals' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sign in' }).first()).toBeVisible();
     await page.getByRole('tab', { name: 'Feed' }).click();
     await expect(page.getByRole('heading', { name: 'Feed' })).toBeVisible();

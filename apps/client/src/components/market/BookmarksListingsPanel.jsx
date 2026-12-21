@@ -10,7 +10,11 @@ const FADE = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity
 /** One saved item: author, title and date added, nothing else. Click opens the detail modal. */
 function BookmarkRow({ bookmark }) {
   const market = useMarket();
-  const open = () => (bookmark.targetType === 'stay' ? market.openStay(bookmark.targetId) : market.openPost(bookmark.targetId));
+  const open = () => ({
+    stay: () => market.openStay(bookmark.targetId),
+    home: () => market.openHome(bookmark.targetId),
+    land: () => market.openLand(bookmark.targetId),
+  }[bookmark.targetType] || (() => market.openPost(bookmark.targetId)))();
   return (
     <li className="group relative">
       <button type="button" onClick={open} className="block w-full rounded-lg px-3 py-2.5 pr-11 text-left transition-colors hover:bg-surface-hover">
@@ -19,6 +23,8 @@ function BookmarkRow({ bookmark }) {
         <span className="mt-0.5 block text-xs text-ink-muted">
           Added {formatDate(bookmark.createdAt)}
           {bookmark.targetType === 'stay' && <span> · {STAY_TYPE_LABELS[bookmark.stayType] || 'Stay'}</span>}
+          {bookmark.targetType === 'home' && <span> · For rent</span>}
+          {bookmark.targetType === 'land' && <span> · Land</span>}
         </span>
       </button>
       <button

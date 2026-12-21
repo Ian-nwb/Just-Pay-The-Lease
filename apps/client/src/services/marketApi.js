@@ -27,9 +27,15 @@ export const marketApi = {
   // Bookmarks: pass true/false to set the state, or leave it out to toggle.
   listBookmarks: () => data(api.get('/market/bookmarks')),
   setBookmark: (targetType, id, bookmarked) => data(api.post(
-    targetType === 'stay' ? `/market/bookmarks/stays/${id}` : `/market/bookmarks/${id}`,
+    ({ stay: `/market/bookmarks/stays/${id}`, home: `/market/bookmarks/homes/${id}`, land: `/market/bookmarks/land/${id}` })[targetType] || `/market/bookmarks/${id}`,
     bookmarked === undefined ? {} : { bookmarked },
   )),
+
+  // Homes for rent (published vacant units) and land for lease, from the public listing APIs.
+  searchHomes: (filters = {}) => data(api.get(`/homes${query(filters)}`)),
+  getHome: (id) => data(api.get(`/homes/${encodeURIComponent(id)}`)),
+  searchLand: (filters = {}) => data(api.get(`/listings${query(filters)}`)),
+  getLand: (id) => data(api.get(`/listings/${encodeURIComponent(id)}`)),
 
   // Quick Stays
   searchStays: (filters = {}) => data(api.get(`/market/stays${query(filters)}`)),

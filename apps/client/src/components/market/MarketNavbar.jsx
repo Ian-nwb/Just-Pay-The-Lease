@@ -7,7 +7,7 @@ import { useMarket } from './MarketContext';
 import { dashboardFor } from '../../utils/roles';
 
 const TABS = [
-  { value: 'stays', label: 'Quick Stays', icon: Hotel },
+  { value: 'stays', label: 'Stays & Rentals', icon: Hotel },
   { value: 'feed', label: 'Feed', icon: Newspaper },
 ];
 

@@ -52,7 +52,7 @@ export async function searchListings(query = {}) {
   return { items: result.items.map((parcel) => publicListing(parcel, parcel.site, parcel.ownerDoc)), total, page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
 }
 
-async function findLive(id) {
+export async function findLive(id) {
   const parcel = await LandParcel.findOne({ _id: requireId(id, 'Listing'), ...LIVE }).lean();
   const [site, owner] = parcel ? await Promise.all([
     LandSite.findOne({ _id: parcel.site, status: 'active' }).lean(),

@@ -60,6 +60,8 @@ router.post('/posts/:id/vote', ...member, c.votePost);
 // Bookmarks: body { bookmarked: true | false } sets the state; an empty body toggles it.
 router.get('/bookmarks', ...member, c.listBookmarks);
 router.post('/bookmarks/stays/:stayId', ...member, c.toggleStayBookmark);
+router.post('/bookmarks/homes/:homeId', ...member, c.toggleHomeBookmark);
+router.post('/bookmarks/land/:landId', ...member, c.toggleLandBookmark);
 router.post('/bookmarks/:postId', ...member, c.togglePostBookmark);
 
 // Quick Stays

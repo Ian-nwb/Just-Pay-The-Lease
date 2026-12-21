@@ -110,8 +110,8 @@ export function useMarketChat({ enabled, visible }) {
   }, [refreshList]);
 
   /** Opens (or creates) the thread about a post or stay. Throws on failure so callers can show it. */
-  const startConversation = useCallback(async ({ postId, stayId }) => {
-    const data = await marketApi.startChat({ postId, stayId });
+  const startConversation = useCallback(async ({ postId, stayId, homeId, landId }) => {
+    const data = await marketApi.startChat({ postId, stayId, homeId, landId });
     setConversations((list) => upsertConversation(list, data.conversation));
     await openConversation(data.conversation._id);
     return data.conversation;
