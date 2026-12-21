@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useDialog } from '../context/DialogContext';
 import {
   Users, UserPlus, Search, Filter, Edit2, Power, RotateCcw, Trash2, X, Check,
   AlertCircle, RefreshCw, Mail, Phone, ShieldCheck, User, Building,
@@ -10,6 +11,7 @@ import {
 import { Skeleton } from './ui/SkeletonLoader';
 
 export const UserManagementTab = () => {
+  const dialog = useDialog();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -139,7 +141,7 @@ export const UserManagementTab = () => {
     const shouldActivate = user.status !== 'active';
     const action = shouldActivate ? 'reactivate' : 'suspend';
     const name = `${user.firstName} ${user.lastName}`;
-    if (!window.confirm(`Are you sure you want to ${action} "${name}"? ${shouldActivate ? 'They will be able to sign in again.' : 'They will lose access immediately; their records will be preserved.'}`)) {
+    if (!await dialog.confirm({ title: 'Please confirm', message: `Are you sure you want to ${action} "${name}"? ${shouldActivate ? 'They will be able to sign in again.' : 'They will lose access immediately; their records will be preserved.'}`, confirmLabel: 'Continue', danger: true })) {
       return;
     }
 
@@ -158,7 +160,7 @@ export const UserManagementTab = () => {
 
   const handleDelete = async (user) => {
     const name = `${user.firstName} ${user.lastName}`;
-    if (!window.confirm(`Permanently delete user "${name}"? This cannot be undone. Accounts linked to properties, units, or lease history are protected.`)) return;
+    if (!await dialog.confirm({ title: 'Please confirm', message: `Permanently delete user "${name}"? This cannot be undone. Accounts linked to properties, units, or lease history are protected.`, confirmLabel: 'Continue', danger: true })) return;
     setChangingStatusId(user._id);
     try {
       await deleteUser(user._id);

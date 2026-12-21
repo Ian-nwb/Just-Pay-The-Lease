@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useToast } from '../../context/ToastContext';
 import { Download, ShieldCheck, Home, Clock, Plus, AlertCircle, Loader2 } from 'lucide-react';
 import { LeaseRenewalModal } from './LeaseRenewalModal';
 import { formatPhp } from '../../utils/currency';
@@ -11,6 +12,7 @@ export const TenantLeaseTab = ({
   onExtensionRequested = () => {},
   onOpenDocuments,
 }) => {
+  const toast = useToast();
   const [isRenewalOpen, setIsRenewalOpen] = useState(false);
   const [renewalStatus, setRenewalStatus] = useState(null);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -93,7 +95,7 @@ export const TenantLeaseTab = ({
       URL.revokeObjectURL(blobUrl);
     } catch (err) {
       console.error('Lease download failed:', err);
-      alert(err?.message || 'Unable to download lease agreement. Please try again later.');
+      toast.error(err?.message || 'Unable to download lease agreement. Please try again later.');
     } finally {
       setIsDownloading(false);
     }

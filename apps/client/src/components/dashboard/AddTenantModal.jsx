@@ -437,6 +437,8 @@ export const AddTenantModal = ({
       setSuccessData({
         tenant: newTenant,
         tempPassword,
+        // The email already had a JPTL account (e.g. a Market renter): it was linked, no password sent.
+        linked: Boolean(serverTenant.linkedExistingAccount),
       });
     } catch (err) {
       console.error('Create tenant error:', err);
@@ -493,12 +495,12 @@ export const AddTenantModal = ({
               </div>
               <div>
                 <h2 className="title-section">
-                  {activeTab === 'existing' ? 'Assign Tenant to Unit' : 'Create New Tenant'}
+                  {activeTab === 'existing' ? 'Assign Tenant to Unit' : 'Add a Tenant by Email'}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   {activeTab === 'existing'
                     ? 'Select a created or pre-added account and attach them to a unit.'
-                    : 'Issue credentials and send welcome email to a new resident.'}
+                    : 'Already on JPTL? We link their account. New? We create one and email their sign-in.'}
                 </p>
               </div>
             </div>
@@ -511,7 +513,7 @@ export const AddTenantModal = ({
                 className={`tab min-w-0 ${activeTab === 'existing' ? 'is-active' : ''}`}
               >
                 <Users className="w-3.5 h-3.5" />
-                <span className="truncate">Existing / Pre-added</span>
+                <span className="truncate">On your list</span>
                 {preAddedTenants.length > 0 && (
                   <span>({preAddedTenants.length})</span>
                 )}
@@ -522,7 +524,7 @@ export const AddTenantModal = ({
                 className={`tab min-w-0 ${activeTab === 'new' ? 'is-active' : ''}`}
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>+ Create New</span>
+                <span className="truncate">+ Add by email</span>
               </button>
             </div>
 
@@ -658,7 +660,7 @@ export const AddTenantModal = ({
 
                   <div>
                     <label htmlFor="tenant-email" className="label">
-                      Tenant Email Address * <span className="text-slate-400 font-normal">(Login & Credentials will be sent here)</span>
+                      Tenant Email Address *
                     </label>
                     <div className="relative">
                       <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
@@ -675,6 +677,9 @@ export const AddTenantModal = ({
                     {touched.tenantEmail && errors.tenantEmail && (
                       <p className="text-xs text-rose-500 mt-1">{errors.tenantEmail}</p>
                     )}
+                    <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                      Use the email they sign in to JPTL with. If they already have an account, it’s linked to this unit and they keep their password. If not, we create one and email their sign-in.
+                    </p>
                   </div>
 
                   <div>
@@ -1020,9 +1025,13 @@ export const AddTenantModal = ({
             </div>
 
             <div>
-              <h3 className="title-section">Resident Account Created!</h3>
+              <h3 className="title-section">{successData.linked ? 'Existing account linked' : 'Resident account created'}</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto">
-                A welcome email with login credentials was sent to <strong className="text-slate-800 dark:text-slate-200">{successData.tenant.email}</strong>.
+                {successData.linked ? (
+                  <><strong className="text-slate-800 dark:text-slate-200">{successData.tenant.email}</strong> already had a JPTL account. It’s now linked to this unit, and they’ll see it under My home. No new password was sent.</>
+                ) : (
+                  <>A welcome email with their sign-in was sent to <strong className="text-slate-800 dark:text-slate-200">{successData.tenant.email}</strong>.</>
+                )}
               </p>
             </div>
 
@@ -1035,7 +1044,7 @@ export const AddTenantModal = ({
                 <span className="text-xs text-slate-400 uppercase font-mono tracking-wider block">Portal Username / Email</span>
                 <span className="text-xs font-mono text-indigo-600 dark:text-indigo-400 font-bold">{successData.tenant.email}</span>
               </div>
-              <div>
+              {!successData.linked && <div>
                 <span className="text-xs text-slate-400 uppercase font-mono tracking-wider block">Temporary Password</span>
                 <div className="flex items-center justify-between mt-1">
                   <span className="text-sm font-mono font-extrabold text-amber-500 bg-amber-500/10 px-3 py-1 rounded-lg border border-amber-500/20">
@@ -1050,7 +1059,7 @@ export const AddTenantModal = ({
                     <span>{copied ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
-              </div>
+              </div>}
             </div>
 
             <button

@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { useDialog } from '../../context/DialogContext';
 import { Mail, UserPlus, UserRound, UserX, UserCheck, ShieldCheck } from 'lucide-react';
 import { landlordApi } from '../../services/api';
 
 export const StaffManagementTab = () => {
+  const dialog = useDialog();
   const [staff, setStaff] = useState([]);
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', staffType: 'property_manager', propertyIds: [] });
   const [properties, setProperties] = useState([]);
@@ -63,7 +65,7 @@ export const StaffManagementTab = () => {
   };
 
   const deactivate = async (member) => {
-    if (!window.confirm(`Deactivate ${member.firstName} ${member.lastName}? They will lose access immediately.`)) return;
+    if (!await dialog.confirm({ title: `Deactivate ${member.firstName} ${member.lastName}?`, message: 'They lose access immediately.', confirmLabel: 'Deactivate', danger: true })) return;
     try {
       await landlordApi.deactivateStaff(member._id || member.id);
       setStaff((current) => current.map((entry) => (entry._id || entry.id) === (member._id || member.id) ? { ...entry, status: 'suspended' } : entry));

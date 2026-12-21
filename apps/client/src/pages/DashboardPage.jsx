@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { useToast } from '../context/ToastContext';
+import { useDialog } from '../context/DialogContext';
 import { Building2, UserPlus, Users, Search, Home, LogOut, ArrowUpRight, Sun, Moon, Megaphone, Wrench, DollarSign, X, Bell, ArrowRight, CheckCircle2, Clock, Trash2, Layers, MapPin, Key, Camera, Eye } from 'lucide-react';
 import { MarketToggleButton } from '../components/common/MarketToggleButton';
 import { SpaceSwitcher } from '../components/common/SpaceSwitcher';
@@ -93,6 +95,8 @@ function getCachedLandlordSnapshot(userId) {
 }
 
 export const DashboardPage = ({ currentPath = window.location.pathname, onNavigate = () => { } }) => {
+  const dialog = useDialog();
+  const toast = useToast();
   const { theme, toggleTheme } = useTheme();
   const { user, logout } = useAuth();
   const userId = user?.id || user?._id;
@@ -208,8 +212,8 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
     event.target.value = '';
     const propertyId = imageUploadPropertyId;
     if (!file || !propertyId) return;
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { window.alert('Choose a JPG, PNG, or WebP image.'); return; }
-    if (file.size > 5 * 1024 * 1024) { window.alert('Images must be 5 MB or smaller.'); return; }
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { toast.error('Choose a JPG, PNG, or WebP image.'); return; }
+    if (file.size > 5 * 1024 * 1024) { toast.error('Images must be 5 MB or smaller.'); return; }
     setImageUploadingId(propertyId);
     try {
       const formData = new FormData();
@@ -218,7 +222,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
       const image = res?.data?.image;
       if (image) setProperties((prev) => prev.map((p) => (String(p.id || p._id) === String(propertyId) ? { ...p, image } : p)));
     } catch (error) {
-      window.alert(error.message || 'Could not update the property image.');
+      toast.error(error.message || 'Could not update the property image.');
     } finally {
       setImageUploadingId(null);
     }
@@ -776,8 +780,8 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
 
   const handleReviewTenantApproval = async (tenant, decision) => {
     const tenantId = tenant.id || tenant._id;
-    if (decision === 'approve' && !window.confirm(`Approve ${tenant.name} and email their resident portal credentials?`)) return;
-    if (decision === 'reject' && !window.confirm(`Decline ${tenant.name}'s request? The requested unit will remain available.`)) return;
+    if (decision === 'approve' && !await dialog.confirm({ title: `Approve ${tenant.name}?`, message: 'They’ll get an email with their resident portal sign-in.', confirmLabel: 'Approve' })) return;
+    if (decision === 'reject' && !await dialog.confirm({ title: `Decline ${tenant.name}’s request?`, message: 'The requested unit stays available.', confirmLabel: 'Decline', danger: true })) return;
     setReviewingTenantId(tenantId);
     try {
       const response = await landlordApi.reviewTenantApproval(tenantId, decision);

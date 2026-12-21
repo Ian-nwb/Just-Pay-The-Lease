@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useDialog } from '../context/DialogContext';
 import {
   Layers, Plus, Search, Edit2, Power, RotateCcw, Trash2, X, Check,
   AlertCircle, RefreshCw, Home, User, DollarSign, Filter
@@ -15,6 +16,7 @@ const STATUS_CHOICES = [
 ];
 
 export const UnitsTab = () => {
+  const dialog = useDialog();
   const [units, setUnits] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -148,7 +150,7 @@ export const UnitsTab = () => {
   const handleToggleActive = async (unit) => {
     const shouldActivate = unit.isActive === false;
     const action = shouldActivate ? 'reactivate' : 'deactivate';
-    if (!window.confirm(`Are you sure you want to ${action} unit "${unit.label}"? ${shouldActivate ? 'The unit will become available for new operations.' : 'Occupied units cannot be deactivated; records will be preserved.'}`)) {
+    if (!await dialog.confirm({ title: 'Please confirm', message: `Are you sure you want to ${action} unit "${unit.label}"? ${shouldActivate ? 'The unit will become available for new operations.' : 'Occupied units cannot be deactivated; records will be preserved.'}`, confirmLabel: 'Continue', danger: true })) {
       return;
     }
 
@@ -165,7 +167,7 @@ export const UnitsTab = () => {
   };
 
   const handleDelete = async (unit) => {
-    if (!window.confirm(`Permanently delete unit "${unit.label}"? This cannot be undone. Assigned or occupied units and units with lease history are protected.`)) return;
+    if (!await dialog.confirm({ title: 'Please confirm', message: `Permanently delete unit "${unit.label}"? This cannot be undone. Assigned or occupied units and units with lease history are protected.`, confirmLabel: 'Continue', danger: true })) return;
     setChangingStatusId(unit._id);
     try {
       await deleteUnit(unit._id);

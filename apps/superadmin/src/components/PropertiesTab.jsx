@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useDialog } from '../context/DialogContext';
 import {
   Building2, Plus, Search, Edit2, Power, RotateCcw, Trash2, X, Check,
   AlertCircle, RefreshCw, MapPin, User, Layers
@@ -11,6 +12,7 @@ import { Skeleton } from './ui/SkeletonLoader';
 const CATEGORIES = ['Residential', 'Luxury', 'Studio', 'Penthouse', 'Commercial'];
 
 export const PropertiesTab = () => {
+  const dialog = useDialog();
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -120,7 +122,7 @@ export const PropertiesTab = () => {
   const handleToggleActive = async (property) => {
     const shouldActivate = property.status === 'inactive';
     const action = shouldActivate ? 'reactivate' : 'deactivate';
-    if (!window.confirm(`Are you sure you want to ${action} property "${property.name}"? ${shouldActivate ? 'It will become available for new operations.' : 'Occupied properties cannot be deactivated; existing records will be preserved.'}`)) {
+    if (!await dialog.confirm({ title: 'Please confirm', message: `Are you sure you want to ${action} property "${property.name}"? ${shouldActivate ? 'It will become available for new operations.' : 'Occupied properties cannot be deactivated; existing records will be preserved.'}`, confirmLabel: 'Continue', danger: true })) {
       return;
     }
 
@@ -137,7 +139,7 @@ export const PropertiesTab = () => {
   };
 
   const handleDelete = async (property) => {
-    if (!window.confirm(`Permanently delete property "${property.name}"? This cannot be undone. Properties with units must have eligible units deleted first.`)) return;
+    if (!await dialog.confirm({ title: 'Please confirm', message: `Permanently delete property "${property.name}"? This cannot be undone. Properties with units must have eligible units deleted first.`, confirmLabel: 'Continue', danger: true })) return;
     setChangingStatusId(property._id);
     try {
       await deleteProperty(property._id);

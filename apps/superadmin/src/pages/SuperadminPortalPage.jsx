@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useDialog } from '../context/DialogContext';
 import { DataTab } from '../components/DataTab';
 import { HomesTab, LandTab } from '../components/LandTab';
 import { NoticesTab } from '../components/NoticesTab';
@@ -16,6 +17,7 @@ import { AuditTrailTab } from '../components/AuditTrailTab';
 import { getMaintenanceStatus, setMaintenanceMode } from '../services/superadminApi';
 
 export const SuperadminPortalPage = ({ onLogout = () => {}, theme = 'light', onToggleTheme = () => {} }) => {
+  const dialog = useDialog();
   const [activeTab, setActiveTab] = useState('overview')
   const [maintenanceModeEnabled, setMaintenanceModeEnabled] = useState(false);
   const [togglingMaintenance, setTogglingMaintenance] = useState(false);
@@ -35,14 +37,14 @@ export const SuperadminPortalPage = ({ onLogout = () => {}, theme = 'light', onT
     const confirmText = nextState
       ? 'Enable Maintenance Mode? Non-superadmin access (landlords & tenants) will be temporarily blocked with HTTP 503.'
       : 'Disable Maintenance Mode and restore full platform access for all users?';
-    if (!window.confirm(confirmText)) return;
+    if (!await dialog.confirm({ title: 'Please confirm', message: confirmText, confirmLabel: 'Continue', danger: false })) return;
 
     try {
       setTogglingMaintenance(true);
       const res = await setMaintenanceMode(nextState);
       setMaintenanceModeEnabled(res.enabled);
     } catch (err) {
-      alert(`Failed to update maintenance mode: ${err.message}`);
+      await dialog.notice({ title: 'Maintenance mode wasn’t changed', message: err.message });
     } finally {
       setTogglingMaintenance(false);
     }

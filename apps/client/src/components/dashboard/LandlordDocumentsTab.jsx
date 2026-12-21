@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { useToast } from '../../context/ToastContext';
+import { useDialog } from '../../context/DialogContext';
 import { FileText, CheckCircle2, Clock, Search, Plus, Archive, Upload, FileCheck, AlertTriangle, ShieldAlert, Eye, AlertCircle, PenTool } from 'lucide-react';
 import { DocumentInspectionModal } from './DocumentInspectionModal';
 import { PublishPolicyModal } from './PublishPolicyModal';
@@ -13,6 +15,8 @@ export const LandlordDocumentsTab = ({
   tenants = [],
   landlordName = '',
 }) => {
+  const dialog = useDialog();
+  const toast = useToast();
   const [docExpirationReminderDays, setDocExpirationReminderDays] = useState('30');
   // Server records only: no mock or browser-session fallback.
   const [documents, setDocuments] = useState(() => documentsProp || []);
@@ -36,7 +40,7 @@ export const LandlordDocumentsTab = ({
   };
 
   const handleArchivePolicy = async (policy) => {
-    if (!window.confirm(`Archive "${policy.title}"? Residents will no longer see it.`)) return;
+    if (!await dialog.confirm({ title: `Archive “${policy.title}”?`, message: 'Residents will no longer see it.', confirmLabel: 'Archive', danger: true })) return;
     try {
       const res = await landlordApi.archivePolicy(policy.id);
       setPolicies((current) => current.map((p) => (String(p.id) === String(policy.id) ? { ...p, ...res.data, properties: p.properties } : p)));
@@ -117,7 +121,7 @@ export const LandlordDocumentsTab = ({
       setLeaseUploadUnitId('');
     } catch (error) {
       console.error('Could not upload lease PDF:', error.message);
-      window.alert(error.message || 'Could not upload lease PDF.');
+      toast.error(error.message || 'Could not upload lease PDF.');
     } finally {
       setLeaseUploadBusy(false);
     }

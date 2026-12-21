@@ -18,7 +18,7 @@ People can only sign in with an email and password today.
 Nobody can pay for Professional (₱500 a month) in the app yet. Until this is done, everyone starts on Starter, and a superadmin turns on Professional by hand after a manual payment.
 
 - [ ] **Check Stripe can take the business:** Stripe doesn't sign up businesses registered only in the Philippines. Decide between a company Stripe supports (for example Singapore or the US) and a local provider such as PayMongo, whose subscription code is already built and switched off (see `docs/on-hold.md`).
-- [ ] **Checkout for Professional:** "Upgrade" opens Stripe Checkout, and Professional turns on only when Stripe confirms the payment (webhook).
+- [ ] **Upgrade button in Settings:** hosts on the free Starter plan see "Upgrade to Professional" in Settings (and when they reach a Starter limit). It opens Stripe Checkout, the payment goes to the JPTL Stripe account, and the account is upgraded automatically once Stripe confirms the payment (webhook). Nothing changes if the payment fails or is cancelled.
 - [ ] **Monthly billing:** renewals, failed card retries, cancel at the end of the period, then back to Starter.
 - [ ] **Receipts and billing page:** past invoices and the next charge date in Settings.
 - [ ] **Settings:** `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and the Professional price ID on the API.

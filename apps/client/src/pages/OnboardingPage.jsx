@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useToast } from '../context/ToastContext';
 import { Building2, Layers, Users, Megaphone, Rocket, Check, ArrowRight, ArrowLeft, Plus, Trash2, Key, DollarSign } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 
@@ -10,6 +11,7 @@ import { AuthBrandBar } from '../components/common/AuthBrandBar';
 import { HostingStart } from '../components/onboarding/HostingStart';
 
 export const OnboardingPage = ({ onNavigate = () => {} }) => {
+  const toast = useToast();
   const { theme, toggleTheme } = useTheme();
   const { user, stopHosting, updateUser } = useAuth();
   const [leaving, setLeaving] = useState(false);
@@ -22,7 +24,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
       sessionStorage.removeItem('jptl_hosting_track');
       onNavigate('/market');
     } catch (error) {
-      window.alert(error.message || 'Could not cancel hosting setup.');
+      toast.error(error.message || 'Could not cancel hosting setup.');
       setLeaving(false);
     }
   };

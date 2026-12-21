@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeftRight, Briefcase, Building2, Check, ChevronDown, Home, Loader2, Plus, Store } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { useDialog } from '../../context/DialogContext';
 import { MARKET_PATH } from '../../utils/roles';
 
 /**
@@ -41,6 +42,7 @@ export function useSpaces() {
 export function SpaceList({ onNavigate, onDone = () => {} }) {
   const { user, switchRole, startHosting } = useAuth();
   const toast = useToast();
+  const dialog = useDialog();
   const { spaces, canStartHosting } = useSpaces();
   const [busy, setBusy] = useState('');
   const here = currentSpace();
@@ -59,6 +61,14 @@ export function SpaceList({ onNavigate, onDone = () => {} }) {
     }
   };
   const host = async () => {
+    onDone();
+    const go = await dialog.confirm({
+      title: 'Set up hosting?',
+      message: 'You’ll pick what you’re listing and add your first property. It’s free on the Starter plan, and you can cancel before you finish.',
+      confirmLabel: 'Start setup',
+      cancelLabel: 'Not now',
+    });
+    if (!go) return;
     setBusy('host');
     try {
       await startHosting();

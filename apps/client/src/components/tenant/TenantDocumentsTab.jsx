@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useToast } from '../../context/ToastContext';
 import { FileText, CheckCircle2, Clock, Download, Plus, Search, FileCheck, AlertTriangle, ShieldAlert, Eye, AlertCircle, RefreshCw } from 'lucide-react';
 import { DocumentInspectionModal } from '../dashboard/DocumentInspectionModal';
 import { SubmitDocumentModal } from './SubmitDocumentModal';
@@ -9,6 +10,7 @@ export const TenantDocumentsTab = ({
   tenant,
   unit,
 }) => {
+  const toast = useToast();
   // Server records only. The server already limits this list to the signed-in tenant.
   const [documents, setDocuments] = useState([]);
   const [docsLoading, setDocsLoading] = useState(true);
@@ -85,7 +87,7 @@ export const TenantDocumentsTab = ({
       const result = await tenantApi.signLeaseDocument(signingDoc.id || signingDoc._id, signedName, signatureImage);
       updateDocumentList(documents.map((doc) => String(doc.id || doc._id) === String(signingDoc.id || signingDoc._id) ? { ...doc, hasSignedCopy: Boolean(result.data.hasSignedCopy), signingRecord: { signedName: result.data.signedName, signedAt: result.data.signedAt } } : doc));
       setSigningDoc(null);
-    } catch (error) { window.alert(error.message || 'Could not sign this document'); }
+    } catch (error) { toast.error(error.message || 'Could not sign this document'); }
     finally { setSigningBusy(false); }
   };
 
@@ -391,7 +393,7 @@ export const TenantDocumentsTab = ({
 
                       <button
                         type="button"
-                        onClick={() => alert(`Downloading official PDF for ${docItem.name}...`)}
+                        onClick={() => toast.success(`Downloading ${docItem.name}…`)}
                         className="btn btn-secondary btn-sm btn-icon"
                         title="Download PDF"
                       >

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useDialog } from '../../context/DialogContext';
 import { landlordApi } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 
@@ -9,6 +10,7 @@ const field = 'input mt-1 w-full';
 
 // Shared-meter utility billing: enter the real bill, review the split, then post one invoice per unit.
 export const UtilityBillsTab = () => {
+  const dialog = useDialog();
   const toast = useToast();
   const [properties, setProperties] = useState([]);
   const [bills, setBills] = useState([]);
@@ -35,15 +37,15 @@ export const UtilityBillsTab = () => {
     event.preventDefault();
     run('create', () => landlordApi.createUtilityBill({ ...form, totalAmount: Number(form.totalAmount) }), 'Draft created. Review the split, then post it.');
   };
-  const adjust = (bill, allocation) => {
-    const amount = window.prompt(`New amount for ${allocation.unitLabel}:`, allocation.amount);
+  const adjust = async (bill, allocation) => {
+    const amount = await dialog.prompt({ title: `New amount for ${allocation.unitLabel}`, label: 'Amount (₱)', inputType: 'number', defaultValue: String(allocation.amount ?? ''), required: true, confirmLabel: 'Next' });
     if (amount == null) return;
-    const note = window.prompt('Reason for the adjustment:');
+    const note = await dialog.prompt({ title: 'Reason for the adjustment', label: 'Reason', required: true, confirmLabel: 'Save adjustment' });
     if (!note) return;
     run(`adj-${allocation.id}`, () => landlordApi.adjustUtilityAllocation(bill.id, allocation.id, { amount: Number(amount), note }), 'Allocation updated.');
   };
-  const voidBill = (bill) => {
-    const reason = window.prompt('Why are you voiding this bill? Tenants with posted invoices will see this.');
+  const voidBill = async (bill) => {
+    const reason = await dialog.prompt({ title: 'Void this bill?', message: 'Tenants with posted invoices will see your reason.', label: 'Reason', required: true, confirmLabel: 'Void bill', danger: true });
     if (!reason) return;
     run(`void-${bill.id}`, () => landlordApi.voidUtilityBill(bill.id, reason), 'Bill voided.');
   };

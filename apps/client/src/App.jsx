@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, Component, lazy, Suspense } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import { DialogProvider } from './context/DialogContext';
 import { notificationApi, systemApi } from './services/api';
 import { DashboardSkeleton, TenantPortalSkeleton } from './components/ui/SkeletonLoader';
 import { MARKET_PATH, dashboardFor, homeFor } from './utils/roles';
@@ -252,6 +253,14 @@ function AppRouter() {
     // Every signed-in role can open the Market (what they can do there depends on the role).
     if (isMarketRoute(currentPath)) return;
 
+    // A host who hasn't finished setup (started from "List your property") can't open the
+    // landlord pages yet: they go back to setup, where they can finish or cancel.
+    if (role === 'landlord' && user?.hostingPending && isLandlordRoute(currentPath)) {
+      window.history.replaceState({}, '', '/onboarding');
+      setCurrentPath('/onboarding');
+      return;
+    }
+
     // Companies only have their portal (and the Market), and nobody else can open the portal.
     if ((role === 'business') !== isCompanyRoute(currentPath)) {
       window.history.replaceState({}, '', homeFor(role));
@@ -282,7 +291,7 @@ function AppRouter() {
       window.history.replaceState({}, '', '/dashboard');
       setCurrentPath('/dashboard');
     }
-  }, [loading, isAuthenticated, user?.role, currentPath]);
+  }, [loading, isAuthenticated, user?.role, user?.hostingPending, currentPath]);
 
   // If maintenance mode is active, display lockdown screen regardless of cached session
   if (maintenanceState) {
@@ -384,9 +393,11 @@ function App() {
   return (
     <AuthProvider>
       <ToastProvider>
-        <ErrorBoundary>
-          <AppRouter />
-        </ErrorBoundary>
+        <DialogProvider>
+          <ErrorBoundary>
+            <AppRouter />
+          </ErrorBoundary>
+        </DialogProvider>
       </ToastProvider>
     </AuthProvider>
   );

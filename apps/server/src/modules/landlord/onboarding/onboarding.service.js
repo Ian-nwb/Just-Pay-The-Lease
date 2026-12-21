@@ -376,6 +376,10 @@ async function completeFullOnboarding(landlordId, payload, ipAddress = '') {
   const existingUsage = await getLandlordPlanUsage(landlordId);
   const validProperties = properties.filter((prop) => prop?.name?.trim() && prop?.address?.trim());
   const validUnits = units.filter((unit) => unit?.label?.trim() && unit.monthlyRent !== undefined && (unit.propertyId || unit.propertyTempId || validProperties.length > 0));
+  // Someone setting up hosting from "List your property" has to add something to host.
+  if (landlord.hostingPending && !validProperties.length && !existingUsage.properties) {
+    throw new OnboardingError('Add at least one property to finish setting up hosting, or cancel setup.', 400);
+  }
   assertPlanCapacity({
     plan: selectedPlan,
     properties: existingUsage.properties,

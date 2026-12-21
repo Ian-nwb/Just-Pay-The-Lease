@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { useDialog } from '../../context/DialogContext';
 import { CheckCircle2, Download, Eye, XCircle } from 'lucide-react';
 import { landlordApi } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 
 export const PaymentsTab = ({ payments: initialPayments = [], searchQuery = '' }) => {
+  const dialog = useDialog();
   const [payments, setPayments] = useState(initialPayments);
   const [statusFilter, setStatusFilter] = useState('all');
   const [rejecting, setRejecting] = useState(null);
@@ -31,10 +33,10 @@ export const PaymentsTab = ({ payments: initialPayments = [], searchQuery = '' }
   };
   // Reversal keeps the allocation on record; the balance and status are recalculated server-side.
   const reverseAllocation = async (payment, allocation) => {
-    const why = window.prompt(`Reverse the ₱${Number(allocation.amount).toLocaleString()} payment? Give a reason (shown to the tenant):`);
-    if (!why || !why.trim()) return;
+    const why = await dialog.prompt({ title: `Reverse the ₱${Number(allocation.amount).toLocaleString()} payment?`, message: 'The tenant will see your reason.', label: 'Reason', required: true, confirmLabel: 'Reverse payment', danger: true });
+    if (!why) return;
     setBusyId(String(allocation.id));
-    try { await landlordApi.reversePaymentAllocation(payment.id || payment._id, allocation.id, why.trim()); toast.success('Payment reversed. The outstanding balance was updated.'); await refresh(); }
+    try { await landlordApi.reversePaymentAllocation(payment.id || payment._id, allocation.id, why); toast.success('Payment reversed. The outstanding balance was updated.'); await refresh(); }
     catch (error) { toast.error(error.message || 'Could not reverse payment'); }
     finally { setBusyId(''); }
   };

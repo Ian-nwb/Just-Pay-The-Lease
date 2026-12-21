@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useDialog } from '../../context/DialogContext';
 import { Megaphone, Plus, Pin, Calendar, User, Search, Trash2 } from 'lucide-react';
 
 export const AnnouncementsTab = ({
@@ -6,6 +7,7 @@ export const AnnouncementsTab = ({
   onOpenNewAnnouncement,
   onDeleteAnnouncement,
 }) => {
+  const dialog = useDialog();
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -115,8 +117,8 @@ export const AnnouncementsTab = ({
                   {onDeleteAnnouncement && (
                     <button
                       type="button"
-                      onClick={() => {
-                        if (window.confirm(`Are you sure you want to delete announcement "${a.title}"?`)) {
+                      onClick={async () => {
+                        if (await dialog.confirm({ title: `Delete “${a.title}”?`, message: 'Residents and staff will no longer see this announcement.', confirmLabel: 'Delete', danger: true })) {
                           onDeleteAnnouncement(a.id || a._id);
                         }
                       }}
