@@ -507,7 +507,7 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
                 </div>
                 <div className="text-right hidden sm:block">
                   <span className="text-xs font-bold text-slate-900 dark:text-white block leading-tight">{displayName}</span>
-                  <span className="text-xs text-ink-muted">{unitLabel}</span>
+                  {currentUnit?.label && <span className="text-xs text-ink-muted">{unitLabel}</span>}
                 </div>
               </button>
 

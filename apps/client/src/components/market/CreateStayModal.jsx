@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { CalendarCheck, Loader2, Zap } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Building2, CalendarCheck, Loader2, Zap } from 'lucide-react';
 import { useMarket } from './MarketContext';
 import { FieldError, MarketModal, ModalHeader, Segmented } from './MarketUI';
 import { PhotoPicker } from './PhotoPicker';
@@ -7,6 +7,7 @@ import { ChoiceCard, Dropdown, Stepper, TIME_OPTIONS } from './MarketControls';
 import { LocationInput } from './LocationInput';
 import { AMENITIES, MAX_STAY_PHOTOS } from './marketUtils';
 import { marketApi } from '../../services/marketApi';
+import { landlordApi } from '../../services/api';
 
 const inputClass = 'mt-1 w-full rounded-lg border px-3 py-2.5 text-sm';
 
@@ -33,6 +34,55 @@ export function CreateStayModal({ stay, onClose }) {
   const [saving, setSaving] = useState(false);
 
   const set = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }));
+
+  // A new stay can start from one of the host's vacant units: rent it by the night while it's empty.
+  const [vacant, setVacant] = useState([]);
+  const [unitId, setUnitId] = useState('');
+  const [copyingPhotos, setCopyingPhotos] = useState(false);
+  useEffect(() => {
+    if (editing) return undefined;
+    let alive = true;
+    landlordApi.getProperties()
+      .then((res) => {
+        if (!alive) return;
+        const rows = (res?.data || []).flatMap((property) => (property.units || [])
+          .filter((unit) => !unit.tenant && (unit.status || 'vacant') === 'vacant' && unit.isActive !== false)
+          .map((unit) => ({ unit, property })));
+        setVacant(rows);
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [editing]);
+
+  const pickUnit = async (id) => {
+    setUnitId(id);
+    const row = vacant.find(({ unit }) => String(unit._id || unit.id) === id);
+    if (!row) return;
+    const { unit, property } = row;
+    setForm((current) => ({
+      ...current,
+      stayType: 'condo',
+      title: unit.listing?.headline || `${property.name} ${unit.label}`,
+      location: [property.address, property.city].filter(Boolean).join(', '),
+      bedrooms: unit.bedrooms != null ? String(unit.bedrooms) : current.bedrooms,
+      description: current.description || unit.listing?.description || '',
+    }));
+    // Copy the unit's listing photos into this stay as new uploads (the unit keeps its own).
+    const urls = (unit.listing?.photos || []).map((photo) => photo.url).slice(0, MAX_STAY_PHOTOS);
+    if (!urls.length) return;
+    setCopyingPhotos(true);
+    try {
+      const copies = await Promise.all(urls.map(async (url, index) => {
+        const blob = await (await fetch(url)).blob();
+        return new File([blob], `unit-photo-${index + 1}.jpg`, { type: blob.type || 'image/jpeg' });
+      }));
+      setFiles((current) => [...current, ...copies].slice(0, MAX_STAY_PHOTOS));
+    } catch {
+      market.toast.error('The unit’s photos couldn’t be copied. Add photos below.');
+    } finally {
+      setCopyingPhotos(false);
+    }
+  };
   const toggleAmenity = (value) => setAmenities((current) => (current.includes(value) ? current.filter((item) => item !== value) : [...current, value]));
 
   const submit = async (event) => {
@@ -53,6 +103,7 @@ export function CreateStayModal({ stay, onClose }) {
     data.append('amenities', JSON.stringify(amenities));
     if (editing) data.append('keepMedia', JSON.stringify(kept.map((photo) => photo._id)));
     files.forEach((file) => data.append('photos', file));
+    if (!editing && unitId) data.append('unitId', unitId);
 
     setSaving(true);
     try {
@@ -71,6 +122,27 @@ export function CreateStayModal({ stay, onClose }) {
       <ModalHeader id="stay-composer-title" title={editing ? 'Edit stay' : 'List a Quick Stay'} subtitle="Short stays for a few nights. Guests send a request; you approve or decline." onClose={saving ? undefined : onClose} />
       <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
+          {!editing && vacant.length > 0 && (
+            <div className="rounded-xl border border-line bg-surface-sunken p-3">
+              <p className="flex items-center gap-1.5 text-sm font-medium text-ink-strong"><Building2 className="h-4 w-4" aria-hidden="true" /> Start from a vacant unit <span className="font-normal text-ink-muted">(optional)</span></p>
+              <p className="mt-0.5 text-xs text-ink-muted">Rent an empty unit by the night. We fill in the title, address and photos for you to check.</p>
+              <div className="mt-2">
+                <Dropdown
+                  label="Vacant unit"
+                  value={unitId}
+                  onChange={pickUnit}
+                  placeholder="Choose a vacant unit"
+                  groups={Object.values(vacant.reduce((acc, { unit, property }) => {
+                    const key = String(property._id || property.id);
+                    acc[key] = acc[key] || { label: property.name, items: [] };
+                    acc[key].items.push({ value: String(unit._id || unit.id), label: unit.label, hint: unit.monthlyRent ? `₱${Number(unit.monthlyRent).toLocaleString()} a month now` : property.city, icon: Building2 });
+                    return acc;
+                  }, {}))}
+                />
+              </div>
+              {copyingPhotos && <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-muted"><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> Copying the unit’s photos…</p>}
+            </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span id="stay-type-label" className="text-sm font-medium text-ink-strong">Type</span>
             <Segmented label="Stay type" size="md" value={form.stayType} onChange={(stayType) => setForm((current) => ({ ...current, stayType }))} options={[{ value: 'condo', label: 'Condo' }, { value: 'hotel', label: 'Hotel' }]} />

@@ -20,6 +20,8 @@ const quickStaySchema = new Schema(
     maxGuests: { type: Number, required: true, min: 1, max: 50 },
     // 0 = studio. Null when the host leaves it out (e.g. some hotel rooms).
     bedrooms: { type: Number, min: 0, max: 20, default: null },
+    // Set when the stay was listed from one of the host's vacant units (rented nightly while empty).
+    unitId: { type: Schema.Types.ObjectId, ref: 'Unit', default: null },
     amenities: { type: [{ type: String, enum: STAY_AMENITIES }], default: [] },
     checkInTime: { type: String, default: '14:00' },
     checkOutTime: { type: String, default: '12:00' },

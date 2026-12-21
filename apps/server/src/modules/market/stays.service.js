@@ -1,4 +1,6 @@
 import QuickStay, { STAY_TYPES, STAY_AMENITIES } from '../../shared/models/quickStay.model.js';
+import Unit from '../../shared/models/unit.model.js';
+import Property from '../../shared/models/property.model.js';
 import StayBookingRequest from '../../shared/models/stayBookingRequest.model.js';
 import MarketBookmark from '../../shared/models/marketBookmark.model.js';
 import User from '../../shared/models/user.model.js';
@@ -211,8 +213,17 @@ export async function createStay(user, body, files = []) {
   const fields = readStayFields(body);
   if (!files.length) throw new MarketError('Add at least one photo.', 400);
   if (files.length > MAX_STAY_PHOTOS) throw new MarketError(`Add up to ${MAX_STAY_PHOTOS} photos.`, 400);
+  // Optionally listed from one of the host's vacant units.
+  let unitId = null;
+  if (body.unitId) {
+    const unit = await Unit.findById(assertId(body.unitId, 'unit ID')).select('property tenant status').lean();
+    const owned = unit && await Property.exists({ _id: unit.property, landlord: marketHostId(user) });
+    if (!owned) throw new MarketError('Choose one of your own units.', 400);
+    if (unit.tenant || unit.status === 'occupied') throw new MarketError('That unit has a tenant. Choose a vacant unit.', 409);
+    unitId = unit._id;
+  }
   const media = await storeListingPhotos(files, STAY_PHOTO_FOLDER);
-  const stay = await QuickStay.create({ ...fields, media, bookingMode: 'request', hostId: marketHostId(user), createdBy: idOf(user) });
+  const stay = await QuickStay.create({ ...fields, media, unitId, bookingMode: 'request', hostId: marketHostId(user), createdBy: idOf(user) });
   return getStay(user, stay._id);
 }
 

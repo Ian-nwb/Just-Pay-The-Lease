@@ -995,9 +995,6 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                   <span className="text-xs font-bold text-slate-900 dark:text-white block leading-tight">
                     {user?.name || [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'Landlord'}
                   </span>
-                  <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                    {user?.role ? user.role.charAt(0).toUpperCase() + user.role.slice(1) : 'Landlord'}
-                  </span>
                 </div>
               </button>
             </div>

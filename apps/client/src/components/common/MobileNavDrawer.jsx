@@ -6,7 +6,7 @@ export const MobileNavDrawer = ({
   isOpen,
   onClose,
   user,
-  roleTitle = 'Resident',
+  roleTitle: _roleTitle = 'Resident',
   metaInfo = '',
   items = [],
   activeKey,
@@ -70,7 +70,7 @@ export const MobileNavDrawer = ({
                 {displayName}
               </h3>
               <p className="text-xs font-mono text-indigo-600 dark:text-indigo-400 truncate">
-                {roleTitle} {metaInfo ? `• ${metaInfo}` : ''}
+                {metaInfo && metaInfo !== 'Unassigned' ? metaInfo : ''}
               </p>
             </div>
           </div>

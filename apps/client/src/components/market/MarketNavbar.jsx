@@ -43,8 +43,6 @@ function AccountMenu() {
   const ref = useRef(null);
   const user = market.user;
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.email || 'Account';
-  const roleLabel = ({ landlord: 'Landlord', tenant: 'Tenant', business: 'Company', superadmin: 'Superadmin' })[user?.role]
-    || (user?.role === 'staff' ? (user.staffType === 'technician' ? 'Technician' : 'Property manager') : user?.role);
   const hasWorkspace = user?.role !== 'superadmin';
   const workspaceLabel = { tenant: 'Resident portal', staff: 'Staff portal', business: 'Company portal' }[user?.role] || 'Dashboard';
 
@@ -63,7 +61,6 @@ function AccountMenu() {
         <Avatar size="sm" name={name} src={user?.avatarUrl} />
         <span className="hidden text-left leading-tight lg:block">
           <span className="block max-w-[10rem] truncate text-xs font-semibold text-ink-strong">{name}</span>
-          <span className="block text-xs text-ink-muted">{roleLabel}</span>
         </span>
         <ChevronDown className="hidden h-4 w-4 text-ink-muted sm:block" aria-hidden="true" />
       </button>
