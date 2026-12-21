@@ -240,6 +240,7 @@ Guides and coverage notes are in [`docs/testing/`](docs/testing/).
 
 | Topic | Where |
 | --- | --- |
+| How it works (accounts, roles, Market) | [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) |
 | Product, users and principles | [`PRODUCT.md`](PRODUCT.md) |
 | Design system | [`DESIGN.md`](DESIGN.md) |
 | Requirements and data model | [`docs/architecture/`](docs/architecture/) |

@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import User from '../models/user.model.js';
+import User, { rolesOf } from '../models/user.model.js';
 import Property from '../models/property.model.js';
 import Unit from '../models/unit.model.js';
 import Lease from '../models/lease.model.js';
@@ -40,8 +40,17 @@ async function assertConversationAccess(user, otherId, propertyId, unitId = null
   if (!mongoose.Types.ObjectId.isValid(otherId) || !mongoose.Types.ObjectId.isValid(propertyId)) throw new MessagingError('A valid participant and property are required', 400);
   const [property, other] = await Promise.all([
     Property.findById(propertyId).select('landlord status').lean(),
-    User.findById(otherId).select('role staffType landlord propertyAssignments status').lean(),
+    User.findById(otherId).select('role roles staffType landlord propertyAssignments status').lean(),
   ]);
+  if (other) {
+    // A multi-role account takes part as whatever it is in this property: its landlord, staff, or a
+    // resident (tenant). Its main role (where it lands after sign-in) doesn't matter here.
+    const roles = rolesOf(other);
+    const actsAs = property && String(property.landlord) === String(other._id) && roles.includes('landlord') ? 'landlord'
+      : roles.includes('staff') ? 'staff'
+        : roles.includes('tenant') ? 'tenant' : other.role;
+    other.role = actsAs;
+  }
   if (!property || property.status === 'inactive' || !other || other.status === 'suspended') throw new MessagingError('Participant or property is unavailable', 404);
   const allowed = new Set(await permittedPropertyIds(user));
   if (!allowed.has(String(property._id))) throw new MessagingError('You do not have access to this property conversation', 403);
@@ -146,7 +155,16 @@ export async function listContacts(user) {
       }
     }
   }
-  return [...new Map(contacts.map((contact) => [`${contact.id}:${contact.propertyId}:${contact.unitId || ''}`, contact])).values()];
+  // One row per person for building-level contacts (e.g. the landlord of several buildings a
+  // technician works in): the first building starts the chat, the row names all of them.
+  const merged = new Map();
+  for (const contact of contacts) {
+    const key = contact.unitId ? `${contact.id}:${contact.propertyId}:${contact.unitId}` : `${contact.id}:building`;
+    const existing = merged.get(key);
+    if (!existing) merged.set(key, { ...contact, propertyNames: [contact.propertyName].filter(Boolean) });
+    else if (contact.propertyName && !existing.propertyNames.includes(contact.propertyName)) existing.propertyNames.push(contact.propertyName);
+  }
+  return [...merged.values()].map(({ propertyNames, ...contact }) => ({ ...contact, propertyName: propertyNames.join(', ') || contact.propertyName }));
 }
 
 export async function createThread(user, body = {}) {

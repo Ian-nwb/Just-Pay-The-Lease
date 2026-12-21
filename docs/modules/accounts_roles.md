@@ -40,7 +40,14 @@ It also marks landlord-less tenants (Market renters) as self-registered.
 - Client: `components/common/SpaceSwitcher.jsx` (menu and header button), `context/AuthContext.jsx` (`switchRole`, `startHosting`), `pages/LoginPage.jsx`, `pages/SignUpPage.jsx`.
 - Tests: `apps/server/src/modules/auth/roles.test.js`.
 
+## Messaging with multi-role accounts
+
+Workspace messaging treats the other person as whatever they are **in that property**: its landlord, staff, or a resident of the unit. Their main role doesn't matter, so a resident whose main role is landlord can still be reached in resident chat. Building-level contacts are merged, so a landlord of several buildings shows once, with all the building names.
+
+## Demo data
+
+`npm run seed:roles` (after `migrate:roles`) makes `andrea@jptl.dev` a resident and host, and `guest@jptl.dev` a renter and company login. See [`../HOW-IT-WORKS.md`](../HOW-IT-WORKS.md).
+
 ## Known limits
 
-- Workspace messaging checks the other person's **main** role, so a resident whose main role is landlord can't be reached in resident chat yet.
 - Staff can't combine roles; use a separate email.
