@@ -1,8 +1,7 @@
-import { BrandMark } from './AppBrand';
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { PublicLink } from '../public/PublicLink';
-import { Menu, X, Sun, Moon, Store } from 'lucide-react';
+import { Building2, Menu, X, Sun, Moon, Store } from 'lucide-react';
 
 const LINKS = [
   ['features', 'How it works'],
@@ -33,7 +32,9 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
           className="flex items-center gap-2.5 rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-4"
           aria-label="JPTL home"
         >
-          <BrandMark />
+          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[var(--l-primary)] text-[var(--l-primary-ink)]">
+            <Building2 className="h-4 w-4" />
+          </span>
           <span className="font-grotesk text-lg font-semibold tracking-tight text-[var(--l-ink)]">JPTL</span>
         </button>
 
