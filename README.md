@@ -120,9 +120,13 @@ Git-ignored, local only: `database/` (database backups; they contain personal da
 
 ## Getting started
 
+**New to the project? Follow [docs/ONBOARDING.md](docs/ONBOARDING.md)**: prerequisites with links, environment files, running from the terminal or with Docker, demo data, and how we use issues, branches and commits. The short version is below.
+
 ### Prerequisites
 
-- Node.js 20 or newer (developed on Node 24)
+- Node.js 22 or newer (production runs 22)
+- Python 3.12, for the optional feed ranker in `apps/feed`
+- Or just Docker: `docker compose up` runs everything
 - A MongoDB database (local, or MongoDB Atlas)
 - Optional: a Cloudinary account (file uploads), SMTP credentials (email), VAPID keys (push notifications)
 
@@ -160,6 +164,8 @@ npm run dev --prefix apps/server      # API on http://localhost:8000
 npm run dev --prefix apps/client      # Web app on http://localhost:5173
 npm run dev --prefix apps/superadmin  # Superadmin on http://localhost:5174
 ```
+
+Or start everything with Docker: `docker compose up` (add `--profile localdb` for a local MongoDB).
 
 Both frontends proxy `/api` to the API. The reminder scheduler is off locally unless `REMINDERS_ENABLED=true`, so a local server never messages real residents.
 
@@ -240,6 +246,7 @@ Guides and coverage notes are in [`docs/testing/`](docs/testing/).
 
 | Topic | Where |
 | --- | --- |
+| Developer onboarding (setup, Docker, commits) | [`docs/ONBOARDING.md`](docs/ONBOARDING.md) |
 | How it works (accounts, roles, Market) | [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) |
 | For you feed ranker (Python) | [`apps/feed/README.md`](apps/feed/README.md) |
 | Product, users and principles | [`PRODUCT.md`](PRODUCT.md) |
