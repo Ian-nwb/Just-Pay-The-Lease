@@ -5,9 +5,13 @@ intro: How to pay rent, report repairs, sign your lease and talk to your landlor
 # Getting started
 ## Sign in for the first time
 1. Your landlord adds you, and you get an email with your sign-in details.
-1. On the JPTL home page, click **Resident sign in** and enter that email and password.
+1. On the JPTL home page, click **Sign in** and enter that email and password. Everyone uses the same sign-in page.
+1. You land on the Market. Click **My home** (or **Switch**, then **My home**) to open your home.
 1. Go to **Settings**, then **Password**, and change your password right away. Don't keep the one you were sent.
 ! Forgot your password? Click **Forgot password?** on the sign-in page. The link we email you works for 30 minutes.
+
+## Already have a JPTL account?
+- If your landlord adds you with the email you already use on JPTL, your account is linked. You keep your password, and your home appears under **My home**.
 
 # Home @home
 Your rent, open repairs, gate code, Wi-Fi, parking and your landlord's contact details.
@@ -79,3 +83,8 @@ Your rent, open repairs, gate code, Wi-Fi, parking and your landlord's contact d
 - **Maintenance Requests:** how you want repair visits handled.
 - **Privacy & Permissions:** choose if your landlord can see your phone number and emergency contact.
 - Click **Save All Preferences** when you're done.
+
+# My trips @trips
+Quick Stays you booked on the Market. Open **My trips** in the sidebar, or **Quick Stays** in the Switch menu.
+- **Upcoming**, **Waiting for host**, **Current** and **Past** show each stay with its dates, guests and total.
+- Click **Cancel request** or **Cancel booking** to cancel a stay that hasn't started. The host is told.

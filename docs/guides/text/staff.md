@@ -4,9 +4,14 @@ intro: How to do your daily work in JPTL. You only see the properties your landl
 
 # Getting started
 1. Your landlord invites you, and you get an email with a temporary password.
-1. On the JPTL home page, click **Sign in**. Use the same page as landlords, not the resident one.
+1. On the JPTL home page, click **Sign in**. Everyone uses the same sign-in page.
+1. You land on your staff dashboard. The green **Market** button opens the Market.
 1. To choose your own password, click **Forgot password?** on the sign-in page and follow the emailed link.
 ! Can't see a building you work on? Ask your landlord to add it to your access.
+
+# The Market
+- **Property managers** help run your landlord's Market: post to the Feed, list Quick Stays and parking, approve or decline booking requests, and answer renters' messages. Everything is posted under your landlord's name.
+- **Technicians** can look around the Market, but can't post, book or message there.
 
 # For property managers
 ## Dashboard @dashboard

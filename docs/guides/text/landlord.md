@@ -3,15 +3,40 @@ for: Landlords and landowners
 intro: How to list your property, find tenants, sign leases, collect rent and handle repairs in JPTL.
 
 # Getting started
-## Create your account
-1. On the JPTL home page, click **List your property**.
+## Create your account @setup
+1. On the JPTL home page, click **List your property**. Already renting on JPTL? Open your account menu, click **List your property**, then **Start setup**. You keep the same account.
 1. Enter your name, email, phone number, where your properties are, and a password of at least 8 characters with a number.
-1. Click **Continue to onboarding** and choose a plan. Starter covers 3 properties and 10 units. Professional covers 10 properties and 20 units.
-1. Add your first residents if you have them, write a welcome announcement, then finish. You can skip these and do them later.
-! Only leasing out land? Choose **Go straight to Land** during setup.
+1. Choose what you're listing: **Homes, rooms or condos**, or **Land for businesses**.
+1. **Homes:** everyone starts on the free Starter plan (3 properties, 10 units). Add at least one property; setup can't continue without one. Then add residents and a welcome announcement if you like.
+1. **Land:** add your first lot (name, address, city, area and zoning) and click **Finish and open Land**.
+! Professional (10 properties, 20 units) is turned on after payment, not during setup. Changed your mind before finishing? Click **Cancel hosting setup** and your account goes back to how it was.
 ## Sign in
-1. Click **Sign in** on the home page and enter your email and password.
-1. Forgot it? Click **Forgot password?** and we email you a reset link that works for 30 minutes.
+1. Click **Sign in** on the home page and enter your email and password. Everyone uses the same sign-in page.
+1. You land on the Market. Click **Dashboard** at the top to open your properties.
+1. Forgot your password? Click **Forgot password?** and we email you a reset link that works for 30 minutes.
+## Switch between spaces
+- If your account also rents or belongs to a company, click **Switch** at the top (or your name on the Market) and choose **Market**, **Quick Stays**, **My home**, **Hosting** or **Company**.
+
+# The Market @market
+The Market is the public page where people find stays, homes, parking and land, and read the Feed. Your listings appear there.
+## Post to the Feed
+- On the Market, open **My Listings**, click **+ New**, then **Feed post**. Add a title, photos, the place and whether it's for rent, lease or sale.
+- Renters can upvote and bookmark posts, and message you about them.
+## List a Quick Stay @liststay
+1. On the Market, open **My Listings**, click **+ New**, then **Quick Stay**.
+1. To rent an empty unit by the night, pick it under **Start from a vacant unit**. The title, address and photos are filled in for you to check.
+1. Choose condo or hotel, set the price per night, maximum guests, check-in and check-out times and amenities, then click **List stay**.
+## List a parking space
+- Click **+ New**, then **Parking space**. Set the vehicle type, whether it's covered and the monthly rate.
+## Answer Market messages
+- Messages from renters appear in the **Messages** panel on the Market. Turn on an auto-reply with the gear button.
+
+# Quick Stay guests @guests
+Open **Guests** in the sidebar, or **Quick Stays** in the Switch menu.
+- **Requests:** click **Approve** or **Decline**. The guest is told either way.
+- **Upcoming**, **Staying now** and **Past** show who is coming, who is there now and who has left.
+- The tiles show requests waiting, guests arriving this week, guests staying now and this month's bookings.
+! A condo can't be approved twice for the same nights. Hotels can take several bookings, because one listing covers several rooms.
 
 # Dashboard @dashboard
 The first page you see. It shows your monthly rent, how many units are occupied, and what needs your attention.
@@ -65,7 +90,8 @@ Everything you can advertise is here: vacant units and free land. Places that ar
 # Tenants @tenants
 ## Add a tenant
 1. Open **Tenants Directory** and click **Add Tenant**.
-1. Pick someone already in JPTL, or click **Create New** and enter their name and email.
+1. Pick someone on your list under **On your list**, or click **+ Add by email** and enter their name and email.
+1. If that email already has a JPTL account (for example, someone renting on the Market), their account is linked. They keep their password and see the home under **My home**. Otherwise a new account is created and they get an email with their sign-in.
 1. Choose the property and vacant unit, the monthly rent, and the lease start and end. Add parking or a vehicle if needed.
 1. Click **Confirm Assignment & Lease**. New residents get an email telling them how to sign in.
 ! No unit yet? Choose **Unassigned (Pre-add tenant)** and give them a unit later.
@@ -105,7 +131,7 @@ For water, electricity or other bills that several units share.
 
 # Repairs @tickets
 1. Open **Maintenance** to see every request, with photos and how the resident wants the visit handled.
-1. Choose a technician under **Assign technician**.
+1. Choose who does the job under **Assign to…**: a technician on that property, or **Me** to take it yourself.
 1. Change the status to **In Progress** or **Resolved**. The resident is told.
 1. Click **New Ticket** to log a repair yourself.
 

@@ -4,9 +4,10 @@ intro: How to see your leases, pay your bills and sign documents in the JPTL com
 
 # Getting started
 1. The landowner invites you, and you get an email telling you how to sign in.
-1. On the JPTL home page, click **Sign in** and enter your email and password.
+1. On the JPTL home page, click **Sign in** and enter your email and password. Everyone uses the same sign-in page.
+1. If you already had a JPTL account with that email, the company is added to it. Click **Switch**, then **Company**, to open the company portal.
 1. Open **Account** and change your password.
-! Looking for a site first? See the guide called "Finding a home or land". You don't need an account to ask about land.
+! Looking for a site first? See the guide called "Finding a place". You don't need an account to look around the Market.
 
 # Your bills @bills
 Bills appear here 14 days before they're due. The top of the page shows what you owe and what's overdue.

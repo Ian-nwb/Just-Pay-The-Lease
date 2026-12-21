@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Building2, Check, LandPlot, Loader2 } from 'lucide-react';
-import { AuthBrandBar } from '../common/AuthBrandBar';
+import { ArrowLeft, ArrowRight, Building2, Check, LandPlot, Loader2, Moon, Sun } from 'lucide-react';
+import { AppBrand } from '../common/AppBrand';
 import { landApi } from '../../services/api';
 import { ZONING } from '../land/landFormat';
 
@@ -104,7 +104,15 @@ export function HostingStart({ theme, onToggleTheme, onNavigate, onChooseHomes, 
   return (
     <div className="min-h-screen bg-app text-ink">
       <div className="mx-auto flex max-w-4xl flex-col px-5 py-6 sm:px-8">
-        <AuthBrandBar theme={theme} onToggleTheme={onToggleTheme} onNavigate={onNavigate} />
+        {/* The light-page header (the sign-in brand bar is styled for a dark panel). */}
+        <div className="flex items-center justify-between">
+          <button type="button" onClick={() => onNavigate('/market')} className="rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4" aria-label="JPTL Market">
+            <AppBrand label="Host setup" />
+          </button>
+          <button type="button" onClick={onToggleTheme} className="btn btn-ghost btn-icon btn-sm" aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
+            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+        </div>
 
         <main className="py-10 sm:py-16">
           {view === 'choose' ? (

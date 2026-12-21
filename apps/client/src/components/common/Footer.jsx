@@ -10,7 +10,7 @@ const COLUMNS = [
   ['Land', [['/land', 'Find land'], ['/register', 'List your land'], ['/login', 'Company sign in']]],
   ['JPTL', [['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Service'], [`mailto:${CONTACT_EMAIL}`, 'Contact us']]],
 ];
-const GUIDES = [['finding-a-place', 'Finding a home or land'], ['landlord', 'For landlords'], ['resident', 'For residents'], ['staff', 'For staff'], ['company', 'For companies']];
+const GUIDES = [['finding-a-place', 'Finding a place'], ['landlord', 'For landlords'], ['resident', 'For residents'], ['staff', 'For staff'], ['company', 'For companies']];
 const linkClass = 'text-[var(--l-muted)] hover:text-[var(--l-ink)] hover:underline';
 
 export const Footer = ({ onNavigate = () => {} }) => (
