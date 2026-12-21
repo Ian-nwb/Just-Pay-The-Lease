@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
-import User from '../../shared/models/user.model.js';
+import User, { COMBINABLE_ROLES, rolesOf } from '../../shared/models/user.model.js';
 import { recordLoginSession } from '../../shared/services/sessionMonitor.service.js';
 import { getMaintenanceState } from '../../shared/services/systemState.service.js';
 import { sendPasswordResetEmail } from '../../shared/services/email.service.js';
@@ -76,7 +76,8 @@ function signToken(payload, expiresIn = process.env.JWT_EXPIRES_IN || '1d') {
   return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn });
 }
 
-function sanitizeUser(user) {
+/** The account as the client sees it. `role` is the active role; `roles` lists every role it has. */
+function sanitizeUser(user, activeRole = user.role) {
   return {
     id: user._id,
     firstName: user.firstName,
@@ -93,7 +94,9 @@ function sanitizeUser(user) {
       relationship: user.emergencyContact?.relationship || '',
       phone: user.emergencyContact?.phone || '',
     } : undefined,
-    role: user.role,
+    role: rolesOf(user).includes(activeRole) ? activeRole : user.role,
+    roles: rolesOf(user),
+    mainRole: user.role,
     landlordId: user.role === 'staff' ? user.landlord : undefined,
     staffType: user.role === 'staff' ? (user.staffType || 'property_manager') : undefined,
     propertyAssignments: user.role === 'staff' ? (user.propertyAssignments || []) : undefined,
@@ -190,6 +193,7 @@ async function signupLandlord({ firstName, middleName, lastName, email, phone, p
     timezone,
     password: password,
     role: 'landlord',
+    selfRegistered: true,
   });
 
   return sanitizeUser(user);
@@ -221,6 +225,7 @@ async function signupTenant({ firstName, middleName, lastName, email, phone, pas
     role: 'tenant',
     landlord: null,
     tenantApprovalStatus: 'not_required',
+    selfRegistered: true,
   });
 
   return sanitizeUser(user);
@@ -261,10 +266,12 @@ async function login({ email, password, portal, client, ip = '', userAgent = '' 
   if (portal && !['landlord', 'tenant'].includes(portal)) {
     throw new AuthError('Invalid sign-in portal.', 400);
   }
-  if (portal === 'landlord' && user.role === 'tenant') {
+  // Optional portal (the mobile app sends 'tenant'): the account must hold a matching role.
+  const roles = rolesOf(user);
+  if (portal === 'landlord' && roles.every((r) => r === 'tenant')) {
     throw new AuthError('Invalid email or password', 401);
   }
-  if (portal === 'tenant' && user.role !== 'tenant') {
+  if (portal === 'tenant' && !roles.includes('tenant')) {
     throw new AuthError('Invalid email or password', 401);
   }
 
@@ -274,16 +281,18 @@ async function login({ email, password, portal, client, ip = '', userAgent = '' 
     return { twoFactorRequired: true, challengeToken, method };
   }
 
-  return issueSession(user, { client, ip, userAgent });
+  return issueSession(user, { client, ip, userAgent, role: portal === 'tenant' ? 'tenant' : undefined });
 }
 
-function issueSession(user, { client, ip = '', userAgent = '' } = {}) {
+function issueSession(user, { client, role, ip = '', userAgent = '' } = {}) {
+  // The session starts in `role` when the account holds it, otherwise in its main role.
+  const active = role && rolesOf(user).includes(role) ? role : user.role;
   // Residents on the mobile app stay signed in for longer; every other login keeps JWT_EXPIRES_IN.
-  const isMobileResident = client === 'mobile' && user.role === 'tenant';
+  const isMobileResident = client === 'mobile' && active === 'tenant';
   const token = signToken(
     {
       id: user._id.toString(),
-      role: user.role,
+      role: active,
       ...(user.role === 'staff' ? { landlord: user.landlord?.toString() } : {}),
       ...(isMobileResident ? { client: 'mobile' } : {}),
     },
@@ -294,12 +303,12 @@ function issueSession(user, { client, ip = '', userAgent = '' } = {}) {
   recordLoginSession({
     userId: user._id,
     email: user.email,
-    role: user.role,
+    role: active,
     ip,
     userAgent,
   }).catch((err) => console.error('Failed to log login session:', err));
 
-  return { user: sanitizeUser(user), token };
+  return { user: sanitizeUser(user, active), token };
 }
 
 /** Second step of sign-in when two-factor authentication is on. */
@@ -391,10 +400,30 @@ async function changePasswordService(userId, currentPassword, newPassword) {
   return { message: 'Password updated successfully' };
 }
 
-async function getUserById(id) {
+async function getUserById(id, activeRole) {
   const user = await User.findById(id);
   if (!user) return null;
-  return sanitizeUser(user);
+  return sanitizeUser(user, activeRole);
+}
+
+/** Moves the session to another role the account holds (the "Switch to…" menu). */
+async function switchRole(userId, role, meta = {}) {
+  const user = await User.findById(userId);
+  if (!user || user.status !== 'active') throw new AuthError('Authentication failed.', 401);
+  if (!rolesOf(user).includes(role)) throw new AuthError('This account doesn’t have that role.', 403);
+  return issueSession(user, { ...meta, role });
+}
+
+/** "List your property" from a signed-in account: adds hosting (landlord) and switches to it. */
+async function startHosting(userId, meta = {}) {
+  const user = await User.findById(userId);
+  if (!user || user.status !== 'active') throw new AuthError('Authentication failed.', 401);
+  if (!rolesOf(user).every((r) => COMBINABLE_ROLES.includes(r))) throw new AuthError('Staff and admin accounts can’t host. Sign up with a separate email.', 403);
+  if (!rolesOf(user).includes('landlord')) {
+    user.roles = [...rolesOf(user), 'landlord'];
+    await user.save();
+  }
+  return issueSession(user, { ...meta, role: 'landlord' });
 }
 
 /**
@@ -457,7 +486,7 @@ async function resetPassword({ token, newPassword }) {
 /**
  * Update Profile — updates basic profile info and optionally password
  */
-async function updateProfileService(userId, { firstName, middleName, lastName, name, phone, company, officePhone, currentPassword, newPassword, preferences, emergencyContact }) {
+async function updateProfileService(userId, { firstName, middleName, lastName, name, phone, company, officePhone, currentPassword, newPassword, preferences, emergencyContact }, activeRole) {
   const user = await User.findById(userId).select('+password');
   if (!user) {
     throw new AuthError('User not found', 404);
@@ -522,13 +551,13 @@ if (phone !== undefined && phone !== null) {
   }
 
   await user.save();
-  return sanitizeUser(user);
+  return sanitizeUser(user, activeRole);
 }
 
 /**
  * Upload and update user avatar photo via Cloudinary
  */
-async function updateAvatarService(userId, fileBuffer, originalName) {
+async function updateAvatarService(userId, fileBuffer, originalName, activeRole) {
   const user = await User.findById(userId);
   if (!user) {
     throw new AuthError('User not found', 404);
@@ -540,14 +569,14 @@ async function updateAvatarService(userId, fileBuffer, originalName) {
 
   return {
     avatarUrl: user.avatarUrl,
-    user: sanitizeUser(user),
+    user: sanitizeUser(user, activeRole),
   };
 }
 
 /**
  * Remove user avatar photo
  */
-async function removeAvatarService(userId) {
+async function removeAvatarService(userId, activeRole) {
   const user = await User.findById(userId);
   if (!user) {
     throw new AuthError('User not found', 404);
@@ -558,8 +587,8 @@ async function removeAvatarService(userId) {
 
   return {
     avatarUrl: '',
-    user: sanitizeUser(user),
+    user: sanitizeUser(user, activeRole),
   };
 }
 
-export { signupLandlord, signupTenant, login, loginSuperadmin, completeTwoFactorLogin, resendTwoFactorCode, getUserById, changePasswordService, forgotPassword, resetPassword, updateProfileService, updateAvatarService, removeAvatarService, AuthError };
+export { signupLandlord, signupTenant, switchRole, startHosting, login, loginSuperadmin, completeTwoFactorLogin, resendTwoFactorCode, getUserById, changePasswordService, forgotPassword, resetPassword, updateProfileService, updateAvatarService, removeAvatarService, AuthError };

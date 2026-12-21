@@ -32,7 +32,7 @@ export async function createAnnouncement(authorId, data, options = {}) {
 
   // Dispatch in-app notifications and push notifications to all tenants under this landlord
   try {
-    const tenantQuery = { landlord: authorId, role: 'tenant' };
+    const tenantQuery = { landlord: authorId, roles: 'tenant' };
     if (propertyId) {
       const profiles = await TenantProfile.find({ property: propertyId }).select('user').lean();
       tenantQuery._id = { $in: profiles.map((profile) => profile.user) };

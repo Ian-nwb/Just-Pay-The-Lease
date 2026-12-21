@@ -5,6 +5,9 @@ import crypto from 'crypto';
 const { Schema } = mongoose;
 
 const USER_ROLES = ['tenant', 'landlord', 'staff', 'business', 'superadmin'];
+// Roles one account can combine (renting, living somewhere, hosting, a company). Staff and
+// superadmin accounts stay single-role and invite-only.
+const COMBINABLE_ROLES = ['tenant', 'landlord', 'business'];
 
 const userSchema = new Schema(
   {
@@ -38,7 +41,13 @@ const userSchema = new Schema(
       phone: { type: String, trim: true, maxlength: 30, default: '' },
     },
     password: { type: String, required: true, select: false },
+    // The main role: where the account lands after signing in. `roles` holds every role it has
+    // (always including this one); the session token says which one is active right now.
     role: { type: String, enum: USER_ROLES, default: 'landlord' },
+    roles: { type: [{ type: String, enum: USER_ROLES }], default: undefined },
+    // Created by the person themselves (sign-up), not by a landlord: removing them as a resident
+    // only unlinks the account, it is never deleted.
+    selfRegistered: { type: Boolean, default: false },
     plan: { type: String, enum: ['starter', 'pro', 'enterprise'], default: 'starter' },
     documentExpirationReminderDays: { type: Number, enum: [15, 30, 60], default: 30 },
     onboardingCompleted: { type: Boolean, default: false },
@@ -57,6 +66,14 @@ const userSchema = new Schema(
 );
 
 userSchema.index({ landlord: 1, role: 1 });
+userSchema.index({ landlord: 1, roles: 1 });
+
+// Keep `roles` complete: it always contains the main role (also covers insertMany, which validates).
+userSchema.pre('validate', function () {
+  const roles = new Set(this.roles || []);
+  roles.add(this.role);
+  this.roles = [...roles];
+});
 
 // Hash password automatically before saving (no 'next' parameter in async hooks)
 userSchema.pre('save', async function () {
@@ -87,5 +104,8 @@ userSchema.methods.createPasswordResetToken = function () {
 
 const User = mongoose.model('User', userSchema);
 
-export { User, USER_ROLES };
+/** Every role an account has, for documents saved before `roles` existed too. */
+const rolesOf = (user) => (user?.roles?.length ? [...new Set([user.role, ...user.roles].filter(Boolean))] : [user?.role].filter(Boolean));
+
+export { User, USER_ROLES, COMBINABLE_ROLES, rolesOf };
 export default User;

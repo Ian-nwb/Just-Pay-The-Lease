@@ -3,6 +3,7 @@ import { Bell, LogOut, Moon, Sun } from 'lucide-react';
 import { HelpLink } from '../components/common/HelpLink';
 import { AppBrand } from '../components/common/AppBrand';
 import { MarketToggleButton } from '../components/common/MarketToggleButton';
+import { SpaceSwitcher } from '../components/common/SpaceSwitcher';
 import { RightNotificationSidebar } from '../components/dashboard/RightNotificationSidebar';
 import { BillBadge, BillSheet, PaidFields } from '../components/land/BillSheet';
 import { Field, FormFooter, LandDialog, useLandForm } from '../components/land/LandDialog';
@@ -154,6 +155,7 @@ export const CompanyPortalPage = ({ onNavigate = () => {} }) => {
             <HelpLink guide="company" compact className="btn btn-ghost btn-sm" />
             <button type="button" onClick={() => setShowNotifications(true)} aria-label="Notifications" className="btn btn-ghost btn-icon"><Bell className="h-4 w-4" /></button>
             <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Use light mode' : 'Use dark mode'} className="btn btn-ghost btn-icon">{theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
+            <SpaceSwitcher onNavigate={onNavigate} />
             <MarketToggleButton to="market" onNavigate={onNavigate} />
             <button type="button" onClick={signOut} aria-label="Sign out" className="btn btn-secondary btn-sm"><LogOut className="h-3.5 w-3.5" /><span className="hidden sm:inline">Sign out</span></button>
           </div>

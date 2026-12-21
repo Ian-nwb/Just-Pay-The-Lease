@@ -48,7 +48,8 @@ export function MarketPage({ onNavigate = () => {} }) {
   const isHost = isAuthenticated && canHostOnMarket(user);
   const isPropertyManager = isHost && role === 'staff';
   const isTenant = role === 'tenant';
-  const viewerKey = isAuthenticated ? String(user?.id || user?._id || 'member') : 'guest';
+  // Reloads everything when the account or its active role changes (switching renter ↔ host).
+  const viewerKey = isAuthenticated ? `${user?.id || user?._id || 'member'}:${user?.role}` : 'guest';
 
   useEffect(() => {
     const previous = document.title;

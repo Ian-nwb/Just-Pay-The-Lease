@@ -84,7 +84,7 @@ async function getOnboardingStatus(landlordId) {
   const propertyIds = properties.map((p) => p._id);
 
   const unitsCount = await Unit.countDocuments({ property: { $in: propertyIds } });
-  const tenantsCount = await User.countDocuments({ landlord: landlordId, role: 'tenant' });
+  const tenantsCount = await User.countDocuments({ landlord: landlordId, roles: 'tenant' });
   const hasAnnouncement = (await Announcement.countDocuments({ author: landlordId })) > 0;
 
   return {

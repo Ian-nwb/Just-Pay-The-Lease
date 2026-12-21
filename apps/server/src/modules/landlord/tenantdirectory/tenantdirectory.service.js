@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import User from '../../../shared/models/user.model.js';
+import User, { COMBINABLE_ROLES, rolesOf } from '../../../shared/models/user.model.js';
 import TenantProfile from '../../../shared/models/tenantProfile.model.js';
 import Unit from '../../../shared/models/unit.model.js';
 import Property from '../../../shared/models/property.model.js';
@@ -83,7 +83,7 @@ async function getTenantDirectory(landlordId, query = {}, context = {}) {
   // 2. Find all tenant users registered under this landlord
   const tenantUsers = context.tenants || (await User.find({
     landlord: landlordId,
-    role: 'tenant',
+    roles: 'tenant',
   }).select('firstName middleName lastName email phone status tenantApprovalStatus approvalRequestedBy createdAt preferences emergencyContact').lean());
 
   if (tenantUsers.length === 0) {
@@ -232,7 +232,7 @@ async function getTenantDetails(landlordId, tenantId) {
   const tenantUser = await User.findOne({
     _id: tenantId,
     landlord: landlordId,
-    role: 'tenant',
+    roles: 'tenant',
   }).select('firstName middleName lastName email phone status createdAt preferences emergencyContact').lean();
 
   if (!tenantUser) throw new TenantDirectoryError('Tenant not found or unauthorized', 404);
@@ -321,9 +321,20 @@ async function createTenant(landlordId, data, ipAddress = '', options = {}) {
   }
 
   const normalizedEmail = email.trim().toLowerCase();
+  // An existing JPTL account (e.g. someone who signed up on the Market, or a host) is linked as
+  // this landlord's resident instead of failing: it gains the tenant role. Not for staff or admin
+  // accounts, someone already living with another landlord, or staff-submitted requests (those
+  // suspend the account until approval, which an existing account must not be put through).
   const existingUser = await User.findOne({ email: normalizedEmail });
   if (existingUser) {
-    throw new TenantDirectoryError('A user with this email address already exists', 409);
+    const roles = rolesOf(existingUser);
+    const livesElsewhere = roles.includes('tenant') && existingUser.landlord && String(existingUser.landlord) !== String(landlordId);
+    if (options.approvalRequestedBy || existingUser.status !== 'active' || !roles.every((r) => COMBINABLE_ROLES.includes(r)) || livesElsewhere) {
+      throw new TenantDirectoryError('A user with this email address already exists', 409);
+    }
+    if (roles.includes('tenant') && String(existingUser.landlord || '') === String(landlordId)) {
+      throw new TenantDirectoryError('This person is already one of your residents.', 409);
+    }
   }
 
   const generatedPassword = tempPassword || generateTemporaryPassword();
@@ -338,8 +349,15 @@ async function createTenant(landlordId, data, ipAddress = '', options = {}) {
     if (!await Property.exists({ _id: requestedUnit.property, landlord: landlordId, status: { $ne: 'inactive' } })) throw new TenantDirectoryError('The unit property is inactive or unavailable.', 409);
   }
 
-  // Create user
-  const tenantUser = await User.create({
+  // Link the existing account, or create a new one
+  const linkedExisting = Boolean(existingUser);
+  if (existingUser) {
+    existingUser.roles = [...new Set([...rolesOf(existingUser), 'tenant'])];
+    existingUser.landlord = landlordId;
+    existingUser.tenantApprovalStatus = 'not_required';
+    await existingUser.save();
+  }
+  const tenantUser = existingUser || await User.create({
     firstName: firstName.trim(),
     middleName: middleName.trim(),
     lastName: lastName.trim(),
@@ -423,6 +441,9 @@ async function createTenant(landlordId, data, ipAddress = '', options = {}) {
   // Keep credentials private until a landlord approves a Property Manager request.
   if (options.approvalRequestedBy) {
     await createNotification({ userId: landlordId, title: 'Tenant request needs approval', body: `${fullName} was submitted for ${assignedProperty?.name || 'a property'}.`, type: 'system' });
+  } else if (linkedExisting) {
+    // They already have a password: tell them in the app instead of emailing a temporary one.
+    await createNotification({ userId: tenantUser._id, title: 'You were added as a resident', body: `${assignedProperty?.name || 'Your landlord'} added you as a resident. Switch to "My home" from your account menu.`, type: 'system' });
   } else try {
     const landlordUser = await User.findById(landlordId).select('firstName lastName').lean();
     const landlordName = landlordUser
@@ -464,13 +485,14 @@ async function createTenant(landlordId, data, ipAddress = '', options = {}) {
     status: profile.status,
     approvalStatus: tenantUser.tenantApprovalStatus,
     createdAt: tenantUser.createdAt,
-    ...(!options.approvalRequestedBy ? { temporaryPassword: generatedPassword } : {}),
+    linkedExistingAccount: linkedExisting,
+    ...(!options.approvalRequestedBy && !linkedExisting ? { temporaryPassword: generatedPassword } : {}),
   };
 }
 
 async function reviewTenantApproval(landlordId, tenantId, decision, reviewerId, ipAddress = '') {
   if (!['approve', 'reject'].includes(decision)) throw new TenantDirectoryError('Choose approve or reject.', 400);
-  const tenantUser = await User.findOne({ _id: tenantId, landlord: landlordId, role: 'tenant', tenantApprovalStatus: 'pending' });
+  const tenantUser = await User.findOne({ _id: tenantId, landlord: landlordId, roles: 'tenant', tenantApprovalStatus: 'pending' });
   if (!tenantUser) throw new TenantDirectoryError('Pending tenant request not found.', 404);
   const profile = await TenantProfile.findOne({ user: tenantId }).populate('property', 'name').lean();
   if (!profile) throw new TenantDirectoryError('Tenant request profile not found.', 404);
@@ -563,7 +585,7 @@ async function updateTenant(landlordId, tenantId, data, ipAddress = '') {
     tenantUser = await User.findOne({
       _id: tenantId,
       landlord: landlordId,
-      role: 'tenant',
+      roles: 'tenant',
     });
   }
 
@@ -572,7 +594,7 @@ async function updateTenant(landlordId, tenantId, data, ipAddress = '') {
     tenantUser = await User.findOne({
       email: email.trim().toLowerCase(),
       landlord: landlordId,
-      role: 'tenant',
+      roles: 'tenant',
     });
   }
 
@@ -784,7 +806,7 @@ async function deleteTenant(landlordId, tenantId, ipAddress = '') {
   const tenantUser = await User.findOne({
     _id: tenantId,
     landlord: landlordId,
-    role: 'tenant',
+    roles: 'tenant',
   });
 
   if (!tenantUser) throw new TenantDirectoryError('Tenant not found or unauthorized', 404);
@@ -801,7 +823,17 @@ async function deleteTenant(landlordId, tenantId, ipAddress = '') {
   }
 
   await TenantProfile.deleteOne({ user: tenantId });
-  await User.deleteOne({ _id: tenantId });
+  // A multi-role account (e.g. also a host or Market renter elsewhere) only loses the resident
+  // link; a resident-only account is deleted as before.
+  if (tenantUser.selfRegistered) {
+    // Their own account (Market sign-up or a host): keep it, as a renter, just not this landlord's resident.
+    await User.updateOne({ _id: tenantId }, { $set: { landlord: null, tenantApprovalStatus: 'not_required' } });
+  } else if (rolesOf(tenantUser).some((role) => role !== 'tenant')) {
+    const remaining = rolesOf(tenantUser).filter((role) => role !== 'tenant');
+    await User.updateOne({ _id: tenantId }, { $set: { roles: remaining, role: tenantUser.role === 'tenant' ? remaining[0] : tenantUser.role, landlord: null } });
+  } else {
+    await User.deleteOne({ _id: tenantId });
+  }
 
   await logAction({
     actorId: landlordId,

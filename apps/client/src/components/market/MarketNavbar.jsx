@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Hotel, LayoutDashboard, LogOut, Moon, Newspaper, Sun } from 'lucide-react';
 import { AppBrand } from '../common/AppBrand';
 import { MarketToggleButton } from '../common/MarketToggleButton';
+import { SpaceList } from '../common/SpaceSwitcher';
 import { Avatar } from './MarketUI';
 import { useMarket } from './MarketContext';
 import { dashboardFor } from '../../utils/roles';
@@ -67,16 +68,18 @@ function AccountMenu() {
         <ChevronDown className="hidden h-4 w-4 text-ink-muted sm:block" aria-hidden="true" />
       </button>
       {open && (
-        <div role="menu" className="card-pop absolute right-0 top-12 z-50 w-60 py-1">
+        <div role="menu" className="card-pop absolute right-0 top-12 z-50 w-72 py-1">
           <div className="border-b border-line px-3.5 py-2.5">
             <p className="truncate text-sm font-semibold text-ink-strong">{name}</p>
             <p className="truncate text-xs text-ink-muted">{user?.email}</p>
           </div>
-          {hasWorkspace && (
+          {hasWorkspace && user?.role !== 'staff' && <SpaceList onNavigate={market.navigate} onDone={() => setOpen(false)} />}
+          {user?.role === 'staff' && (
             <button type="button" role="menuitem" onClick={() => { setOpen(false); market.navigate(dashboardFor(user?.role)); }} className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-ink hover:bg-surface-hover">
               <LayoutDashboard className="h-4 w-4" aria-hidden="true" /> {workspaceLabel}
             </button>
           )}
+          <div className="my-1 border-t border-line" />
           <button type="button" role="menuitem" onClick={() => { setOpen(false); market.signOut(); }} className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-ink hover:bg-surface-hover">
             <LogOut className="h-4 w-4" aria-hidden="true" /> Sign out
           </button>

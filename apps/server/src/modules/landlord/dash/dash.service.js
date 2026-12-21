@@ -45,7 +45,7 @@ async function getLandlordDashboard(landlordId, context = {}) {
           .lean(),
     context.tenants
       ? Promise.resolve(context.tenants)
-      : User.find({ landlord: landlordId, role: 'tenant' })
+      : User.find({ landlord: landlordId, roles: 'tenant' })
           .select('firstName middleName lastName email createdAt status')
           .lean(),
     Announcement.findOne(context.propertyIds
@@ -203,7 +203,7 @@ async function getLandlordKpi(landlordId) {
   const unitIds = units.map((u) => u._id);
 
   const [tenantCount, ticketCount, overdueCount] = await Promise.all([
-    User.countDocuments({ landlord: landlordId, role: 'tenant' }),
+    User.countDocuments({ landlord: landlordId, roles: 'tenant' }),
     Ticket.countDocuments({ unit: { $in: unitIds }, status: { $nin: ['resolved', 'cancelled'] } }),
     Payment.countDocuments({ unit: { $in: unitIds }, status: 'overdue' }),
   ]);

@@ -72,6 +72,22 @@ export const AuthProvider = ({ children }) => {
     return authApi.signup(data);
   };
 
+  /** Switch the active role (renter/resident, host, company) without signing out. */
+  const switchRole = async (role) => {
+    const res = await authApi.switchRole(role);
+    setUser(res.user);
+    setToken(res.token);
+    return res.user;
+  };
+
+  /** "List your property": adds hosting to this account and switches to it. */
+  const startHosting = async () => {
+    const res = await authApi.startHosting();
+    setUser(res.user);
+    setToken(res.token);
+    return res.user;
+  };
+
   const logout = async () => {
     await authApi.logout();
     setUser(null);
@@ -95,6 +111,8 @@ export const AuthProvider = ({ children }) => {
     login,
     completeTwoFactor,
     signup,
+    switchRole,
+    startHosting,
     logout,
     updateUser,
   };

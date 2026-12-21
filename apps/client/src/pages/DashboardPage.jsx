@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Building2, UserPlus, Users, Search, Home, LogOut, ArrowUpRight, Sun, Moon, Megaphone, Wrench, DollarSign, X, Bell, ArrowRight, CheckCircle2, Clock, Trash2, Layers, MapPin, Key, Camera, Eye } from 'lucide-react';
 import { MarketToggleButton } from '../components/common/MarketToggleButton';
+import { SpaceSwitcher } from '../components/common/SpaceSwitcher';
 import { MARKET_HOST_ROLES } from '../utils/roles';
 import { PropertyDetailsModal } from '../components/dashboard/PropertyDetailsModal';
 import { LandTab } from '../components/land/LandTab';
@@ -966,6 +967,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
               </button>
 
               {/* Green Market button, next to the profile control */}
+              <SpaceSwitcher onNavigate={onNavigate} />
               {MARKET_HOST_ROLES.includes(user?.role) && <MarketToggleButton to="market" onNavigate={onNavigate} />}
 
               {/* User Avatar + Name (opens MobileNavDrawer on mobile) */}

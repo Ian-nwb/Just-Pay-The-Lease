@@ -168,6 +168,10 @@ router.post('/logout', authController.logout);
  */
 router.get('/me', requireAuth, authController.getMe);
 
+// Multi-role accounts: switch the active role, or add hosting ("List your property") to this account.
+router.post('/switch-role', requireAuth, authController.switchRole);
+router.post('/start-hosting', requireAuth, authController.startHosting);
+
 /**
  * @swagger
  * /api/auth/change-password:

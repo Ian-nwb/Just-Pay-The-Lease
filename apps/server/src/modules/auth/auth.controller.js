@@ -42,6 +42,28 @@ async function signupTenant(req, res) {
   }
 }
 
+/** POST /auth/switch-role { role }: a new session in another role the account holds. */
+async function switchRole(req, res) {
+  try {
+    const { ip, userAgent } = getClientDetails(req);
+    const { user, token } = await authService.switchRole(req.user.id || req.user._id, req.body?.role, { ip, userAgent, client: req.user.client });
+    return res.status(200).json({ success: true, user, token });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({ success: false, message: err.message });
+  }
+}
+
+/** POST /auth/start-hosting: adds the landlord role to this account and switches to it. */
+async function startHosting(req, res) {
+  try {
+    const { ip, userAgent } = getClientDetails(req);
+    const { user, token } = await authService.startHosting(req.user.id || req.user._id, { ip, userAgent });
+    return res.status(200).json({ success: true, user, token });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({ success: false, message: err.message });
+  }
+}
+
 async function login(req, res) {
   try {
     const { ip, userAgent } = getClientDetails(req);
@@ -78,7 +100,7 @@ async function loginSuperadmin(req, res) {
 async function getMe(req, res) {
   try {
     const userId = req.user?.id || req.user?._id;
-    const user = await authService.getUserById(userId);
+    const user = await authService.getUserById(userId, req.user?.role);
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
@@ -164,7 +186,7 @@ async function resetPassword(req, res) {
 async function updateProfile(req, res) {
   try {
     const userId = req.user?.id || req.user?._id;
-    const updatedUser = await authService.updateProfileService(userId, req.body);
+    const updatedUser = await authService.updateProfileService(userId, req.body, req.user?.role);
     return res.status(200).json({
       success: true,
       message: 'Profile updated successfully',
@@ -190,11 +212,7 @@ async function uploadAvatar(req, res) {
       return res.status(400).json({ success: false, message: 'Image size exceeds maximum limit of 4MB' });
     }
 
-    const result = await authService.updateAvatarService(
-      userId,
-      req.file.buffer,
-      req.file.originalname
-    );
+    const result = await authService.updateAvatarService(userId, req.file.buffer, req.file.originalname, req.user?.role);
 
     return res.status(200).json({
       success: true,
@@ -212,7 +230,7 @@ async function uploadAvatar(req, res) {
 async function removeAvatar(req, res) {
   try {
     const userId = req.user?.id || req.user?._id;
-    const result = await authService.removeAvatarService(userId);
+    const result = await authService.removeAvatarService(userId, req.user?.role);
     return res.status(200).json({
       success: true,
       message: 'Avatar removed successfully',
@@ -257,4 +275,4 @@ async function resendTwoFactorCode(req, res) {
 }
 
 export { verifyTwoFactorLogin, twoFactorStatus, twoFactorSetup, twoFactorEnable, twoFactorDisable, twoFactorEmailSetup, twoFactorEmailEnable, twoFactorEmailDisableCode, resendTwoFactorCode };
-export { signupLandlord, signupTenant, login, loginSuperadmin, getMe, logout, changePassword, forgotPassword, resetPassword, updateProfile, uploadAvatar, removeAvatar };
+export { signupLandlord, signupTenant, switchRole, startHosting, login, loginSuperadmin, getMe, logout, changePassword, forgotPassword, resetPassword, updateProfile, uploadAvatar, removeAvatar };

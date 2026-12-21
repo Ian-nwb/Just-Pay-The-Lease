@@ -101,7 +101,7 @@ export async function incomeSummary(landlordId, query = {}) {
 
 export async function tenantRows(landlordId, query = {}) {
   const sc = await scope(landlordId, query);
-  const tenants = await User.find({ landlord: landlordId, role: 'tenant' }).select('firstName lastName email phone status preferences').lean();
+  const tenants = await User.find({ landlord: landlordId, roles: 'tenant' }).select('firstName lastName email phone status preferences').lean();
   const profiles = new Map((await TenantProfile.find({ user: { $in: tenants.map((t) => t._id) } }).lean()).map((p) => [String(p.user), p]));
   return tenants
     .map((t) => ({ t, p: profiles.get(String(t._id)) }))

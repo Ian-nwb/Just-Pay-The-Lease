@@ -235,6 +235,20 @@ export const authApi = {
   /** Self-service tenant account (Market). Sign in with login() afterwards. */
   signupTenant: (data) => api.post('/auth/signup/tenant', data),
 
+  /** Multi-role accounts: a new session in another role, or add hosting to this account. */
+  switchRole: async (role) => {
+    const res = await api.post('/auth/switch-role', { role });
+    if (res.token) tokenStorage.setToken(res.token);
+    if (res.user) tokenStorage.setUser(res.user);
+    return res;
+  },
+  startHosting: async () => {
+    const res = await api.post('/auth/start-hosting');
+    if (res.token) tokenStorage.setToken(res.token);
+    if (res.user) tokenStorage.setUser(res.user);
+    return res;
+  },
+
   getMe: async () => {
     const res = await api.get('/auth/me');
     const user = res.user || res.data?.user || res.data;

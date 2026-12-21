@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import User from '../models/user.model.js';
+import User, { rolesOf } from '../models/user.model.js';
 
 async function requireAuth(req, res, next) {
   const bearerToken = req.headers.authorization?.startsWith('Bearer ')
@@ -22,7 +22,7 @@ async function requireAuth(req, res, next) {
 
   try {
     const accountId = decoded.id || decoded._id;
-    const account = await User.findById(accountId).select('status role landlord staffType propertyAssignments +passwordChangedAt').lean();
+    const account = await User.findById(accountId).select('status role roles landlord staffType propertyAssignments +passwordChangedAt').lean();
     if (!account || account.status !== 'active') {
       return res.status(401).json({ success: false, message: 'Authentication failed.' });
     }
@@ -30,9 +30,11 @@ async function requireAuth(req, res, next) {
     if (decoded.client === 'mobile' && account.passwordChangedAt && decoded.iat < Math.floor(account.passwordChangedAt.getTime() / 1000)) {
       return res.status(401).json({ success: false, message: 'Your password was changed. Please sign in again.' });
     }
-    // Use current database role and staff scope so deactivation and role changes
-    // take effect for already-issued JWTs as well as future logins.
-    decoded.role = account.role;
+    // The token names the active role (an account can be renter, resident, host and company).
+    // It must still be one the account holds; otherwise fall back to its main role. Staff scope
+    // comes from the database so deactivation and role changes apply to issued tokens too.
+    decoded.roles = rolesOf(account);
+    decoded.role = decoded.roles.includes(decoded.role) ? decoded.role : account.role;
     if (account.role === 'staff') {
       if (!account.landlord) return res.status(401).json({ success: false, message: 'Staff account has no active landlord assignment.' });
       decoded.landlord = account.landlord.toString();
@@ -66,9 +68,10 @@ async function optionalAuth(req, res, next) {
   }
 
   try {
-    const account = await User.findById(decoded.id || decoded._id).select('status role landlord staffType').lean();
+    const account = await User.findById(decoded.id || decoded._id).select('status role roles landlord staffType').lean();
     if (account?.status === 'active') {
-      decoded.role = account.role;
+      decoded.roles = rolesOf(account);
+      decoded.role = decoded.roles.includes(decoded.role) ? decoded.role : account.role;
       if (account.role === 'staff') {
         decoded.landlord = account.landlord ? account.landlord.toString() : null;
         decoded.staffType = account.staffType || 'property_manager';

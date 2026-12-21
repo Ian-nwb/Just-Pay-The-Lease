@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import User from '../../../shared/models/user.model.js';
+import User, { COMBINABLE_ROLES, rolesOf } from '../../../shared/models/user.model.js';
 import { BusinessAccess, BusinessTenant } from '../../../shared/models/land.model.js';
 import { createNotificationForMany } from '../../../shared/services/notification.service.js';
 import { sendBusinessInviteEmail } from '../../../shared/utils/mailer.js';
@@ -31,7 +31,15 @@ export async function inviteLogin(owner, businessId, body = {}) {
 
   const landlord = await User.findById(owner).select('firstName lastName company').lean();
   let user = await User.findOne({ email });
-  if (user && (user.role !== 'business' || user.status !== 'active')) throw new LandError('That email already belongs to another JPTL account. Use a different one.', 409);
+  // An existing renter, resident or host account gains the company role (one account, several
+  // roles). Staff and admin accounts can't.
+  if (user && (user.status !== 'active' || !rolesOf(user).every((role) => COMBINABLE_ROLES.includes(role)))) throw new LandError('That email already belongs to another JPTL account. Use a different one.', 409);
+  let addedRole = false;
+  if (user && !rolesOf(user).includes('business')) {
+    user.roles = [...rolesOf(user), 'business'];
+    await user.save();
+    addedRole = true;
+  }
   let password = null;
   if (!user) {
     password = `JPTL-${crypto.randomBytes(8).toString('hex')}7`;
@@ -54,6 +62,7 @@ export async function inviteLogin(owner, businessId, body = {}) {
   if (!delivery.success) {
     await access.deleteOne();
     if (password) await user.deleteOne();
+    else if (addedRole) await User.updateOne({ _id: user._id }, { $pull: { roles: 'business' } });
     throw new LandError(`The login was not created because the invitation email failed: ${delivery.error}`, 502);
   }
   await audit(owner, 'BUSINESS_LOGIN_CREATED', 'BusinessTenant', business._id, email);

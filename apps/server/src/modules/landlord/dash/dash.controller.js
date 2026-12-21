@@ -51,7 +51,7 @@ async function getDashInit(req, res) {
       Property.find({ landlord: landlordId }).sort({ createdAt: -1 }).lean(),
       User.findById(landlordId).select('firstName lastName email plan onboardingCompleted').lean(),
       // preferences are needed so tenant privacy choices apply on this batch path too.
-      User.find({ landlord: landlordId, role: 'tenant' }).select('firstName middleName lastName email phone status tenantApprovalStatus approvalRequestedBy createdAt preferences emergencyContact').lean(),
+      User.find({ landlord: landlordId, roles: 'tenant' }).select('firstName middleName lastName email phone status tenantApprovalStatus approvalRequestedBy createdAt preferences emergencyContact').lean(),
     ]);
 
     const propertyIds = properties.map((p) => p._id);
