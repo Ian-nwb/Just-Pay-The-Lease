@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { PublicLink } from '../public/PublicLink';
 import { BedDouble, Building, LandPlot, MapPin, Search, SquareParking } from 'lucide-react';
 
 const HeroBlueprintCanvas = lazy(() =>
@@ -129,6 +130,12 @@ export const HeroSection = ({ onNavigate = () => {} }) => {
               <button type="button" onClick={() => onNavigate('/register')} className="font-medium text-[var(--l-ink)] underline underline-offset-4 hover:text-[var(--l-muted)]">
                 List it for free
               </button>
+            </p>
+            <p className="mt-2 text-sm text-[var(--l-muted)]">
+              On Android?{' '}
+              <PublicLink href="/download" onNavigate={onNavigate} className="font-medium text-[var(--l-ink)] underline underline-offset-4 hover:text-[var(--l-muted)]">
+                Download the app
+              </PublicLink>
             </p>
           </form>
         </div>

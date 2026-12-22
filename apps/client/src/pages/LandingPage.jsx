@@ -7,6 +7,7 @@ import { HowItWorks } from '../components/landing/HowItWorks';
 import { LatestHomes, LatestLand, LatestStays } from '../components/landing/LatestListings';
 import { ForOwners } from '../components/landing/ForOwners';
 import { OneAccount } from '../components/landing/OneAccount';
+import { GetTheApp } from '../components/landing/GetTheApp';
 import { PricingSection } from '../components/landing/PricingSection';
 import { ClosingCta } from '../components/landing/ClosingCta';
 
@@ -23,6 +24,7 @@ export const LandingPage = ({ onNavigate = () => {} }) => {
         <LatestLand onNavigate={onNavigate} />
         <ForOwners onNavigate={onNavigate} />
         <OneAccount onNavigate={onNavigate} />
+        <GetTheApp onNavigate={onNavigate} />
         <PricingSection onNavigate={onNavigate} />
         <ClosingCta onNavigate={onNavigate} />
       </main>

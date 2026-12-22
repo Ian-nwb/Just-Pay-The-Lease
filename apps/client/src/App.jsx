@@ -21,6 +21,7 @@ const ListingPage = lazy(() => import('./pages/ListingPage').then(m => ({ defaul
 const HomesPage = lazy(() => import('./pages/HomesPage').then(m => ({ default: m.HomesPage })));
 const HomePage = lazy(() => import('./pages/HomePage').then(m => ({ default: m.HomePage })));
 const InquiryPage = lazy(() => import('./pages/InquiryPage').then(m => ({ default: m.InquiryPage })));
+const DownloadPage = lazy(() => import('./pages/DownloadPage').then(m => ({ default: m.DownloadPage })));
 const LegalPage = lazy(() => import('./pages/LegalPage').then(m => ({ default: m.LegalPage })));
 const CompanyPortalPage = lazy(() => import('./pages/CompanyPortalPage').then(m => ({ default: m.CompanyPortalPage })));
 const TenantPortalPage = lazy(() => import('./pages/TenantPortalPage').then(m => ({ default: m.TenantPortalPage })));
@@ -153,7 +154,7 @@ export const isLandlordRoute = (path) => {
 export const isStaffRoute = (path) => Boolean(path && path.toLowerCase().split('?')[0].replace(/\/$/, '') === '/staff');
 
 /** Open to everyone, signed in or not. */
-const isOpenPage = (path) => /^\/(land|homes|inquiry|privacy|terms)(\/|$)/.test(path);
+const isOpenPage = (path) => /^\/(land|homes|inquiry|privacy|terms|download)(\/|$)/.test(path);
 
 export const isCompanyRoute = (path) => Boolean(path && path.toLowerCase().split('?')[0].replace(/\/$/, '') === '/company');
 
@@ -381,6 +382,7 @@ function AppRouter() {
         if (currentPath.startsWith('/homes/')) return <HomePage id={currentPath.split('/')[2]} onNavigate={navigate} />;
         if (currentPath.startsWith('/inquiry/')) return <InquiryPage inquiryKey={currentPath.split('/')[2]} onNavigate={navigate} />;
         if (currentPath === '/privacy' || currentPath === '/terms') return <LegalPage path={currentPath} onNavigate={navigate} />;
+        if (currentPath === '/download' || currentPath === '/download/') return <DownloadPage onNavigate={navigate} />;
         if (currentPath === '/register') return <RegisterPage onNavigate={navigate} />;
         if (currentPath === '/onboarding' || currentPath.startsWith('/onboarding')) return <HostVerificationGate onNavigate={navigate}><OnboardingPage onNavigate={navigate} /></HostVerificationGate>;
         if (currentPath === '/signup') return <SignUpPage onNavigate={navigate} />;

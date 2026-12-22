@@ -37,6 +37,7 @@ flutter build ipa       --dart-define=API_URL=https://YOUR-API/api --dart-define
 - A release build stops at launch if either address is missing or isn't `https`.
 - Android: releases are signed with the key named in `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), which stays out of git. Without that file they use the debug key, and phones refuse them as an update. Back the key up: every future update needs the same one.
 - Raise `version` in `pubspec.yaml` for every release, including the number after the `+`.
+- Until the app is on Google Play, the website's `/download` page always gives out `JPTL.apk` from the newest [GitHub release](https://github.com/Ian-nwb/Just-Pay-The-Lease/releases). Keep that exact file name, and don't mark the release as a pre-release.
 - iPhone: `flutter build ipa` only runs on a Mac with Xcode, or on a cloud build service with a Mac, and needs an Apple Developer account.
 
 ## Phone alerts

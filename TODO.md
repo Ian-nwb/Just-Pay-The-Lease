@@ -21,7 +21,7 @@ The code is finished and stays off until these are done. Full steps: [apps/mobil
 ## Android release
 
 - [ ] Back up the release signing key and its password somewhere safe. Without them, nobody can update the app.
-- [ ] Get a Google Play developer account.
+- [ ] Get a Google Play developer account. Until then, people get the app from the website's `/download` page.
 
 ## Going live
 
@@ -57,6 +57,13 @@ For the Professional plan (₱500 a month). Details: [ROADMAP.md, section 2](ROA
 - [ ] Add "Upgrade to Professional" in Settings. The account upgrades once Stripe confirms the payment.
 - [ ] Handle renewals, failed cards and cancelling.
 - [ ] Show past invoices and the next charge date in Settings.
+
+## Next: animations in the mobile app
+
+- [ ] Smooth moves between screens, for example a home's photo growing into its page.
+- [ ] A short confirmation when rent is sent, a repair is reported or a paper is signed.
+- [ ] Repair progress bars that fill, and lists and sheets that ease in.
+- [ ] Keep them short, and turn them off for people who switched off animations on their phone.
 
 ## After that
 
