@@ -5,6 +5,7 @@ import { DialogProvider } from './context/DialogContext';
 import { notificationApi, systemApi } from './services/api';
 import { DashboardSkeleton, TenantPortalSkeleton } from './components/ui/SkeletonLoader';
 import { MARKET_PATH, dashboardFor, homeFor } from './utils/roles';
+import { HostVerificationGate } from './components/common/HostVerificationGate';
 
 // Dynamic route-level code splitting via React.lazy
 const StaysPage = lazy(() => import('./pages/StaysPage').then(m => ({ default: m.StaysPage })));
@@ -381,7 +382,7 @@ function AppRouter() {
         if (currentPath.startsWith('/inquiry/')) return <InquiryPage inquiryKey={currentPath.split('/')[2]} onNavigate={navigate} />;
         if (currentPath === '/privacy' || currentPath === '/terms') return <LegalPage path={currentPath} onNavigate={navigate} />;
         if (currentPath === '/register') return <RegisterPage onNavigate={navigate} />;
-        if (currentPath === '/onboarding' || currentPath.startsWith('/onboarding')) return <OnboardingPage onNavigate={navigate} />;
+        if (currentPath === '/onboarding' || currentPath.startsWith('/onboarding')) return <HostVerificationGate onNavigate={navigate}><OnboardingPage onNavigate={navigate} /></HostVerificationGate>;
         if (currentPath === '/signup') return <SignUpPage onNavigate={navigate} />;
         // One sign-in page for everyone; /tenant-login stays for links in old emails.
         if (currentPath === '/tenant-login') return <LoginPage onNavigate={navigate} />;
@@ -390,7 +391,7 @@ function AppRouter() {
         if (isTenantRoute(currentPath)) return <TenantPortalPage currentPath={currentPath} onNavigate={navigate} />;
         if (isCompanyRoute(currentPath)) return <CompanyPortalPage onNavigate={navigate} />;
         if (isStaffRoute(currentPath)) return <StaffPortalPage onNavigate={navigate} />;
-        if (isLandlordRoute(currentPath)) return <DashboardPage currentPath={currentPath} onNavigate={navigate} />;
+        if (isLandlordRoute(currentPath)) return <HostVerificationGate onNavigate={navigate}><DashboardPage currentPath={currentPath} onNavigate={navigate} /></HostVerificationGate>;
         if (isMarketRoute(currentPath)) return <MarketPage onNavigate={navigate} />;
         if (isAuthenticated && isStaysRoute(currentPath)) return <StaysPage onNavigate={navigate} />;
         if (currentPath === '/') return <LandingPage onNavigate={navigate} />;

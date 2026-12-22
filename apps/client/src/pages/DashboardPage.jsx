@@ -14,6 +14,7 @@ import { AddTenantModal } from '../components/dashboard/AddTenantModal';
 import { AssignTenantModal } from '../components/dashboard/AssignTenantModal';
 import { UnitDetailModal } from '../components/dashboard/UnitDetailModal';
 import { KpiMetricsSection } from '../components/dashboard/KpiMetricsSection';
+import { RentStatusPanel } from '../components/dashboard/RentStatusPanel';
 import { TicketsTab } from '../components/dashboard/TicketsTab';
 import { LandlordPaymentsPage } from '../components/dashboard/LandlordPaymentsPage';
 import { AnnouncementsTab } from '../components/dashboard/AnnouncementsTab';
@@ -1049,6 +1050,9 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                     onAddTenant={() => handleViewChange('units')}
                     onNavigateTickets={() => handleViewChange('tickets')}
                   />
+
+                  {/* Who has paid and who hasn't, this month */}
+                  <RentStatusPanel payments={payments} onOpenPayments={() => handleViewChange('payments')} />
 
 
                   {/* Recent Tickets Preview & Quick Actions */}

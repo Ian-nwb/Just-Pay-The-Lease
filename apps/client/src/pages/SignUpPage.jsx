@@ -64,7 +64,7 @@ export const SignUpPage = ({ onNavigate = () => {} }) => {
             ))}
           </ul>
         </div>
-        <a href="/" onClick={(event) => { event.preventDefault(); onNavigate('/'); }} className="text-sm text-slate-400 hover:text-white">← Back to home</a>
+        <a href="/" onClick={(event) => { event.preventDefault(); onNavigate('/'); }} className="text-sm font-medium text-white/85 underline-offset-4 hover:text-white hover:underline">← Back to home</a>
       </div>
 
       <div className="mx-auto my-auto flex w-full max-w-xl flex-1 flex-col justify-between p-6 sm:p-10 md:p-14 lg:p-16">

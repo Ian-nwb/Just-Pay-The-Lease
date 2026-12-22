@@ -24,10 +24,11 @@ function getTransporter() {
  * @param {string} opts.to
  * @param {string} opts.subject
  * @param {string} opts.html
+ * @param {Array}  [opts.attachments] - nodemailer attachments, e.g. a PDF receipt
  */
-export async function sendEmail({ to, subject, html }) {
+export async function sendEmail({ to, subject, html, attachments }) {
   const from = process.env.SMTP_FROM || `"JPTL Property Management" <${process.env.SMTP_USER}>`;
-  await getTransporter().sendMail({ from, to, subject, html });
+  await getTransporter().sendMail({ from, to, subject, html, ...(attachments?.length ? { attachments } : {}) });
 }
 
 /**

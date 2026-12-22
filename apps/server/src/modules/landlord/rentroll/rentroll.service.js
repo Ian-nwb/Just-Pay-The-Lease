@@ -6,6 +6,7 @@ import Payment from '../../../shared/models/payment.model.js';
 import AuditLog from '../../../shared/models/auditLog.model.js';
 import { parseCalendarDate, propertyToday, toPropertyCalendarDate } from '../../../shared/utils/propertyDatePolicy.js';
 import { sendPushToUsers } from '../../../shared/services/pushNotification.service.js';
+import { emailLatestReceipt, listReceipts, nextReceiptNumber, receiptPdf } from '../../../shared/services/rentReceipt.service.js';
 
 class RentRollError extends Error {
   constructor(message, statusCode = 400) {
@@ -74,7 +75,9 @@ function formatPayment(p) {
       amount: Number(allocation.amount || 0), channel: allocation.channel,
       confirmedAt: allocation.confirmedAt, reference: allocation.reference || '', note: allocation.note || '',
       reversedAt: allocation.reversedAt || null, reversalReason: allocation.reversalReason || '',
+      receiptNumber: allocation.receiptNumber || null,
     })),
+    receipts: listReceipts(p),
     corrections: (p.corrections || []).map((c) => ({ field: c.field, from: c.from, to: c.to, reason: c.reason, correctedAt: c.correctedAt })),
     baseRent: p.baseRent ?? p.amount,
     parkingFee: p.parkingFee ?? 0,
@@ -426,6 +429,7 @@ export async function reviewPayment(landlordId, paymentId, data = {}, ipAddress 
       confirmedBy: landlordId,
       reference: payment.transferReference || '',
       note: payment.tenantPaymentNote || '',
+      receiptNumber: await nextReceiptNumber(landlordId, payment.reviewedAt),
     });
     payment.paidAmount = alreadyPaid + allocation;
     payment.status = payment.paidAmount >= Number(payment.amount) ? 'paid' : 'partially_paid';
@@ -446,7 +450,17 @@ export async function reviewPayment(landlordId, paymentId, data = {}, ipAddress 
     await createNotification({ userId: payment.tenant, title, body, type: 'payment', refModel: 'Payment', refId: payment._id });
     sendPushToUsers([payment.tenant], { title, body, category: 'payments', url: '/tenant/payments' }).catch((error) => console.error('Payment push dispatch error:', error.message));
   }
+  if (action === 'approve') emailLatestReceipt(payment._id); // runs in the background
   return getPaymentById(landlordId, payment._id, context);
+}
+
+/** PDF of one receipt on a bill the landlord (or their property manager) can see. */
+export async function getLandlordReceiptPdf(landlordId, paymentId, receiptId, context = {}) {
+  if (!mongoose.Types.ObjectId.isValid(paymentId)) throw new RentRollError('Invalid payment ID format', 400);
+  const { propertyIds, unitIds } = await getLandlordUnitIds(landlordId, context);
+  const payment = await Payment.findOne({ _id: paymentId, ...visiblePaymentScope(unitIds, propertyIds) }).lean();
+  if (!payment) throw new RentRollError('Payment record not found or access denied', 404);
+  return receiptPdf(payment, receiptId);
 }
 
 export async function getLandlordPaymentEvidence(landlordId, paymentId, context = {}) {

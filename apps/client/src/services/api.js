@@ -125,6 +125,30 @@ export const systemApi = {
 };
 
 
+/** Downloads a file from the API (with the session token) and saves it under the server's file name. */
+export async function downloadApiFile(endpoint, fallbackName = 'download') {
+  const token = tokenStorage.getToken();
+  const res = await fetch(`${API_BASE_URL}${endpoint}`, { headers: token ? { Authorization: `Bearer ${token}` } : {}, credentials: 'include' });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.message || 'The file could not be downloaded.');
+  }
+  const name = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') || '')?.[1] || fallbackName;
+  const url = URL.createObjectURL(await res.blob());
+  const link = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+/** Acknowledgement receipt PDFs. `receiptId` picks one payment on the bill; default: the latest. */
+const receiptQuery = (receiptId) => (receiptId ? `?receipt=${encodeURIComponent(receiptId)}` : '');
+export const receiptApi = {
+  tenant: (paymentId, receiptId) => downloadApiFile(`/tenant/payments/${paymentId}/receipt.pdf${receiptQuery(receiptId)}`, 'receipt.pdf'),
+  landlord: (paymentId, receiptId) => downloadApiFile(`/landlord/rentroll/${paymentId}/receipt.pdf${receiptQuery(receiptId)}`, 'receipt.pdf'),
+};
+
 export const api = {
   get: (endpoint, options) => request(endpoint, { ...options, method: 'GET' }),
   post: (endpoint, body, options) => request(endpoint, { ...options, method: 'POST', body }),
@@ -363,6 +387,21 @@ export const homeApi = {
   inquire: (id, data) => api.post(`/homes/${encodeURIComponent(id)}/inquiries`, data),
   getConversation: (key) => api.get(`/homes/inquiries/${encodeURIComponent(key)}`),
   sendMessage: (key, body) => api.post(`/homes/inquiries/${encodeURIComponent(key)}/messages`, { body }),
+};
+
+/** Host ID check: a government ID photo and a selfie, reviewed by JPTL before listings go public. */
+export const verificationApi = {
+  getMine: () => api.get('/verification/me'),
+  submit: ({ idType, legalName, idFront, idBack, selfie }) => {
+    const body = new FormData();
+    body.append('idType', idType);
+    body.append('legalName', legalName);
+    body.append('consent', 'true');
+    body.append('idFront', idFront);
+    if (idBack) body.append('idBack', idBack);
+    body.append('selfie', selfie);
+    return api.post('/verification', body);
+  },
 };
 
 /** Every home and parcel the landlord can advertise. */

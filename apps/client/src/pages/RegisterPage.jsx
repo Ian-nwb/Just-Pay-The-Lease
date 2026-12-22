@@ -247,7 +247,7 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
           </ul>
         </div>
 
-        <a href="/login" onClick={(e) => { e.preventDefault(); onNavigate('/login'); }} className="text-sm text-slate-400 hover:text-white">
+        <a href="/login" onClick={(e) => { e.preventDefault(); onNavigate('/login'); }} className="text-sm font-medium text-white/85 underline-offset-4 hover:text-white hover:underline">
           Already have an account? Sign in
         </a>
       </div>

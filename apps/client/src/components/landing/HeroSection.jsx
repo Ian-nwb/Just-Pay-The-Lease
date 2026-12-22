@@ -1,9 +1,6 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Reveal } from './Reveal';
 import { BedDouble, Building, LandPlot, MapPin, Search, SquareParking } from 'lucide-react';
-import { marketApi } from '../../services/marketApi';
-import { formatPeso } from '../market/marketUtils';
 
 const HeroBlueprintCanvas = lazy(() =>
   import('./HeroBlueprintCanvas').then((m) => ({ default: m.HeroBlueprintCanvas })),
@@ -43,46 +40,6 @@ function RotatingWord() {
         </motion.span>
       </AnimatePresence>
     </span>
-  );
-}
-
-/** The newest stays on the Market, straight from the API. Renders nothing if there are none. */
-function JustListed({ onNavigate }) {
-  const [stays, setStays] = useState([]);
-  useEffect(() => {
-    let alive = true;
-    marketApi.searchStays({ limit: 4 }).then((page) => { if (alive) setStays((page?.items || []).slice(0, 4)); }).catch(() => {});
-    return () => { alive = false; };
-  }, []);
-  if (!stays.length) return null;
-
-  return (
-    <div className="relative z-10 mx-auto max-w-7xl px-4 pt-4 pb-16 sm:px-6 lg:px-8 lg:pb-20">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="text-base font-semibold text-[var(--l-ink)]">Just listed</h2>
-        <button type="button" onClick={() => onNavigate('/market')} className="text-sm font-medium text-[var(--l-ink)] underline underline-offset-4 hover:text-[var(--l-muted)]">
-          See everything on the Market
-        </button>
-      </div>
-      <Reveal as="ul" className="mt-5 grid grid-cols-2 gap-x-4 gap-y-7 lg:grid-cols-4">
-        {stays.map((stay) => (
-          <Reveal.Item as="li" key={stay._id}>
-            <button type="button" onClick={() => onNavigate('/market')} className="group block w-full text-left focus-visible:outline-none">
-              <span className="block aspect-[4/3] overflow-hidden rounded-lg bg-[var(--l-line-soft)] ring-offset-2 ring-offset-[var(--l-bg)] group-focus-visible:ring-2 group-focus-visible:ring-[var(--l-ink)]">
-                {stay.media?.[0]?.url && (
-                  <img src={stay.media[0].url} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" />
-                )}
-              </span>
-              <span className="mt-2.5 block truncate text-sm font-medium text-[var(--l-ink)]">{stay.title}</span>
-              <span className="mt-0.5 block truncate text-[13px] text-[var(--l-faint)]">{stay.location}</span>
-              <span className="mt-1 block text-[13px] text-[var(--l-ink-soft)]">
-                <span className="font-semibold tabular-nums text-[var(--l-ink)]">{formatPeso(stay.pricePerNight)}</span> a night
-              </span>
-            </button>
-          </Reveal.Item>
-        ))}
-      </Reveal>
-    </div>
   );
 }
 
@@ -177,7 +134,6 @@ export const HeroSection = ({ onNavigate = () => {} }) => {
         </div>
       </div>
 
-      <JustListed onNavigate={onNavigate} />
     </section>
   );
 };

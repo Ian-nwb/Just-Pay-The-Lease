@@ -6,6 +6,7 @@ import User from '../../shared/models/user.model.js';
 import SessionLog from '../../shared/models/sessionLog.model.js';
 import AuditLog from '../../shared/models/auditLog.model.js';
 import Lease from '../../shared/models/lease.model.js';
+import { removeAllFor as removeIdentityChecks } from '../verification/verification.service.js';
 
 // ═════════════════════════════════════════════════
 // PROPERTIES CRUD
@@ -384,18 +385,25 @@ export async function getLandlordsAndTenants() {
 // USERS CRUD (LANDLORDS & TENANTS)
 // ═════════════════════════════════════════════════
 
+const FILTER_ROLES = ['tenant', 'landlord', 'business', 'staff', 'superadmin'];
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Users for the superadmin list. A role filter matches every account that has that role, not
+ * only its main role: one account can rent, host and run a company at once.
+ */
 export async function getAllUsers({ role = '', search = '', status = '' } = {}) {
-  const query = {};
-  if (role && role !== 'all') query.role = role;
-  if (status && status !== 'all') query.status = status;
-  if (search) {
-    query.$or = [
-      { firstName: { $regex: search, $options: 'i' } },
-      { lastName: { $regex: search, $options: 'i' } },
-      { email: { $regex: search, $options: 'i' } },
-      { phone: { $regex: search, $options: 'i' } },
-    ];
+  const and = [];
+  if (FILTER_ROLES.includes(role)) and.push({ $or: [{ roles: role }, { role }] });
+  if (role === 'unverified_host') {
+    and.push({ $or: [{ roles: 'landlord' }, { role: 'landlord' }] }, { 'identity.status': { $ne: 'approved' } });
   }
+  if (status && status !== 'all') and.push({ status });
+  if (search) {
+    const pattern = { $regex: escapeRegex(String(search).slice(0, 100)), $options: 'i' };
+    and.push({ $or: [{ firstName: pattern }, { lastName: pattern }, { email: pattern }, { phone: pattern }] });
+  }
+  const query = and.length ? { $and: and } : {};
 
   const users = await User.find(query)
     .populate('landlord', 'firstName lastName email')
@@ -515,7 +523,7 @@ export async function deleteUser(id, actorId, ipAddress = '') {
 
   await AuditLog.create({ actor: actorId, actorRole: 'superadmin', action: 'USER_DELETED', entityKind: 'User', entityId: user._id, ipAddress });
   await SessionLog.updateMany({ userId: id }, { isActive: false, logoutAt: new Date() });
-  await Promise.all([BusinessAccess.deleteMany({ user: id }), CompanyLease.deleteMany({ user: id })]);
+  await Promise.all([BusinessAccess.deleteMany({ user: id }), CompanyLease.deleteMany({ user: id }), removeIdentityChecks(id)]);
   await user.deleteOne();
   return { message: 'User deleted successfully' };
 }

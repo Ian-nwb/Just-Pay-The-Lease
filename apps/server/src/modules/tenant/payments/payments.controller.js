@@ -47,6 +47,14 @@ export const submitOnsitePayment = asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, data: result });
 });
 
+export const getReceiptPdf = asyncHandler(async (req, res) => {
+  const { buffer, filename } = await tenantPaymentService.getTenantReceiptPdf(req.user.id, req.params.id, req.query.receipt);
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename.replace(/[^A-Za-z0-9._-]/g, '_')}"`);
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.status(200).send(buffer);
+});
+
 export const getPaymentEvidence = asyncHandler(async (req, res) => {
   const evidence = await tenantPaymentService.getTenantPaymentEvidence(req.user.id, req.params.id);
   const safeName = evidence.name.replace(/[\r\n"\\]/g, '_');

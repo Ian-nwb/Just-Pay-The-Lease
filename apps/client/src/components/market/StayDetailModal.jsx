@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Archive, Bookmark, BookmarkCheck, CalendarDays, Clock, Info, Loader2, MapPin, MessageCircle, Minus, PauseCircle, Pencil, PlayCircle, Plus, RefreshCw, ScrollText, UserRound } from 'lucide-react';
 import { useMarket } from './MarketContext';
-import { Avatar, EmptyState, FieldError, MarketModal, ModalHeader, PhotoCarousel, Spinner } from './MarketUI';
+import { Avatar, EmptyState, FieldError, MarketModal, ModalHeader, PhotoCarousel, Spinner, VerifiedBadge } from './MarketUI';
 import { DateRangePicker } from './MarketControls';
 import { STAY_TYPE_LABELS, amenityIcon, formatPeso, formatStayRange, manilaToday, nightsBetween, staySpecs } from './marketUtils';
 import { marketApi } from '../../services/marketApi';
@@ -176,7 +176,7 @@ function BookingBox({ stay, setStay, draft, autoSubmitToken, onChanged }) {
   const submit = async (values = draftNow, { replay = false } = {}) => {
     setError('');
     if (!replay && !market.requireMember({ type: 'book', stayId: stay._id, bookingDraft: values })) return;
-    if (!market.isTenant) {
+    if (!market.canBook) {
       setNeedsTenant(true);
       return;
     }
@@ -285,10 +285,10 @@ function BookingBox({ stay, setStay, draft, autoSubmitToken, onChanged }) {
           <div className="space-y-3 rounded-xl border border-[var(--info-soft-line)] bg-[var(--info-soft-bg)] p-3.5" role="status">
             <p className="flex gap-2 text-sm text-ink">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-info-text" aria-hidden="true" />
-              <span>Booking needs a <strong>tenant</strong> account. You’re signed in as a host, and host accounts can’t book stays, including their own.</span>
+              <span>Booking needs a <strong>renter or landlord</strong> account. You’re signed in with an account that can’t book stays.</span>
             </p>
             <button type="button" onClick={() => market.switchToTenantAccount({ type: 'book', stayId: stay._id, bookingDraft: draftNow })} className="btn btn-brand btn-sm w-full">
-              Sign out and use a tenant account
+              Sign out and use another account
             </button>
           </div>
         ) : (
@@ -418,6 +418,7 @@ export function StayDetailModal({ request, onClose }) {
                   <div>
                     <h3 id="stay-host" className="font-semibold text-ink-strong">
                       {stay.stayType === 'hotel' && stay.host?.company ? stay.host.company : `Hosted by ${stay.host?.name}`}
+                      <VerifiedBadge host={stay.host} />
                     </h3>
                     <p className="flex items-center gap-1 text-sm text-ink-muted">
                       <UserRound className="h-3.5 w-3.5" aria-hidden="true" />

@@ -4,7 +4,7 @@ import { Navbar } from '../components/common/Navbar';
 import { Footer } from '../components/common/Footer';
 import { HeroSection } from '../components/landing/HeroSection';
 import { HowItWorks } from '../components/landing/HowItWorks';
-import { LatestHomes, LatestLand } from '../components/landing/LatestListings';
+import { LatestHomes, LatestLand, LatestStays } from '../components/landing/LatestListings';
 import { ForOwners } from '../components/landing/ForOwners';
 import { OneAccount } from '../components/landing/OneAccount';
 import { PricingSection } from '../components/landing/PricingSection';
@@ -18,6 +18,7 @@ export const LandingPage = ({ onNavigate = () => {} }) => {
       <main>
         <HeroSection onNavigate={onNavigate} />
         <HowItWorks />
+        <LatestStays onNavigate={onNavigate} />
         <LatestHomes onNavigate={onNavigate} />
         <LatestLand onNavigate={onNavigate} />
         <ForOwners onNavigate={onNavigate} />

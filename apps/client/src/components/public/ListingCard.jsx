@@ -1,5 +1,6 @@
 import React from 'react';
-import { House, LandPlot } from 'lucide-react';
+import { BedDouble, House, LandPlot } from 'lucide-react';
+import { STAY_TYPE_LABELS } from '../market/marketUtils';
 import { HOME_TYPES, bedroomsOf } from '../homes/homeFormat';
 import { ZONING, peso, sqm } from '../land/landFormat';
 import { PublicLink } from './PublicLink';
@@ -31,6 +32,19 @@ export const HomeCard = ({ listing, onNavigate }) => (
       <p className="text-sm text-ink-muted">{listing.city}</p>
       <p className="text-sm">{[HOME_TYPES[listing.homeType], bedroomsOf(listing), listing.areaSqm && sqm(listing.areaSqm)].filter(Boolean).join(' · ')}</p>
       <p className="mt-auto pt-2 text-sm"><span className="text-base font-semibold text-ink-strong">{peso(listing.monthlyRent)}</span> a month</p>
+    </div>
+  </PublicLink>
+);
+
+/** A Quick Stay from the Market, in the same card as homes and land. Opens the stay on the Market. */
+export const StayCard = ({ listing, onNavigate }) => (
+  <PublicLink href={`/market?stay=${listing.id}`} onNavigate={onNavigate} className="card group flex h-full flex-col overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2">
+    <ListingPhoto src={listing.photos[0]} icon={BedDouble} className="aspect-[16/10] w-full" />
+    <div className="flex flex-1 flex-col gap-2 p-4">
+      <h3 className="title-card group-hover:underline">{listing.headline}</h3>
+      <p className="text-sm text-ink-muted">{listing.location}</p>
+      <p className="text-sm">{[STAY_TYPE_LABELS[listing.stayType], listing.bedrooms === 0 ? 'Studio' : listing.bedrooms && `${listing.bedrooms} ${listing.bedrooms === 1 ? 'bedroom' : 'bedrooms'}`, listing.maxGuests && `up to ${listing.maxGuests} guests`].filter(Boolean).join(' · ')}</p>
+      <p className="mt-auto pt-2 text-sm"><span className="text-base font-semibold text-ink-strong">{peso(listing.pricePerNight)}</span> a night</p>
     </div>
   </PublicLink>
 );

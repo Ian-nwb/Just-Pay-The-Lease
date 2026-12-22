@@ -6,6 +6,8 @@ import { corsOptions } from './src/shared/config/cors.js';
 import { swaggerUi, swaggerSpec } from './src/shared/config/swagger.js';
 import authRoutes from './src/modules/auth/auth.routes.js';
 import superadminRoutes from './src/modules/superadmin/superadmin.routes.js';
+import verificationRoutes from './src/modules/verification/verification.routes.js';
+import { requireVerifiedLandlord } from './src/modules/verification/verification.service.js';
 import landlordAnnouncementRoutes from './src/modules/landlord/announcements/announcements.routes.js';
 import landlordOnboardingRoutes from './src/modules/landlord/onboarding/onboarding.routes.js';
 import landlordDashRoutes from './src/modules/landlord/dash/dash.routers.js';
@@ -107,11 +109,14 @@ app.use(checkMaintenanceMode);
 // Authentication routes
 app.use('/api/auth', authRoutes);
 app.use('/api/internal/jobs', internalJobRoutes);
+app.use('/api/verification', verificationRoutes);
 
 // Superadmin routes (Always accessible to superadmins)
 app.use('/api/superadmin', superadminRoutes);
 
 // Landlord routes
+// Hosting is locked until the landlord's ID check is approved.
+app.use('/api/landlord', requireVerifiedLandlord);
 app.use('/api/landlord/dash', landlordDashRoutes);
 app.use('/api/landlord/onboarding', landlordOnboardingRoutes);
 app.use('/api/landlord/properties', landlordPropertyRoutes);

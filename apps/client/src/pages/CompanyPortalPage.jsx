@@ -16,6 +16,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useTheme } from '../hooks/useTheme';
 import { authApi, companyApi } from '../services/api';
+import { IdentityVerification } from '../components/common/IdentityVerification';
 
 const VIEWS = [['bills', 'Bills'], ['leases', 'Leases'], ['pay', 'How to pay'], ['account', 'Account']];
 const PROOF_STATUS = { pending: ['Waiting for review', 'badge-warning'], accepted: ['Accepted', 'badge-success'], rejected: ['Not accepted', 'badge-danger'] };
@@ -223,6 +224,7 @@ export const CompanyPortalPage = ({ onNavigate = () => {} }) => {
             {view === 'account' && (
               <div className="space-y-4">
                 {data.businesses.map((business) => <CompanyForm key={`${business.id}-${saves}`} business={business} lessorName={data.lessors.find((lessor) => lessor.id === business.lessorId)?.name || 'your landowner'} onSaved={saved} />)}
+                <IdentityVerification />
                 <div className="grid items-start gap-4 md:grid-cols-2">{user && <ProfileForm key={`user-${saves}`} user={user} onSaved={async (message, values) => { updateUser(values); await saved(message); }} />}<PasswordForm /></div>
               </div>
             )}

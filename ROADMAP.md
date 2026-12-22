@@ -1,8 +1,62 @@
 # Roadmap
 
-What's next for JPTL. Part one is building work; part two is the business work that doesn't need code. None of it is done yet.
+What's next for JPTL. Part one is building work; part two is the business work that doesn't need code. None of it is done yet, except the manual part of the pinned ID check.
 
 # Part one: product (code)
+
+## 📌 Pinned: automatic ID and selfie check
+
+**Built now (manual):** before a host's listings go public (homes, land, stays, parking, feed posts), the host sends a photo of a government ID and a selfie holding it from Settings (Account in the company portal). A superadmin compares them by eye in Superadmin → Host Verification and approves or rejects with a reason. Approved hosts get a "Verified host" badge on the Market. Rejected photos are deleted. Photos are stored privately (Cloudinary authenticated delivery) and only superadmins can open them. Turn the check off with `HOST_ID_VERIFICATION=off` on the API.
+
+**Next (needs a separate service or a paid vendor), so it is pinned here instead of built:**
+
+- [ ] **Pick the approach.** Recommended: a KYC vendor with a web SDK that reads Philippine IDs (PhilSys, driver's license, UMID, passport). Confirm Philippine ID coverage and per-check price before signing. The alternative, our own Python microservice (face match plus liveness), means hosting a GPU-friendly service, tuning false matches and owning biometric data under the Data Privacy Act; only worth it at high volume.
+- [ ] **Liveness:** the selfie is taken live in the browser (turn your head, blink), so a printed photo or a screen can't pass.
+- [ ] **Face match:** a score comparing the selfie with the ID photo. High score: approve automatically. Middle: send to the existing superadmin queue. Low: reject with "the face doesn't match".
+- [ ] **ID reading:** read the name and expiry from the ID and compare them with the account name; refuse expired IDs.
+- [ ] **Webhook:** the vendor (or service) posts the result to the API, which sets the same `identity.status` the manual review uses, so nothing else changes.
+- [ ] **Retention:** delete ID photos a set time after approval (for example 90 days), keeping only the decision, the ID type and who reviewed it.
+- [ ] **Settings:** vendor API key and webhook secret on the API only.
+
+
+## 🔥 High priority: what makes JPTL a business
+
+The three to build next, in this order: one earns money, one keeps tenants paying on time, one gets landlords to switch.
+
+### A. Online rent collection (earns money)
+
+- [ ] **Tenants pay in the app** with GCash, Maya or QR Ph through PayMongo. The collection code is already built and switched off (`docs/on-hold.md`); turn it on once the PayMongo business account is approved.
+- [ ] **No more checking screenshots:** a confirmed payment marks the bill paid, issues the PDF receipt and updates "Rent this month" automatically.
+- [ ] **A small fee per payment** (paid by the tenant or the landlord, the landlord chooses), shown before paying.
+- [ ] **Payouts** to the landlord's bank or e-wallet on a schedule, with a payout history.
+- [ ] Bank transfer and cash stay available, confirmed by the landlord as today.
+
+### B. Reminders on Messenger, Viber or SMS (keeps tenants paying)
+
+- [ ] **Rent reminders** a few days before the due date, on the day, and when late, sent where tenants actually read: SMS first (a local SMS provider), then Viber and Messenger.
+- [ ] **Each message has a pay link** that opens the bill (and online payment once A is live).
+- [ ] **Tenants choose the channel** in Settings and can turn reminders off; landlords see which reminders were sent.
+- [ ] **Booking updates for Quick Stays** (request approved, check-in tomorrow) on the same channels.
+- [ ] **Cost control:** a monthly SMS allowance per plan; extra messages on Professional.
+
+### C. Import from Excel or Google Sheets (gets landlords to switch)
+
+- [ ] **Upload a spreadsheet** of buildings, units and tenants (or paste from Google Sheets); a downloadable template shows the columns.
+- [ ] **Match columns** on screen ("Room" means unit, "Monthly" means rent), preview the result, and fix errors row by row before anything is saved.
+- [ ] **Optional:** import past payments, so "who hasn't paid" is right from day one.
+- [ ] **Invite tenants** by email or SMS after import, in one click.
+
+### Next after these
+
+- [ ] **Booking fees on Quick Stays:** a percentage of each booking once payments are online.
+- [ ] **Featured listings:** pay to appear at the top of the Market and the landing page.
+- [ ] **Tenant screening:** a paid check (ID, references, payment history) before signing a lease.
+- [ ] **Calendar sync with Airbnb and Booking.com** (iCal) so a stay listed on several sites is never double-booked.
+- [ ] **Expenses and profit per property:** repairs, association dues and utilities against rent, with a year-end tax summary.
+- [ ] **Tagalog version** of the app.
+- [ ] **Share to Facebook Marketplace and groups**, and city or building pages Google can find ("condos for rent in BGC").
+- [ ] **Referral rewards:** a free month for each landlord who brings another.
+- [ ] **Later:** a directory of vetted repair workers (commission per job), cleaning schedules between stays, and reports for property management companies.
 
 ## 1. Google sign-in
 
@@ -49,6 +103,54 @@ Today anyone can sign up with any email, even one they don't own. Email verifica
 - [ ] **Later, if needed:** a phone number check by SMS code for hosts, and the "Verified host" badge from Part two.
 - [ ] **Settings:** uses the email settings already in the API (`SMTP_*`); no new keys.
 
+## 5. Landlord assistant (AI with Ollama, its own service)
+
+A chat box in the landlord dashboard where a landlord asks plain questions about their own places and gets answers from their real data: "How much is still unpaid this month?", "Which units are vacant?", "How many guests are staying this weekend?", "What's the water bill for Bayview?". It only reads; it never changes anything.
+
+**Pinned choice: free and open source.** The model runs on **Ollama** (open-source, no per-question cost) with an open model, instead of a paid AI API.
+
+**Two parts**
+
+- `apps/assistant/`: a small Node service on Render (the free plan is enough, since it only passes messages along). It takes the landlord's question, asks the model which data it needs, fetches that data from our API with the landlord's own session token, and sends back the answer.
+- **Ollama server:** runs the model. It needs 2–8 GB of memory, so it **can't run on Render's free plan** (0.1 CPU, 512 MB, no GPU, sleeps after 15 minutes idle). Pick one:
+  - [ ] **Free:** a free cloud VM with enough memory (for example Oracle Cloud's Always Free Arm VM; check its current limits). Ollama runs there; `apps/assistant` calls it over HTTPS with a secret header.
+  - [ ] **On Render, paid:** a private Docker service running Ollama, 2 GB plan ($25/month) for a ~1.5B model or 4 GB ($85/month) for a ~3B model. No GPU, so answers take seconds to tens of seconds.
+  - [ ] **For development:** Ollama on your own computer (`ollama serve`).
+- [ ] **Model:** a small open model that supports tool calling, such as Qwen (3B–7B) or Llama 3.2 3B. Try two or three on the question set below and keep the one that gets the most right on the hardware we pick.
+
+**Make a small model reliable**
+
+Small models are good at understanding the question but bad at arithmetic and sometimes pick the wrong data. So:
+
+- [ ] **The model only chooses; our code answers.** The model picks a tool and its filters (which month, which building). The numbers in the reply (totals, counts, names) come from our code, formatted from the tool result, never written by the model.
+- [ ] **Read-only tools**, each calling an existing endpoint with the landlord's token, so it can only see what the landlord already sees:
+  - `portfolio_summary`: properties, units, occupied and vacant (`/api/landlord/dash`)
+  - `rent_status`: who has paid and who hasn't for a month, amounts still due (`/api/landlord/rentroll`)
+  - `utility_bills`: bills by building and month (`/api/landlord/utility-bills`)
+  - `stays_and_guests`: Quick Stays, bookings, who's staying when (`/api/market/stays/mine`, `/api/market/bookings/incoming`)
+  - `maintenance`: open and recent tickets (`/api/landlord/tickets`)
+**RAG for questions answered by text, not numbers**
+
+Tools answer "how much / how many". Some questions are answered by writing instead: "How do I add a tenant?", "What do my house rules say about pets?", "What did I announce about the water interruption?", "When does Carlo's lease end, and what does it say about renewal?". For those, the assistant searches text first and answers from what it finds (RAG: retrieval-augmented generation).
+
+- [ ] **What it searches:**
+  - **JPTL's own help:** the user guide text in `docs/guides/text` and in-app help, so landlords can ask how to do things in the app. Same for everyone.
+  - **The landlord's own text:** published house rules and building documents (`PropertyPolicy`), announcements, and lease terms. Each landlord's text is separate.
+- [ ] **Embeddings on the same Ollama server:** a small embedding model (for example `nomic-embed-text`) turns each passage into numbers so similar meaning can be found. It needs little memory next to the chat model and costs nothing per use.
+- [ ] **Where the vectors live:** MongoDB Atlas Vector Search, since the data is already on Atlas (check the free tier's index limits). For the help guides alone, a small file loaded at start-up is enough.
+- [ ] **Keeping it current:** split text into short passages (a few paragraphs each), and re-index a document whenever it is published, edited or deleted. Help guides are re-indexed on each deploy.
+- [ ] **Never mix landlords:** every search is filtered by the landlord from the session token, done in our code, never by the model. A landlord can never get a passage from another landlord's documents.
+- [ ] **Show sources:** each answer lists the passages it used ("House rules, Bayview Suites, section 4") with a link. If nothing relevant is found, it says so instead of guessing.
+- [ ] **Which way to answer:** the model picks a data tool for numbers and `search_documents` for text; some questions use both ("Who hasn't paid, and what do my rules say about late fees?").
+
+- [ ] **Suggested questions** under the box, and a fallback: if Ollama is down or slow, those quick questions still work (answered straight from our data, no model needed).
+- [ ] **Safety:** tool inputs never include a landlord ID (the token decides whose data it is). Text tenants typed (ticket descriptions, notes) is passed as data, never as instructions. Each answer links to the page it came from.
+- [ ] **Privacy:** tenant data never leaves our own servers (Render and our Ollama host), which keeps the Data Privacy Act simple.
+- [ ] **Speed:** show "Looking it up…" while it works; keep the Ollama model loaded (`keep_alive`) so the first question isn't extra slow.
+- [ ] **Hosts only:** landlords with an approved ID check, on the hosting dashboard. Property managers later, limited to their assigned buildings. A daily limit per landlord so one account can't tie up the server.
+- [ ] **Before launch:** 30–50 real questions with known answers from seeded data, checked automatically, to choose the model and catch wrong answers after changes.
+- [ ] **Settings:** `OLLAMA_URL` and `OLLAMA_SECRET` on the assistant service, the chat and embedding model names (`ASSISTANT_MODEL`, `EMBEDDING_MODEL`), and the main API's URL.
+
 # Part two: business (non-code)
 
 What turns the product into a business people trust and pay for. Roughly in order: the first three decide whether you can launch at all; the rest decide whether you grow.
@@ -60,7 +162,7 @@ What turns the product into a business people trust and pay for. Roughly in orde
 
 ## 2. Trust and safety
 
-- [ ] **Verified hosts:** owners upload an ID and proof of ownership or authority to rent; a superadmin approves them for a "Verified" badge.
+- [ ] **Verified hosts:** the ID and selfie check is built (see the pinned item in Part one). Still to do: proof of ownership or authority to rent (title, tax declaration, or a letter from the owner), reviewed the same way.
 - [ ] **Reviews:** guests rate the stay and the host after checkout, and hosts rate guests.
 - [ ] **Report a listing:** a button on every listing, reviewed by a superadmin.
 

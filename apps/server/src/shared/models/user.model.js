@@ -54,6 +54,13 @@ const userSchema = new Schema(
     // Started "List your property" but hasn't finished host setup: Hosting stays hidden, and
     // the person can cancel to drop the landlord role again.
     hostingPending: { type: Boolean, default: false },
+    // ID + selfie check a superadmin reviews before a host's listings can go public. The photos
+    // live on IdentityVerification; this is the summary every publish check reads.
+    identity: {
+      status: { type: String, enum: ['none', 'pending', 'approved', 'rejected'], default: 'none' },
+      verifiedAt: { type: Date, default: null },
+      rejectReason: { type: String, trim: true, maxlength: 250, default: '' },
+    },
     landlord: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     staffType: { type: String, enum: ['property_manager', 'technician'], default: 'property_manager' },
     propertyAssignments: [{ type: Schema.Types.ObjectId, ref: 'Property' }],

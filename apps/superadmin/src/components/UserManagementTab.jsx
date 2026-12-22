@@ -10,6 +10,27 @@ import {
 } from '../services/superadminApi';
 import { Skeleton } from './ui/SkeletonLoader';
 
+const ROLE_LABELS = { superadmin: 'Superadmin', landlord: 'Landlord', tenant: 'Tenant', business: 'Company', staff: 'Staff' };
+const ROLE_BADGES = { superadmin: 'badge-info', landlord: 'badge-info', tenant: 'badge-success', business: 'badge-neutral', staff: 'badge-neutral' };
+const ID_CHECK = { approved: ['ID verified', 'badge-success'], pending: ['ID check to review', 'badge-warning'], rejected: ['ID rejected', 'badge-danger'] };
+
+/** Every role the account has (main role first), plus the host's ID check when it hosts. */
+const RoleBadges = ({ user }) => {
+  const roles = [...new Set([user.role, ...(user.roles || [])].filter(Boolean))];
+  const hosts = roles.includes('landlord');
+  const [idLabel, idBadge] = ID_CHECK[user.identity?.status] || ['ID not verified', 'badge-neutral'];
+  return (
+    <div className="flex flex-wrap gap-1">
+      {roles.map((role) => (
+        <span key={role} className={`badge ${ROLE_BADGES[role] || 'badge-neutral'}`} title={role === user.role ? 'Main role' : undefined}>
+          {ROLE_LABELS[role] || role}{role === 'landlord' && user.hostingPending ? ' (setup pending)' : ''}
+        </span>
+      ))}
+      {hosts && <span className={`badge ${idBadge}`}>{idLabel}</span>}
+    </div>
+  );
+};
+
 export const UserManagementTab = () => {
   const dialog = useDialog();
   const [users, setUsers] = useState([]);
@@ -174,19 +195,6 @@ export const UserManagementTab = () => {
     }
   };
 
-  const getRoleBadge = (role) => {
-    switch (role) {
-      case 'superadmin':
-        return <span className="badge badge-info">Superadmin</span>;
-      case 'landlord':
-        return <span className="badge badge-info">Landlord</span>;
-      case 'tenant':
-        return <span className="badge badge-success">Tenant</span>;
-      default:
-        return <span className="badge badge-neutral">{role}</span>;
-    }
-  };
-
   return (
     <div className="space-y-6">
       {/* Top Banner & Action */}
@@ -265,10 +273,12 @@ export const UserManagementTab = () => {
             onChange={(e) => setRoleFilter(e.target.value)}
             className="input"
           >
-            <option value="all">All Roles</option>
-            <option value="landlord">Landlords</option>
+            <option value="all">All roles</option>
+            <option value="landlord">Hosts (landlords)</option>
+            <option value="unverified_host">Hosts without an approved ID</option>
             <option value="tenant">Tenants</option>
             <option value="business">Companies</option>
+            <option value="staff">Staff</option>
             <option value="superadmin">Superadmins</option>
           </select>
 
@@ -291,7 +301,7 @@ export const UserManagementTab = () => {
             <thead className="bg-surface-sunken border-b border-line text-ink-muted uppercase text-[10px] tracking-wider">
               <tr>
                 <th className="py-3.5 px-5">User</th>
-                <th className="py-3.5 px-5">Role</th>
+                <th className="py-3.5 px-5">Roles</th>
                 <th className="py-3.5 px-5">Contact Details</th>
                 <th className="py-3.5 px-5">Parent Landlord</th>
                 <th className="py-3.5 px-5">Status</th>
@@ -341,7 +351,7 @@ export const UserManagementTab = () => {
                       </div>
                     </td>
                     <td className="py-3.5 px-5">
-                      {getRoleBadge(u.role)}
+                      <RoleBadges user={u} />
                     </td>
                     <td className="py-3.5 px-5 text-ink-soft">
                       <div className="space-y-0.5">

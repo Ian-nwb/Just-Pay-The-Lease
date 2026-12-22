@@ -31,7 +31,7 @@ try {
 
   const landlord = await User.create({
     firstName: 'Alexander', lastName: 'Vance', email: 'landlord@jptl.dev', phone: '09171234500',
-    password: PASSWORD, role: 'landlord', plan: 'pro', onboardingCompleted: true, status: 'active',
+    password: PASSWORD, role: 'landlord', plan: 'pro', onboardingCompleted: true, status: 'active', identity: { status: 'approved', verifiedAt: new Date() },
     company: 'Vance Realty Holdings', timezone: 'Asia/Manila',
     preferences: { currency: 'PHP', timezone: 'Asia/Manila', alerts: { newTicket: true, overduePayment: true, leaseExpiration: true, dailySummaryEmail: false } },
   });

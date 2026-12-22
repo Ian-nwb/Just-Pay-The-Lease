@@ -30,6 +30,8 @@ const paymentSchema = new mongoose.Schema(
       reversedAt: { type: Date, default: null },
       reversedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
       reversalReason: { type: String, default: '' },
+      // Acknowledgement receipt for this amount, e.g. AR-2026-00012 (one series per landlord per year).
+      receiptNumber: { type: String, default: null },
     }],
     // Audited edits to billed amounts and due dates.
     corrections: [{

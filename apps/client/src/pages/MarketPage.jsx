@@ -48,6 +48,8 @@ export function MarketPage({ onNavigate = () => {} }) {
   const isHost = isAuthenticated && canHostOnMarket(user);
   const isPropertyManager = isHost && role === 'staff';
   const isTenant = role === 'tenant';
+  // Renters and landlords can book stays (the server refuses a host's own stay).
+  const canBook = role === 'tenant' || role === 'landlord';
   // Reloads everything when the account or its active role changes (switching renter ↔ host).
   const viewerKey = isAuthenticated ? `${user?.id || user?._id || 'member'}:${user?.role}` : 'guest';
 
@@ -80,7 +82,11 @@ export function MarketPage({ onNavigate = () => {} }) {
 
   /* ── Modals ───────────────────────────────────────────────────────────── */
   const [postRequest, setPostRequest] = useState(null);
-  const [stayRequest, setStayRequest] = useState(null);
+  // /market?stay=<id> opens that stay (the landing page links here).
+  const [stayRequest, setStayRequest] = useState(() => {
+    const id = new URLSearchParams(window.location.search).get('stay');
+    return id && /^[a-f0-9]{24}$/i.test(id) ? { id, stay: null } : null;
+  });
   const [placeRequest, setPlaceRequest] = useState(null); // a home for rent or land parcel
   const [parkingRequest, setParkingRequest] = useState(null);
   const [parkingVersion, setParkingVersion] = useState(0);
@@ -382,7 +388,7 @@ export function MarketPage({ onNavigate = () => {} }) {
   }, [viewerKey]);
 
   const market = {
-    user, role, isAuthenticated, isMember, isHost, isPropertyManager, isTenant, viewerKey, toast,
+    user, role, isAuthenticated, isMember, isHost, isPropertyManager, isTenant, canBook, viewerKey, toast,
     navigate: onNavigate,
     requireMember,
     openAuth: ({ mode = 'signin' } = {}) => { clearPendingAction(); setAuthGate({ action: null, mode }); },
