@@ -161,7 +161,7 @@ function Composer({ canAttach, onSend, focusToken }) {
   );
 }
 
-function ThreadView() {
+function ThreadView({ onClose }) {
   const market = useMarket();
   const { chat } = market;
   const conversation = chat.active;
@@ -193,6 +193,11 @@ function ThreadView() {
             </button>
           )}
         </div>
+        {onClose && (
+          <button type="button" onClick={onClose} aria-label="Close messages" title="Close messages" className="btn btn-ghost btn-icon h-9 w-9 shrink-0">
+            <X className="h-4 w-4" />
+          </button>
+        )}
       </div>
 
       <div
@@ -227,7 +232,7 @@ function ThreadView() {
 }
 
 /** Bottom-right inquiry chat. Text for everyone; photos (≤ 10 MB) and auto-reply for hosts; no calls. */
-export function MarketChatPanel({ className = '' }) {
+export function MarketChatPanel({ className = '', onClose = null }) {
   const market = useMarket();
   const { chat } = market;
 
@@ -245,7 +250,7 @@ export function MarketChatPanel({ className = '' }) {
   } else if (!market.isMember && !market.isHost) {
     body = <EmptyState icon={MessageCircle} title="Browsing only">Market chat is for tenants, hosts and property managers.</EmptyState>;
   } else if (chat.activeId) {
-    body = <ThreadView />;
+    body = <ThreadView onClose={onClose} />;
   } else {
     body = (
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -271,11 +276,18 @@ export function MarketChatPanel({ className = '' }) {
             <MessageCircle className="h-4 w-4" aria-hidden="true" /> Messages
             {chat.unreadTotal > 0 && <span className="badge badge-success">{chat.unreadTotal} unread</span>}
           </h2>
-          {market.isHost && (
-            <button type="button" onClick={market.openAutoReply} aria-label="Auto-reply settings" title="Auto-reply settings" className="btn btn-ghost btn-icon h-10 w-10">
-              <Settings className="h-4 w-4" />
-            </button>
-          )}
+          <div className="flex items-center gap-1">
+            {market.isHost && (
+              <button type="button" onClick={market.openAutoReply} aria-label="Auto-reply settings" title="Auto-reply settings" className="btn btn-ghost btn-icon h-9 w-9">
+                <Settings className="h-4 w-4" />
+              </button>
+            )}
+            {onClose && (
+              <button type="button" onClick={onClose} aria-label="Close messages" title="Close messages" className="btn btn-ghost btn-icon h-9 w-9">
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
         </header>
       )}
       {chat.activeId && <h2 id="market-chat-heading" className="sr-only">Messages</h2>}

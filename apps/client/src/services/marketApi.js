@@ -16,7 +16,7 @@ const data = (promise) => promise.then((res) => res.data);
 
 export const marketApi = {
   // Feed posts
-  listPosts: ({ cursor, sort } = {}) => data(api.get(`/market/posts${query({ cursor, sort })}`)),
+  listPosts: ({ cursor, sort, q } = {}) => data(api.get(`/market/posts${query({ cursor, sort, q })}`)),
   getPost: (id) => data(api.get(`/market/posts/${id}`)),
   recordActivity: (body) => data(api.post('/market/activity', body)),
   listMyPosts: () => data(api.get('/market/posts/mine')),

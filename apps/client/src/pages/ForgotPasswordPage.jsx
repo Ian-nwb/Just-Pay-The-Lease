@@ -382,7 +382,7 @@ export const ForgotPasswordPage = ({ onNavigate = () => {} }) => {
     <div className="min-h-screen w-full flex flex-col md:flex-row bg-slate-50 dark:bg-surface-sunken text-slate-900 dark:text-slate-100 font-sans selection:bg-indigo-600/30 selection:text-indigo-300">
 
       {/* LEFT PANEL */}
-      <div className="w-full md:w-[45%] lg:w-[42%] min-h-[280px] md:min-h-screen bg-[#0F172A] dark:bg-surface p-6 sm:p-10 md:p-12 flex flex-col justify-between relative overflow-hidden border-b md:border-b-0 md:border-r border-white/10 dark:border-line">
+      <div className="w-full md:w-[45%] lg:w-[42%] min-h-[280px] md:min-h-screen bg-[#2A3488] dark:bg-surface p-6 sm:p-10 md:p-12 flex flex-col justify-between relative overflow-hidden border-b md:border-b-0 md:border-r border-white/10 dark:border-line">
 
         <div className="relative z-10 flex items-center justify-between">
           <AuthBrandBar theme={theme} onToggleTheme={toggleTheme} onNavigate={onNavigate} />

@@ -18,7 +18,7 @@ import { TenantSettingsTab } from '../components/tenant/TenantSettingsTab';
 import { TenantDocumentsTab } from '../components/tenant/TenantDocumentsTab';
 import { TenantNoticesTab } from '../components/tenant/TenantNoticesTab';
 import { TenantInventoryTab } from '../components/tenant/TenantInventoryTab';
-import { WorkspaceMessagesTab } from '../components/common/WorkspaceMessagesTab';
+import { WorkspaceMessagesTab, FloatingWorkspaceMessages } from '../components/common/WorkspaceMessagesTab';
 import { useInbox } from '../services/inbox';
 import { PayRentModal } from '../components/tenant/PayRentModal';
 import { AdvancePaymentModal } from '../components/tenant/AdvancePaymentModal';
@@ -695,7 +695,6 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
           { key: 'maintenance', label: 'Repairs', icon: Wrench, badge: tickets.filter((t) => t.status !== 'resolved').length || undefined },
           { key: 'lease', label: 'My Lease', icon: FileText },
           { key: 'inventory', label: 'Inventory', icon: FileCheck },
-          { key: 'messages', label: 'Messages', icon: MessageCircle, badge: unreadMessages || undefined },
         ]}
         activeKey={activeTab}
         onSelect={handleTabChange}
@@ -719,7 +718,6 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
           { key: 'documents', label: 'Documents & Verification', icon: FileCheck },
           { key: 'notices', label: 'Notices', icon: FileWarning },
           { key: 'inventory', label: 'Unit Inventory', icon: FileCheck },
-          { key: 'messages', label: 'Messages', icon: MessageCircle, badge: unreadMessages || undefined },
           { key: 'trips', label: 'My trips', icon: Luggage },
           { key: 'settings', label: 'Account & Settings', icon: Settings },
         ]}
@@ -729,6 +727,8 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
         theme={theme}
         toggleTheme={toggleTheme}
       />
+
+      {activeTab !== 'messages' && <FloatingWorkspaceMessages />}
 
     </div>
   );

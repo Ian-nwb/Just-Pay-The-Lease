@@ -197,7 +197,7 @@ export function MarketPage({ onNavigate = () => {} }) {
   }, [isHost]);
 
   /* ── Feed ─────────────────────────────────────────────────────────────── */
-  const [feed, setFeed] = useState({ items: [], nextCursor: null, loading: false, error: '', sort: 'foryou', personalized: false, loaded: false });
+  const [feed, setFeed] = useState({ items: [], nextCursor: null, loading: false, error: '', sort: 'foryou', q: '', personalized: false, loaded: false });
   const feedRef = useRef(feed);
   useEffect(() => { feedRef.current = feed; });
   const feedRequestRef = useRef(0);
@@ -205,14 +205,15 @@ export function MarketPage({ onNavigate = () => {} }) {
   const [postOverrides, setPostOverrides] = useState({});
   const [postsVersion, setPostsVersion] = useState(0);
 
-  const loadFeed = useCallback(async ({ reset = false, sort } = {}) => {
+  const loadFeed = useCallback(async ({ reset = false, sort, q } = {}) => {
     const current = feedRef.current;
     const nextSort = sort || current.sort;
+    const nextQ = q ?? current.q;
     if (!reset && (current.loading || !current.nextCursor)) return;
     const requestId = ++feedRequestRef.current;
-    setFeed((state) => ({ ...state, sort: nextSort, loading: true, error: '' }));
+    setFeed((state) => ({ ...state, sort: nextSort, q: nextQ, loading: true, error: '', ...(reset ? { items: [], nextCursor: null } : {}) }));
     try {
-      const page = await marketApi.listPosts({ sort: nextSort, cursor: reset ? undefined : current.nextCursor });
+      const page = await marketApi.listPosts({ sort: nextSort, q: nextQ.trim() || undefined, cursor: reset ? undefined : current.nextCursor });
       if (requestId !== feedRequestRef.current) return;
       const items = Array.isArray(page?.items) ? page.items : [];
       noteBookmarks('post', items);
@@ -396,6 +397,7 @@ export function MarketPage({ onNavigate = () => {} }) {
     loadMoreFeed: () => loadFeed(),
     reloadFeed: () => loadFeed({ reset: true }),
     setFeedSort: (sort) => { if (sort !== feedRef.current.sort) loadFeed({ reset: true, sort }); },
+    setFeedSearch: (q) => { if (q.trim() !== feedRef.current.q.trim()) loadFeed({ reset: true, q }); },
     vote,
     hidePost: (post) => {
       hiddenRef.current = rememberHiddenPost(post._id);
@@ -404,7 +406,7 @@ export function MarketPage({ onNavigate = () => {} }) {
     },
     onPostSaved: (post, { created }) => {
       if (created) {
-        setFeed((state) => (state.sort === 'new' ? { ...state, items: [post, ...state.items] } : state));
+        setFeed((state) => (state.sort === 'new' && !state.q ? { ...state, items: [post, ...state.items] } : state));
         setMyPosts((list) => [post, ...list]);
       } else {
         patchPost(post._id, post);

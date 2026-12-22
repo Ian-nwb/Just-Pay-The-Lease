@@ -9,7 +9,7 @@ import ParkingSpace from '../../shared/models/parkingSpace.model.js';
 import {
   MarketError, idOf, isMember, marketHostId, assertId, cleanText, publicProfile, loadProfiles, displayName,
   parseJsonArray, storeListingPhotos, mergeMedia, serializeMedia, encodeCursor, decodeCursor,
-  newestFirstAfter, pageLimit,
+  newestFirstAfter, pageLimit, escapeRegex,
 } from './market.shared.js';
 import { forYouPage, recordActivity } from './forYou.service.js';
 
@@ -75,7 +75,10 @@ const FEED_SORTS = ['foryou', 'new', 'top'];
  * Cursor pagination; nextCursor is null on the last page.
  */
 export async function listFeed(viewer, query = {}) {
-  const sort = FEED_SORTS.includes(query.sort) ? query.sort : 'foryou';
+  const search = searchFilter(query.q);
+  // A search has no personal ranking: "For you" falls back to the most upvoted matches.
+  let sort = FEED_SORTS.includes(query.sort) ? query.sort : 'foryou';
+  if (search && sort === 'foryou') sort = 'top';
   const limit = pageLimit(query.limit, FEED_PAGE_SIZE, 30);
   const cursor = decodeCursor(query.cursor);
 
@@ -105,7 +108,7 @@ export async function listFeed(viewer, query = {}) {
   }
 
   const order = sort === 'top' ? { score: -1, createdAt: -1, _id: -1 } : { createdAt: -1, _id: -1 };
-  const rows = await MarketPost.find(filter).sort(order).limit(limit + 1).lean();
+  const rows = await MarketPost.find(search ? { $and: [filter, search] } : filter).sort(order).limit(limit + 1).lean();
   const page = rows.slice(0, limit);
   const last = page[page.length - 1];
   const nextCursor = rows.length > limit && last
@@ -115,6 +118,18 @@ export async function listFeed(viewer, query = {}) {
 }
 
 const LISTING_TYPE_REASON = { renting: 'rentals', leasing: 'leases', selling: 'properties for sale' };
+
+/** Feed search: every word (up to 6) must appear in the title, description, location or size. */
+function searchFilter(q) {
+  const words = String(q || '').trim().slice(0, 100).split(/\s+/).filter(Boolean).slice(0, 6);
+  if (!words.length) return null;
+  return {
+    $and: words.map((word) => {
+      const pattern = new RegExp(escapeRegex(word), 'i');
+      return { $or: [{ title: pattern }, { body: pattern }, { location: pattern }, { size: pattern }] };
+    }),
+  };
+}
 
 /** Why a post is in someone's For you feed, in words, e.g. "Because you looked at Makati". */
 function reasonText(reason, post) {

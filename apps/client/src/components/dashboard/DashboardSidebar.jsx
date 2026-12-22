@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayoutDashboard, Building2, Users, Wrench, DollarSign, Settings, LogOut, ChevronLeft, ChevronRight, Megaphone, CalendarClock, FileCheck, ShieldAlert, ClipboardList, MessageCircle, FileSpreadsheet, LandPlot, Globe, BedDouble } from 'lucide-react';
+import { LayoutDashboard, Building2, Users, Wrench, DollarSign, Settings, LogOut, ChevronLeft, ChevronRight, Megaphone, CalendarClock, FileCheck, ShieldAlert, ClipboardList, FileSpreadsheet, LandPlot, Globe, BedDouble } from 'lucide-react';
 import { AppBrand } from '../common/AppBrand';
 import { HelpLink } from '../common/HelpLink';
 import { UnreadCount } from '../common/UnreadCount';
@@ -19,7 +19,6 @@ const NAV_ITEMS = [
   { key: 'lease-extensions', label: 'Lease Extensions', icon: CalendarClock },
   { key: 'eviction-notices', label: 'Eviction Notices', icon: ShieldAlert },
   { key: 'inventory', label: 'Unit Inventory', icon: ClipboardList },
-  { key: 'messages', label: 'Messages', icon: MessageCircle },
   { key: 'staff', label: 'Staff', icon: Users },
 ];
 

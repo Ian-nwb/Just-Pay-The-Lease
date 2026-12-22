@@ -28,7 +28,7 @@ import { LeaseExtensionsTab } from '../components/dashboard/LeaseExtensionsTab';
 import { EvictionNoticesTab } from '../components/dashboard/EvictionNoticesTab';
 import { StaffManagementTab } from '../components/dashboard/StaffManagementTab';
 import { InventoryTab } from '../components/dashboard/InventoryTab';
-import { WorkspaceMessagesTab } from '../components/common/WorkspaceMessagesTab';
+import { WorkspaceMessagesTab, FloatingWorkspaceMessages } from '../components/common/WorkspaceMessagesTab';
 import { ListingsTab } from '../components/dashboard/ListingsTab';
 import { HomeListingForm } from '../components/homes/HomeListingForm';
 import { useInbox } from '../services/inbox';
@@ -1726,7 +1726,6 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
           { key: 'tenants', label: 'Tenants Directory', icon: Users },
           { key: 'payments', label: 'Rent Roll & Financials', icon: DollarSign },
           { key: 'reports', label: 'Reports & Exports', icon: FileCheck },
-          { key: 'messages', label: 'Messages', icon: MessageCircle, badge: unreadMessages || undefined },
           { key: 'tickets', label: 'Maintenance Pipeline', icon: Wrench, badge: pendingTickets || undefined },
           { key: 'announcements', label: 'Announcements Broadcast', icon: Megaphone },
           { key: 'documents', label: 'Documents & Verification', icon: FileCheck, badge: documents.filter((d) => d.status === 'Pending Review').length || undefined },
@@ -1743,6 +1742,8 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
         theme={theme}
         toggleTheme={toggleTheme}
       />
+
+      {activeView !== 'messages' && <FloatingWorkspaceMessages />}
 
     </div>
   );
