@@ -1,9 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Reveal } from './Reveal';
 import { BedDouble, Building, LandPlot, MapPin, Search, SquareParking } from 'lucide-react';
 import { marketApi } from '../../services/marketApi';
 import { formatPeso } from '../market/marketUtils';
+
+const HeroBlueprintCanvas = lazy(() =>
+  import('./HeroBlueprintCanvas').then((m) => ({ default: m.HeroBlueprintCanvas })),
+);
 
 const KINDS = [
   { value: 'all', label: 'Stays', icon: BedDouble, placeholder: 'Where to? Try Makati or Cebu' },
@@ -33,7 +37,7 @@ function RotatingWord() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: '-0.35em', opacity: 0 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="inline-block whitespace-nowrap"
+          className="inline-block whitespace-nowrap text-[var(--l-accent)]"
         >
           {WORDS[index]}.
         </motion.span>
@@ -83,6 +87,7 @@ function JustListed({ onNavigate }) {
 }
 
 export const HeroSection = ({ onNavigate = () => {} }) => {
+  const heroRef = useRef(null);
   const [kind, setKind] = useState(KINDS[0]);
   const [where, setWhere] = useState('');
 
@@ -96,8 +101,12 @@ export const HeroSection = ({ onNavigate = () => {} }) => {
   };
 
   return (
-    <section className="relative">
-      <div className="mx-auto max-w-7xl px-4 pt-14 pb-16 sm:px-6 lg:px-8 lg:pt-24 lg:pb-20">
+    <section ref={heroRef} className="relative overflow-x-clip">
+      <Suspense fallback={null}>
+        <HeroBlueprintCanvas heroRef={heroRef} />
+      </Suspense>
+
+      <div className="relative z-10 mx-auto max-w-7xl px-4 pt-14 pb-16 sm:px-6 lg:px-8 lg:pt-24 lg:pb-20">
         <h1 className="landing-rise max-w-4xl font-grotesk text-[clamp(2.6rem,7vw,5.75rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-[var(--l-ink)] [text-wrap:balance]">
           <span className="sr-only">Rent a condo, home, parking slot or lot. Rent out yours.</span>
           <span aria-hidden="true">

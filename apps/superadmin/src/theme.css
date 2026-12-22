@@ -10,9 +10,9 @@
  * Legacy Tailwind color names used across the codebase are remapped below so
  * they land on this palette too.
  *
- * Accessibility note: white text on emerald-500 (#10B981) is only 2.5:1, so the
- * filled CTA uses --cta-fill (#047857, 5.5:1). #10B981 stays the brand emerald for
- * icons, rings, progress and accents that carry no text.
+ * Palette: dominant #FAFAFA (page), supporting #C5C4B9 (borders & dividers), accent
+ * #2A3488 (buttons, highlights, focus). White on #2A3488 is 10.8:1. Green stays for
+ * "success" status only.
  */
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -21,31 +21,31 @@
   :root {
     color-scheme: light;
 
-    /* Surfaces */
-    --app: #F8FAFC;
+    /* Surfaces: dominant #FAFAFA for the page, crisp white for cards, supporting #C5C4B9 for borders */
+    --app: #FAFAFA;
     --surface: #FFFFFF;
-    --surface-sunken: #F8FAFC;
-    --surface-hover: #F1F5F9;
-    --line: #E2E8F0;
-    --line-strong: #CBD5E1;
+    --surface-sunken: #F4F4F2;
+    --surface-hover: #EFEFED;
+    --line: #E2E2DC;
+    --line-strong: #C5C4B9;
 
-    /* Brand & actions */
-    --brand: #0F172A;
-    --brand-hover: #1E293B;
+    /* Brand & actions: accent #2A3488 for buttons and highlights */
+    --brand: #2A3488;
+    --brand-hover: #21296D;
     --brand-ink: #FFFFFF;
-    --cta: #10B981;
-    --cta-fill: #047857;
-    --cta-fill-hover: #065F46;
-    --info: #2563EB;
-    --info-hover: #1D4ED8;
-    --info-text: #2563EB;
+    --cta: #2A3488;
+    --cta-fill: #2A3488;
+    --cta-fill-hover: #21296D;
+    --info: #2A3488;
+    --info-hover: #21296D;
+    --info-text: #2A3488;
 
-    /* Text */
-    --ink: #1E293B;
-    --ink-strong: #0F172A;
-    --ink-soft: #334155;
-    --ink-muted: #64748B;
-    --placeholder: #64748B;
+    /* Text: warm darks on #F2F1E8 / #FAF9F3 */
+    --ink: #292924;
+    --ink-strong: #1A1A17;
+    --ink-soft: #44433C;
+    --ink-muted: #5F5E55;
+    --placeholder: #737268;
 
     /* Status */
     --success-ink: #15803D;
@@ -59,24 +59,27 @@
     --danger-ink: #B91C1C;
     --danger-bg: #FEE2E2;
     --danger-line: #FECACA;
-    --info-soft-ink: #1D4ED8;
-    --info-soft-bg: #DBEAFE;
-    --info-soft-line: #BFDBFE;
-    --neutral-soft-bg: #F1F5F9;
-    --neutral-soft-line: #E2E8F0;
+    --info-soft-ink: #21296D;
+    --info-soft-bg: #E3E5F5;
+    --info-soft-line: #BFC4E6;
+    --neutral-soft-bg: #F2F2F0;
+    --neutral-soft-line: #E2E2DC;
 
     /* Focus & elevation */
-    --focus: #2563EB;
-    --focus-ring: rgba(37, 99, 235, 0.22);
-    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.06);
-    --shadow-pop: 0 16px 40px -12px rgba(15, 23, 42, 0.22), 0 4px 10px -4px rgba(15, 23, 42, 0.08);
+    --focus: #2A3488;
+    --focus-ring: rgba(42, 52, 136, 0.24);
+    --shadow-card: 0 1px 2px rgba(26, 26, 23, 0.05), 0 1px 3px rgba(26, 26, 23, 0.06);
+    --shadow-pop: 0 16px 40px -12px rgba(26, 26, 23, 0.22), 0 4px 10px -4px rgba(26, 26, 23, 0.08);
 
-    /* Legacy Tailwind names → palette. indigo/purple/violet/blue = info blue; rose = danger red. */
-    --color-indigo-50: #EFF6FF; --color-indigo-100: #DBEAFE; --color-indigo-200: #BFDBFE; --color-indigo-300: #93C5FD;
-    --color-indigo-400: #60A5FA; --color-indigo-500: #3B82F6; --color-indigo-600: #2563EB; --color-indigo-700: #1D4ED8;
-    --color-indigo-800: #1E40AF; --color-indigo-900: #1E3A8A; --color-indigo-950: #172554;
-    --color-purple-400: #60A5FA; --color-purple-500: #3B82F6; --color-purple-600: #2563EB; --color-purple-700: #1D4ED8;
-    --color-violet-400: #60A5FA; --color-violet-500: #3B82F6; --color-violet-600: #2563EB; --color-violet-700: #1D4ED8;
+    /* Legacy Tailwind names → palette. indigo/purple/violet/blue = the #2A3488 accent scale; rose = danger red. */
+    --color-indigo-50: #F0F1FA; --color-indigo-100: #E3E5F5; --color-indigo-200: #BFC4E6; --color-indigo-300: #979FD6;
+    --color-indigo-400: #6F7AC4; --color-indigo-500: #4854AD; --color-indigo-600: #2A3488; --color-indigo-700: #21296D;
+    --color-indigo-800: #192055; --color-indigo-900: #131840; --color-indigo-950: #0B0E26;
+    --color-blue-50: #F0F1FA; --color-blue-100: #E3E5F5; --color-blue-200: #BFC4E6; --color-blue-300: #979FD6;
+    --color-blue-400: #6F7AC4; --color-blue-500: #4854AD; --color-blue-600: #2A3488; --color-blue-700: #21296D;
+    --color-blue-800: #192055; --color-blue-900: #131840; --color-blue-950: #0B0E26;
+    --color-purple-400: #6F7AC4; --color-purple-500: #4854AD; --color-purple-600: #2A3488; --color-purple-700: #21296D;
+    --color-violet-400: #6F7AC4; --color-violet-500: #4854AD; --color-violet-600: #2A3488; --color-violet-700: #21296D;
     --color-rose-50: #FEF2F2; --color-rose-100: #FEE2E2; --color-rose-200: #FECACA; --color-rose-300: #FCA5A5;
     --color-rose-400: #F87171; --color-rose-500: #EF4444; --color-rose-600: #DC2626; --color-rose-700: #B91C1C;
     --color-rose-800: #991B1B; --color-rose-900: #7F1D1D; --color-rose-950: #450A0A;
@@ -97,15 +100,15 @@
     --line: #232934;
     --line-strong: #323946;
 
-    --brand: #E8EAEE;
-    --brand-hover: #FFFFFF;
-    --brand-ink: #0B0E13;
-    --cta: #10B981;
-    --cta-fill: #047857;
-    --cta-fill-hover: #059669;
-    --info: #2563EB;
-    --info-hover: #1D4ED8;
-    --info-text: #60A5FA;
+    --brand: #3D4AB0;
+    --brand-hover: #4D5BC2;
+    --brand-ink: #FFFFFF;
+    --cta: #979FD6;
+    --cta-fill: #3D4AB0;
+    --cta-fill-hover: #4D5BC2;
+    --info: #3D4AB0;
+    --info-hover: #4D5BC2;
+    --info-text: #979FD6;
 
     --ink: #E3E6EB;
     --ink-strong: #F6F7F9;
@@ -124,14 +127,14 @@
     --danger-ink: #F87171;
     --danger-bg: rgba(239, 68, 68, 0.14);
     --danger-line: rgba(248, 113, 113, 0.32);
-    --info-soft-ink: #93C5FD;
-    --info-soft-bg: rgba(59, 130, 246, 0.16);
-    --info-soft-line: rgba(147, 197, 253, 0.3);
+    --info-soft-ink: #BFC4E6;
+    --info-soft-bg: rgba(42, 52, 136, 0.3);
+    --info-soft-line: rgba(151, 159, 214, 0.32);
     --neutral-soft-bg: #1A1F28;
     --neutral-soft-line: #323946;
 
-    --focus: #60A5FA;
-    --focus-ring: rgba(96, 165, 250, 0.3);
+    --focus: #979FD6;
+    --focus-ring: rgba(151, 159, 214, 0.3);
     --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
     --shadow-pop: 0 16px 40px -12px rgba(0, 0, 0, 0.7), 0 4px 10px -4px rgba(0, 0, 0, 0.45);
 
@@ -204,7 +207,7 @@
 
   /* Inputs & selects: one standard look in both themes. */
   :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"], [type="hidden"]), select, textarea):not([class*="bg-transparent"]) {
-    background-color: var(--surface) !important;
+    background-color: #FFFFFF !important;
     border-color: var(--line-strong) !important;
     color: var(--ink);
   }
@@ -391,6 +394,14 @@
   /* Light theme: muted text never below AA. */
   :root:not(.dark) :is([class~="text-slate-400"], [class~="text-gray-400"]) { color: var(--ink-muted) !important; }
 
+  /* Light theme: hard-coded white/slate surfaces and text follow the warm palette. */
+  :root:not(.dark) [class~="bg-white"] { background-color: var(--surface) !important; }
+  :root:not(.dark) [class~="bg-slate-50"] { background-color: var(--surface-sunken) !important; }
+  :root:not(.dark) :is([class~="bg-slate-100"], [class~="bg-slate-200"]) { background-color: var(--surface-hover) !important; }
+  :root:not(.dark) :is([class~="text-slate-500"], [class~="text-gray-500"]) { color: var(--ink-muted) !important; }
+  :root:not(.dark) :is([class~="text-slate-600"], [class~="text-slate-700"], [class~="text-gray-600"], [class~="text-gray-700"]) { color: var(--ink-soft) !important; }
+  :root:not(.dark) :is([class~="text-slate-800"], [class~="text-slate-900"], [class~="text-slate-950"], [class~="text-gray-900"]) { color: var(--ink-strong) !important; }
+
   /* Dark theme: slate utilities without a dark: variant follow the navy tokens. */
   .dark :is([class~="bg-white"], [class~="bg-slate-50"]) { background-color: var(--surface) !important; }
   .dark :is([class~="bg-slate-100"], [class~="bg-slate-200"]) { background-color: var(--surface-hover) !important; }
@@ -413,10 +424,10 @@
     background-image: none !important;
     background-color: var(--cta);
   }
-  /* Deep brand backdrops (e.g. from-indigo-950 via-slate-900) → solid navy in both themes. */
+  /* Deep brand backdrops (e.g. from-indigo-950 via-slate-900) → solid accent in both themes. */
   :is([class*="from-indigo-9"], [class*="from-purple-9"], [class*="from-blue-9"], [class*="via-indigo-9"])[class*="bg-gradient-to-"] {
     background-image: none !important;
-    background-color: #0F172A !important;
+    background-color: #2A3488 !important;
   }
   [class~="bg-clip-text"] { background: none !important; color: var(--ink-strong) !important; -webkit-text-fill-color: currentColor !important; }
   :is([class~="blur-3xl"], [class~="blur-2xl"], [class*="blur-["])[class*="bg-"]:is([class~="rounded-full"], [class~="absolute"], [class~="fixed"]) { display: none !important; }

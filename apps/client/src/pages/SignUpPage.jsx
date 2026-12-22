@@ -54,7 +54,7 @@ export const SignUpPage = ({ onNavigate = () => {} }) => {
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-slate-50 text-slate-900 dark:bg-surface-sunken dark:text-slate-100 md:flex-row">
-      <div className="flex min-h-[260px] w-full flex-col justify-between border-b border-white/10 bg-[#0F172A] p-6 dark:border-line dark:bg-surface sm:p-10 md:min-h-screen md:w-[45%] md:border-b-0 md:border-r md:p-12 lg:w-[42%]">
+      <div className="flex min-h-[260px] w-full flex-col justify-between border-b border-white/10 bg-[#2A3488] p-6 dark:border-line dark:bg-surface sm:p-10 md:min-h-screen md:w-[45%] md:border-b-0 md:border-r md:p-12 lg:w-[42%]">
         <AuthBrandBar theme={theme} onToggleTheme={toggleTheme} onNavigate={onNavigate} />
         <div className="my-10 max-w-md space-y-5 md:my-auto">
           <h1 className="text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-white sm:text-4xl">One account for stays, rentals and more.</h1>

@@ -44,12 +44,12 @@ function SwitchMenu() {
 
 export const OneAccount = ({ onNavigate = () => {} }) => (
   <section className="px-4 py-6 sm:px-6 lg:px-8">
-    <Reveal className="mx-auto grid max-w-7xl items-center gap-12 overflow-hidden rounded-[2rem] bg-[#053B2C] px-6 py-16 text-white sm:px-10 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:px-16 lg:py-24">
+    <Reveal className="mx-auto grid max-w-7xl items-center gap-12 overflow-hidden rounded-[2rem] bg-[#2A3488] px-6 py-16 text-white sm:px-10 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:px-16 lg:py-24">
       <div>
         <h2 className="max-w-xl font-grotesk text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.05] tracking-[-0.03em] [text-wrap:balance]">
           One account for every side of renting.
         </h2>
-        <p className="mt-5 max-w-lg text-lg leading-relaxed text-[#C9E9DB]">
+        <p className="mt-5 max-w-lg text-lg leading-relaxed text-[#E3E5F5]">
           Book a condo this weekend. Pay rent on the unit you live in. List the parking slot you don’t use. It’s all one login, and you switch from the menu.
         </p>
         <button type="button" onClick={() => onNavigate('/signup')} className="landing-cta-light mt-10">

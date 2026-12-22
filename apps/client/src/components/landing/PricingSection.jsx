@@ -73,19 +73,19 @@ export const PricingSection = ({ onNavigate = () => {} }) => (
             <Reveal.Item
               key={tier.id}
               whileHover={tier.comingSoon ? undefined : { y: -6 }}
-              className={`flex flex-col rounded-[2rem] p-8 sm:p-9 ${dark ? 'bg-[#053B2C] text-white' : 'bg-[var(--l-band)] text-[var(--l-ink)]'} ${tier.comingSoon ? 'opacity-75' : ''}`}
+              className={`flex flex-col rounded-[2rem] p-8 sm:p-9 ${dark ? 'bg-[#2A3488] text-white' : 'bg-[var(--l-band)] text-[var(--l-ink)]'} ${tier.comingSoon ? 'opacity-75' : ''}`}
             >
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-lg font-semibold">{tier.name}</h3>
                 {dark && <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium">Best for growing landlords</span>}
               </div>
-              <p className={`mt-1 text-[15px] ${dark ? 'text-[#C9E9DB]' : 'text-[var(--l-muted)]'}`}>{tier.who}</p>
+              <p className={`mt-1 text-[15px] ${dark ? 'text-[#E3E5F5]' : 'text-[var(--l-muted)]'}`}>{tier.who}</p>
 
               <p className="mt-8 flex items-baseline gap-2">
                 {tier.price ? (
                   <>
                     <span className="font-grotesk text-5xl font-semibold tracking-[-0.03em] tabular-nums">{tier.price}</span>
-                    <span className={`text-[15px] ${dark ? 'text-[#C9E9DB]' : 'text-[var(--l-muted)]'}`}>{tier.period}</span>
+                    <span className={`text-[15px] ${dark ? 'text-[#E3E5F5]' : 'text-[var(--l-muted)]'}`}>{tier.period}</span>
                   </>
                 ) : (
                   <span className="font-grotesk text-4xl font-semibold tracking-[-0.03em]">{tier.priceLabel}</span>
@@ -95,7 +95,7 @@ export const PricingSection = ({ onNavigate = () => {} }) => (
               <ul className="mt-8 flex-1 space-y-3">
                 {tier.features.map((feature) => (
                   <li key={feature} className="flex gap-3 text-[15px] leading-snug">
-                    <Check className={`mt-0.5 h-4 w-4 shrink-0 ${dark ? 'text-[#6EE7B7]' : 'text-[var(--l-accent)]'}`} aria-hidden="true" />
+                    <Check className={`mt-0.5 h-4 w-4 shrink-0 ${dark ? 'text-[#F2F1E8]' : 'text-[var(--l-accent)]'}`} aria-hidden="true" />
                     <span className={dark ? 'text-white/90' : 'text-[var(--l-ink-soft)]'}>{feature}</span>
                   </li>
                 ))}
