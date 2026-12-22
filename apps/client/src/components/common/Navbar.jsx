@@ -38,7 +38,7 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
           <span className="font-grotesk text-lg font-semibold tracking-tight text-[var(--l-ink)]">JPTL</span>
         </button>
 
-        <nav className="hidden flex-1 items-center gap-1 lg:flex" aria-label="Main">
+        <nav className="hidden flex-1 items-center gap-1 xl:flex" aria-label="Main">
           {/* Market: Quick Stays and the Feed; opens /market without signing in. */}
           <button type="button" onClick={() => onNavigate('/market')} className="btn btn-primary btn-sm mr-1">
             <Store className="h-4 w-4" aria-hidden="true" />
@@ -54,7 +54,7 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-1.5 lg:flex">
+        <div className="hidden items-center gap-1.5 xl:flex">
           <button type="button" onClick={onToggleTheme} aria-label={themeLabel} title={themeLabel} className="btn btn-ghost btn-sm btn-icon">
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
@@ -67,7 +67,7 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
           )}
         </div>
 
-        <div className="flex items-center gap-1 lg:hidden">
+        <div className="flex items-center gap-1 xl:hidden">
           <button type="button" onClick={() => onNavigate('/market')} className="btn btn-primary btn-sm">
             <Store className="h-4 w-4" aria-hidden="true" />
             Market
@@ -82,7 +82,7 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
       </div>
 
       {open && (
-        <div className="bg-[var(--l-bg)] px-4 pb-4 pt-2 lg:hidden">
+        <div className="bg-[var(--l-bg)] px-4 pb-4 pt-2 xl:hidden">
           <nav className="flex flex-col" aria-label="Mobile">
             <PublicLink href="/market?type=all" onNavigate={(path) => { setOpen(false); onNavigate(path); }} className="rounded-xl px-3 py-3 text-left text-[15px] text-[var(--l-ink-soft)] hover:bg-[var(--l-band)]">Find a stay</PublicLink>
             <PublicLink href="/homes" onNavigate={(path) => { setOpen(false); onNavigate(path); }} className="rounded-xl px-3 py-3 text-left text-[15px] text-[var(--l-ink-soft)] hover:bg-[var(--l-band)]">Find a home</PublicLink>

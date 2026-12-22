@@ -57,7 +57,7 @@ function JustListed({ onNavigate }) {
   if (!stays.length) return null;
 
   return (
-    <div className="mt-20 lg:mt-24">
+    <div className="relative z-10 mx-auto max-w-7xl px-4 pt-4 pb-16 sm:px-6 lg:px-8 lg:pb-20">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="text-base font-semibold text-[var(--l-ink)]">Just listed</h2>
         <button type="button" onClick={() => onNavigate('/market')} className="text-sm font-medium text-[var(--l-ink)] underline underline-offset-4 hover:text-[var(--l-muted)]">
@@ -102,66 +102,82 @@ export const HeroSection = ({ onNavigate = () => {} }) => {
 
   return (
     <section ref={heroRef} className="relative overflow-x-clip">
-      <Suspense fallback={null}>
-        <HeroBlueprintCanvas heroRef={heroRef} />
-      </Suspense>
+      {/* The house is framed by this block only, so it never runs behind the listings below. */}
+      <div className="relative">
+        <Suspense fallback={null}>
+          <HeroBlueprintCanvas heroRef={heroRef} />
+        </Suspense>
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 pt-14 pb-16 sm:px-6 lg:px-8 lg:pt-24 lg:pb-20">
-        <h1 className="landing-rise max-w-4xl font-grotesk text-[clamp(2.6rem,7vw,5.75rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-[var(--l-ink)] [text-wrap:balance]">
-          <span className="sr-only">Rent a condo, home, parking slot or lot. Rent out yours.</span>
-          <span aria-hidden="true">
-            Rent a <RotatingWord />
-            <br />
-            Rent out yours.
-          </span>
-        </h1>
-        <p className="landing-rise mt-6 max-w-[36rem] text-lg leading-relaxed text-[var(--l-muted)]" style={{ animationDelay: '80ms' }}>
-          Condos for the weekend, apartments by the month, parking slots and land for your business. Posted by the people who own them, so you message the owner, not a reposter.
-        </p>
-
-        <form onSubmit={search} role="search" aria-label="Search the Market" className="landing-rise mt-10 max-w-3xl" style={{ animationDelay: '160ms' }}>
-          <div role="radiogroup" aria-label="What are you looking for?" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
-            {KINDS.map((item) => {
-              const active = item.value === kind.value;
-              return (
-                <button
-                  key={item.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => setKind(item)}
-                  className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--l-bg)] ${active ? 'bg-[var(--l-ink)] text-[var(--l-bg)]' : 'text-[var(--l-muted)] hover:bg-[var(--l-line-soft)] hover:text-[var(--l-ink)]'}`}
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pt-14 pb-16 sm:px-6 lg:px-8 lg:pt-24 lg:pb-20">
+          <h1 className="landing-rise font-hero text-black dark:text-[var(--l-ink)]">
+            <span className="sr-only">Rent a condo, home, parking slot or lot. Rent out yours.</span>
+            {/* Everything below is sized in em off this one font size, so the lockup scales as a unit.
+                It stacks on phones; a wrapping row would jump as the word changes length. */}
+            <span aria-hidden="true" className="flex flex-col items-start gap-[0.16em] text-[clamp(5.5rem,13.9vw,13.2rem)] sm:flex-row sm:gap-[0.24em]">
+              {/* Line height equals Inter's cap height, so the box hugs the letters. */}
+              <span className="-ml-[0.05em] font-black leading-[0.727]">Rent</span>
+              <span className="flex flex-col">
+                <span className="text-[0.49em] font-semibold leading-[0.8]">
+                  <RotatingWord />
+                </span>
+                {/* The fill sits over the stroke to hide the overlapping contours inside each letter. */}
+                <span
+                  className="whitespace-nowrap text-[0.417em] font-light leading-[1.07] text-[var(--l-bg)] [paint-order:stroke_fill]"
+                  style={{ WebkitTextStroke: '3px var(--l-ink)' }}
                 >
-                  <item.icon className="h-4 w-4" aria-hidden="true" /> {item.label}
-                </button>
-              );
-            })}
-          </div>
-          <div className="mt-3 flex items-center gap-2 rounded-2xl border border-[var(--l-line)] bg-[var(--l-card)] p-2 pl-4 [box-shadow:var(--l-shadow)] focus-within:border-[var(--l-ink-soft)]">
-            <MapPin className="h-5 w-5 shrink-0 text-[var(--l-faint)]" aria-hidden="true" />
-            <label htmlFor="landing-where" className="sr-only">Location</label>
-            <input
-              id="landing-where"
-              value={where}
-              onChange={(event) => setWhere(event.target.value)}
-              maxLength={100}
-              placeholder={kind.placeholder}
-              className="h-12 min-w-0 flex-1 bg-transparent text-base text-[var(--l-ink)] placeholder:text-[var(--l-faint)] focus:outline-none"
-            />
-            <button type="submit" className="landing-cta shrink-0 !rounded-xl !px-5">
-              <Search className="h-4 w-4" aria-hidden="true" /> <span className="max-sm:sr-only">Search</span>
-            </button>
-          </div>
-          <p className="mt-4 text-sm text-[var(--l-muted)]">
-            Own a place that’s sitting empty?{' '}
-            <button type="button" onClick={() => onNavigate('/register')} className="font-medium text-[var(--l-ink)] underline underline-offset-4 hover:text-[var(--l-muted)]">
-              List it for free
-            </button>
+                  out yours.
+                </span>
+              </span>
+            </span>
+          </h1>
+          <p className="landing-rise mt-8 max-w-[36rem] lg:max-w-[32rem] xl:max-w-[36rem] font-hero text-lg font-light leading-relaxed text-black dark:text-[var(--l-ink)] lg:mt-10" style={{ animationDelay: '80ms' }}>
+            Condos for the weekend, apartments by the month, parking slots and land for your business. Posted by the people who own them, so you message the owner, not a reposter.
           </p>
-        </form>
 
-        <JustListed onNavigate={onNavigate} />
+          <form onSubmit={search} role="search" aria-label="Search the Market" className="landing-rise mt-10 max-w-3xl lg:max-w-xl xl:max-w-2xl min-[90rem]:max-w-3xl" style={{ animationDelay: '160ms' }}>
+            <div role="radiogroup" aria-label="What are you looking for?" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+              {KINDS.map((item) => {
+                const active = item.value === kind.value;
+                return (
+                  <button
+                    key={item.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setKind(item)}
+                    className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--l-bg)] ${active ? 'bg-[var(--l-ink)] text-[var(--l-bg)]' : 'text-[var(--l-muted)] hover:bg-[var(--l-line-soft)] hover:text-[var(--l-ink)]'}`}
+                  >
+                    <item.icon className="h-4 w-4" aria-hidden="true" /> {item.label}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-3 flex items-center gap-2 rounded-2xl border border-[var(--l-line)] bg-[var(--l-card)] p-2 pl-4 [box-shadow:var(--l-shadow)] focus-within:border-[var(--l-ink-soft)]">
+              <MapPin className="h-5 w-5 shrink-0 text-[var(--l-faint)]" aria-hidden="true" />
+              <label htmlFor="landing-where" className="sr-only">Location</label>
+              <input
+                id="landing-where"
+                value={where}
+                onChange={(event) => setWhere(event.target.value)}
+                maxLength={100}
+                placeholder={kind.placeholder}
+                className="h-12 min-w-0 flex-1 bg-transparent text-base text-[var(--l-ink)] placeholder:text-[var(--l-faint)] focus:outline-none"
+              />
+              <button type="submit" className="landing-cta shrink-0 !rounded-xl !px-5">
+                <Search className="h-4 w-4" aria-hidden="true" /> <span className="max-sm:sr-only">Search</span>
+              </button>
+            </div>
+            <p className="mt-4 text-sm text-[var(--l-muted)]">
+              Own a place that’s sitting empty?{' '}
+              <button type="button" onClick={() => onNavigate('/register')} className="font-medium text-[var(--l-ink)] underline underline-offset-4 hover:text-[var(--l-muted)]">
+                List it for free
+              </button>
+            </p>
+          </form>
+        </div>
       </div>
+
+      <JustListed onNavigate={onNavigate} />
     </section>
   );
 };

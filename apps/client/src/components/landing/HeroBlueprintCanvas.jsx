@@ -1,6 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
+/** Light enough to read as a fine pen drawing behind the headline. */
+const LINE_OPACITY = 0.65;
+
 /** Push a 3D line segment [x1,y1,z1, x2,y2,z2]. */
 function seg(out, x1, y1, z1, x2, y2, z2) {
   out.push(x1, y1, z1, x2, y2, z2);
@@ -511,7 +514,7 @@ function buildNormalizedShapes() {
     scatter[i * 4 + 3] = (i % 15) / 15;
   }
 
-  // Precompute per-shape vertical draw order (bottom-to-top) so lines extend upward like a CAD plotter
+  // Precompute per-shape vertical draw order (bottom-to-top) so each storey goes up behind its scaffold lift
   const drawOrder = shapes.map((arr) => {
     const order = new Float32Array(segCount);
     let minY = Infinity;
@@ -526,12 +529,80 @@ function buildNormalizedShapes() {
       const my = (arr[i * 6 + 1] + arr[i * 6 + 4]) * 0.5;
       const yNorm = (my - minY) / spanY; // 0 at foundation, 1 at roof
       const ripple = ((i * 7) % 19) / 19; // subtle stagger within the same level
-      order[i] = Math.min(1, yNorm * 0.72 + ripple * 0.28);
+      order[i] = Math.min(1, yNorm * 0.86 + ripple * 0.14);
     }
     return order;
   });
 
-  return { shapes, scatter, drawOrder, segCount };
+  return { shapes, scatter, drawOrder, segCount, scaffolds: shapes.map(buildScaffold) };
+}
+
+/**
+ * Tube scaffold wrapped around a figure: standards, ledgers, guardrails, braces and plank decks,
+ * raised one lift at a time. `start` and `strike` hold each tube's 0..1 slot in the build
+ * (bottom lift first) and in the take-down (top lift first).
+ */
+function buildScaffold(shape) {
+  let floor = Infinity;
+  let top = -Infinity;
+  for (let i = 1; i < shape.length; i += 3) {
+    floor = Math.min(floor, shape[i]);
+    top = Math.max(top, shape[i]);
+  }
+  // Fit the footprint to the building itself, ignoring ground slabs, paths and lot markings.
+  const above = floor + (top - floor) * 0.2;
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (let i = 0; i < shape.length; i += 3) {
+    if (shape[i + 1] < above) continue;
+    x0 = Math.min(x0, shape[i]); x1 = Math.max(x1, shape[i]);
+    z0 = Math.min(z0, shape[i + 2]); z1 = Math.max(z1, shape[i + 2]);
+  }
+  const pad = 0.1;
+  x0 -= pad; x1 += pad; z0 -= pad; z1 += pad;
+
+  // Stop around the eaves: the roof rises clear of the tubes, and the tubes clear of the headline.
+  const height = (top - floor) * 0.72;
+  const lifts = Math.max(2, Math.round(height / 0.45));
+  const liftH = height / lifts;
+  const deck = 0.16; // walkway depth, inside the outer tubes
+  const out = [];
+  const start = [];
+  const strike = [];
+  const tube = (lift, step, ...pts) => {
+    seg(out, ...pts);
+    start.push(((lift + step * 0.8) / lifts) * 0.66);
+    strike.push(((lifts - 1 - lift + (1 - step) * 0.8) / lifts) * 0.7);
+  };
+
+  // Each face runs from a to b; (nx, nz) points in towards the building.
+  const faces = [
+    [x0, z1, x1, z1, 0, -1], [x1, z1, x1, z0, -1, 0],
+    [x1, z0, x0, z0, 0, 1], [x0, z0, x0, z1, 1, 0],
+  ];
+  for (let lift = 0; lift < lifts; lift++) {
+    const y = floor + lift * liftH;
+    const yt = y + liftH;
+    faces.forEach(([ax, az, bx, bz, nx, nz], face) => {
+      const bays = Math.max(2, Math.round(Math.hypot(bx - ax, bz - az) / 0.7));
+      for (let b = 0; b < bays; b++) {
+        const px = ax + ((bx - ax) * b) / bays, pz = az + ((bz - az) * b) / bays;
+        const qx = ax + ((bx - ax) * (b + 1)) / bays, qz = az + ((bz - az) * (b + 1)) / bays;
+        const ix = nx * deck, iz = nz * deck;
+        const along = (b / bays) * 0.2; // crews work along the face
+        tube(lift, along, px, y, pz, px, yt, pz);
+        tube(lift, 0.35 + along, px, yt, pz, qx, yt, qz);
+        tube(lift, 0.4 + along, px, yt, pz, px + ix, yt, pz + iz);
+        tube(lift, 0.5 + along, px, y + liftH * 0.5, pz, qx, y + liftH * 0.5, qz);
+        tube(lift, 0.6 + along, px + ix, yt, pz + iz, qx + ix, yt, qz + iz);
+        // Zigzag bracing in every other bay
+        if ((b + face) % 2 === 0) {
+          if (lift % 2 === 0) tube(lift, 0.7 + along, px, y, pz, qx, yt, qz);
+          else tube(lift, 0.7 + along, qx, y, qz, px, yt, pz);
+        }
+      }
+    });
+  }
+  return { lines: new Float32Array(out), start, strike };
 }
 
 /** Subtle architectural blueprint ground grid beneath the figure. */
@@ -553,8 +624,9 @@ function easeOutCubic(t) {
 
 /**
  * Interactive low-poly Three.js architectural blueprint canvas for the landing hero.
- * Hovering over the figure disassembles its lines in 3D and re-assembles them into
- * the next figure (House → Condo → Parking lot → Room).
+ * On load, and whenever the figure is hovered, a scaffold climbs lift by lift, the building
+ * is drawn storey by storey inside it, then the scaffold is struck from the top down.
+ * Each hover moves on to the next figure (House → Condo → Parking lot → Room).
  */
 export function HeroBlueprintCanvas({ heroRef }) {
   const mountRef = useRef(null);
@@ -564,7 +636,7 @@ export function HeroBlueprintCanvas({ heroRef }) {
     if (!container) return undefined;
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const { shapes, scatter, drawOrder, segCount } = buildNormalizedShapes();
+    const { shapes, scatter, drawOrder, segCount, scaffolds } = buildNormalizedShapes();
 
     let renderer;
     try {
@@ -580,14 +652,14 @@ export function HeroBlueprintCanvas({ heroRef }) {
     renderer.domElement.style.display = 'block';
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 100);
-    // Framed to match the vertical span from the hero headline down to the "Own a place" line
-    camera.position.set(6.1, 3.35, 7.1);
-    camera.lookAt(-0.42, -0.02, 0);
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+    // Aimed a little below centre, which lifts the figure up under the headline
+    camera.position.set(5.45, 3.0, 6.25);
+    camera.lookAt(0, -0.14, 0);
 
     const group = new THREE.Group();
-    group.position.set(0.32, 0.04, 0);
-    group.scale.setScalar(1.1);
+    group.position.set(0.05, -0.04, 0);
+    group.scale.setScalar(1.08);
     scene.add(group);
 
     // Main morphing architectural blueprint lines
@@ -600,6 +672,7 @@ export function HeroBlueprintCanvas({ heroRef }) {
       return {
         line: dark ? 0x979fd6 : 0x2a3488,
         dots: dark ? 0xbfc4e6 : 0x2a3488,
+        scaffold: dark ? 0x8f8c80 : 0x7d7a6c,
         grid: dark ? 0x454e66 : 0x9b9a8e,
       };
     };
@@ -608,7 +681,7 @@ export function HeroBlueprintCanvas({ heroRef }) {
     const lineMaterial = new THREE.LineBasicMaterial({
       color: initialPalette.line,
       transparent: true,
-      opacity: 0.85,
+      opacity: LINE_OPACITY,
     });
     const figureLines = new THREE.LineSegments(geometry, lineMaterial);
     group.add(figureLines);
@@ -623,6 +696,24 @@ export function HeroBlueprintCanvas({ heroRef }) {
     });
     const jointPoints = new THREE.Points(geometry, pointsMaterial);
     group.add(jointPoints);
+
+    // Scaffold tubes: one buffer sized for the largest scaffold, hidden while idle
+    const scaffoldGeo = new THREE.BufferGeometry();
+    const scaffoldSize = Math.max(...scaffolds.map((s) => s.lines.length));
+    scaffoldGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(scaffoldSize), 3));
+    const scaffoldMat = new THREE.LineBasicMaterial({
+      color: initialPalette.scaffold,
+      transparent: true,
+      opacity: 0.7,
+    });
+    const scaffoldLines = new THREE.LineSegments(scaffoldGeo, scaffoldMat);
+    scaffoldLines.visible = false;
+    group.add(scaffoldLines);
+
+    // These buffers are rewritten every frame, so their first-frame bounds can't be used for culling.
+    figureLines.frustumCulled = false;
+    jointPoints.frustumCulled = false;
+    scaffoldLines.frustumCulled = false;
 
     // Architectural site grid
     const gridGeo = new THREE.BufferGeometry();
@@ -647,6 +738,7 @@ export function HeroBlueprintCanvas({ heroRef }) {
       lineMaterial.color.setHex(p.line);
       pointsMaterial.color.setHex(p.dots);
       gridMat.color.setHex(p.grid);
+      scaffoldMat.color.setHex(p.scaffold);
     });
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
@@ -662,10 +754,11 @@ export function HeroBlueprintCanvas({ heroRef }) {
     resizeObserver.observe(container);
 
     const state = {
-      phase: 'idle',
+      // The first figure is built on load; reduced motion starts with it finished.
+      phase: reduceMotion ? 'idle' : 'reassemble',
       phaseTime: 0,
       currentIdx: 0,
-      nextIdx: 1,
+      nextIdx: 0,
       cooldown: 0,
       wasHovering: false,
       pointerX: 0,
@@ -674,7 +767,8 @@ export function HeroBlueprintCanvas({ heroRef }) {
     };
 
     const DISASSEMBLE_DUR = 0.52;
-    const REASSEMBLE_DUR = 1.05;
+    const REASSEMBLE_DUR = 2.8;
+    const STRIKE_DUR = 0.95;
     const COOLDOWN_DUR = 0.42;
 
     const triggerMorph = () => {
@@ -761,27 +855,48 @@ export function HeroBlueprintCanvas({ heroRef }) {
       geometry.attributes.position.needsUpdate = true;
     };
 
+    /** Draw the building's lines from one end; each waits until the scaffold has reached its height. */
     const writeExtend = (toShape, order, tNorm) => {
       const posArr = geometry.attributes.position.array;
-      const segSpan = 0.36;
-      const maxDelay = 1 - segSpan;
+      const segSpan = 0.2;
+      const lead = 0.16;
+      const maxDelay = 1 - segSpan - lead;
       for (let i = 0; i < segCount; i++) {
-        const delay = order[i] * maxDelay;
-        const localT = Math.max(0, Math.min(1, (tNorm - delay) / segSpan));
-        const k = easeOutCubic(localT);
+        const delay = lead + order[i] * maxDelay;
+        const k = easeOutCubic(Math.max(0, Math.min(1, (tNorm - delay) / segSpan)));
         const base = i * 6;
-        const ax = toShape[base];
-        const ay = toShape[base + 1];
-        const az = toShape[base + 2];
-        posArr[base] = ax;
-        posArr[base + 1] = ay;
-        posArr[base + 2] = az;
-        posArr[base + 3] = ax + (toShape[base + 3] - ax) * k;
-        posArr[base + 4] = ay + (toShape[base + 4] - ay) * k;
-        posArr[base + 5] = az + (toShape[base + 5] - az) * k;
+        for (let c = 0; c < 3; c++) {
+          const from = toShape[base + c];
+          posArr[base + c] = from;
+          posArr[base + 3 + c] = from + (toShape[base + 3 + c] - from) * k;
+        }
       }
       geometry.attributes.position.needsUpdate = true;
     };
+
+    /** Slide each scaffold tube out to full length, or back in when `striking`. */
+    const writeScaffold = ({ lines, start, strike }, tNorm, striking) => {
+      const posArr = scaffoldGeo.attributes.position.array;
+      const slots = striking ? strike : start;
+      const span = striking ? 0.3 : 0.12;
+      for (let i = 0; i < slots.length; i++) {
+        const t = easeOutCubic(Math.max(0, Math.min(1, (tNorm - slots[i]) / span)));
+        const k = striking ? 1 - t : t;
+        const base = i * 6;
+        for (let c = 0; c < 3; c++) {
+          const from = lines[base + c];
+          posArr[base + c] = from;
+          posArr[base + 3 + c] = from + (lines[base + 3 + c] - from) * k;
+        }
+      }
+      scaffoldGeo.setDrawRange(0, slots.length * 2);
+      scaffoldGeo.attributes.position.needsUpdate = true;
+    };
+
+    if (!reduceMotion) {
+      writeExtend(shapes[0], drawOrder[0], 0);
+      pointsMaterial.opacity = 0;
+    }
 
     const tick = (now) => {
       rafId = requestAnimationFrame(tick);
@@ -799,28 +914,39 @@ export function HeroBlueprintCanvas({ heroRef }) {
         state.phaseTime += dt;
         const t = Math.min(1, state.phaseTime / DISASSEMBLE_DUR);
         writeScattered(shapes[state.currentIdx], t);
-        lineMaterial.opacity = 0.85 * (1 - t);
+        lineMaterial.opacity = LINE_OPACITY * (1 - t);
         pointsMaterial.opacity = 0.38 * (1 - t);
         if (t >= 1) {
           state.phase = 'reassemble';
           state.phaseTime = 0;
           writeExtend(shapes[state.nextIdx], drawOrder[state.nextIdx], 0);
-          lineMaterial.opacity = 0.85;
+          lineMaterial.opacity = LINE_OPACITY;
           pointsMaterial.opacity = 0;
         }
       } else if (state.phase === 'reassemble') {
         state.phaseTime += dt;
         const t = Math.min(1, state.phaseTime / REASSEMBLE_DUR);
         writeExtend(shapes[state.nextIdx], drawOrder[state.nextIdx], t);
+        writeScaffold(scaffolds[state.nextIdx], t, false);
+        scaffoldLines.visible = true;
         pointsMaterial.opacity = 0.38 * Math.max(0, (t - 0.55) / 0.45);
         if (t >= 1) {
           geometry.attributes.position.array.set(shapes[state.nextIdx]);
           geometry.attributes.position.needsUpdate = true;
           state.currentIdx = state.nextIdx;
+          state.phase = 'strike';
+          state.phaseTime = 0;
+          lineMaterial.opacity = LINE_OPACITY;
+          pointsMaterial.opacity = 0.38;
+        }
+      } else if (state.phase === 'strike') {
+        state.phaseTime += dt;
+        const t = Math.min(1, state.phaseTime / STRIKE_DUR);
+        writeScaffold(scaffolds[state.currentIdx], t, true);
+        if (t >= 1) {
+          scaffoldLines.visible = false;
           state.phase = 'idle';
           state.cooldown = COOLDOWN_DUR;
-          lineMaterial.opacity = 0.85;
-          pointsMaterial.opacity = 0.38;
         }
       }
 
@@ -849,6 +975,8 @@ export function HeroBlueprintCanvas({ heroRef }) {
       geometry.dispose();
       lineMaterial.dispose();
       pointsMaterial.dispose();
+      scaffoldGeo.dispose();
+      scaffoldMat.dispose();
       gridGeo.dispose();
       gridMat.dispose();
       hitSphere.geometry.dispose();
@@ -863,10 +991,10 @@ export function HeroBlueprintCanvas({ heroRef }) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute right-0 top-2 z-0 hidden h-[560px] w-[52%] overflow-hidden lg:block xl:h-[600px] xl:w-[54%]"
+      className="pointer-events-none absolute -bottom-6 right-0 top-24 z-0 hidden w-[46%] overflow-hidden lg:block xl:-right-12 xl:w-[48%]"
       style={{
-        WebkitMaskImage: 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 16%, black 34%)',
-        maskImage: 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 16%, black 34%)',
+        WebkitMaskImage: 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.8) 6%, black 14%)',
+        maskImage: 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.8) 6%, black 14%)',
       }}
     >
       <div ref={mountRef} className="h-full w-full" />

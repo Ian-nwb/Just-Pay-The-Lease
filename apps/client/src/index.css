@@ -4,6 +4,7 @@
 @layer base {
   :root {
     --font-grotesk: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-hero: 'Inter', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
   }
@@ -12,6 +13,11 @@
 
 .font-grotesk {
   font-family: var(--font-grotesk);
+}
+
+.font-hero {
+  font-family: var(--font-hero);
+  font-optical-sizing: none; /* Inter's text cut: wider spacing than the display cut */
 }
 
 .font-sans {
