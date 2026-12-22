@@ -34,7 +34,7 @@ export function AuthGateModal({ action, initialMode = 'signin', onClose, onAuthe
   const { login, completeTwoFactor } = useAuth();
   const [mode, setMode] = useState(initialMode);
   const [accountType, setAccountType] = useState('tenant');
-  const [fields, setFields] = useState({ firstName: '', lastName: '', email: '', phone: '', password: '' });
+  const [fields, setFields] = useState({ firstName: '', lastName: '', email: '', phone: '', password: '', confirmPassword: '' });
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [challenge, setChallenge] = useState(null);
@@ -88,6 +88,8 @@ export function AuthGateModal({ action, initialMode = 'signin', onClose, onAuthe
     if (!fields.lastName.trim()) nextErrors.lastName = 'Enter your last name.';
     if (!EMAIL.test(fields.email.trim())) nextErrors.email = 'Enter a valid email address.';
     if (fields.password.length < 8 || !/\d/.test(fields.password)) nextErrors.password = 'Use at least 8 characters, including a number.';
+    if (!fields.confirmPassword) nextErrors.confirmPassword = 'Enter your password again.';
+    else if (fields.confirmPassword !== fields.password) nextErrors.confirmPassword = 'Passwords don’t match.';
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
     setBusy(true);
@@ -195,6 +197,11 @@ export function AuthGateModal({ action, initialMode = 'signin', onClose, onAuthe
                   <label className="text-sm font-medium text-ink-strong" htmlFor="gate-new-password">Password</label>
                   <PasswordInput id="gate-new-password" value={fields.password} onChange={set('password')} autoComplete="new-password" invalid={Boolean(errors.password)} />
                   <FieldError>{errors.password}</FieldError>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-ink-strong" htmlFor="gate-confirm-password">Confirm password</label>
+                  <PasswordInput id="gate-confirm-password" value={fields.confirmPassword} onChange={set('confirmPassword')} autoComplete="new-password" invalid={Boolean(errors.confirmPassword)} />
+                  <FieldError>{errors.confirmPassword}</FieldError>
                 </div>
                 {errors.form && <p role="alert" className="rounded-lg border border-danger-line bg-danger-bg px-3 py-2 text-sm text-danger-ink">{errors.form}</p>}
                 <button type="submit" disabled={busy} className="btn btn-primary w-full py-2.5">{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Creating account…</> : 'Create account'}</button>

@@ -12,6 +12,7 @@ import Payment from '../models/payment.model.js';
 import Lease from '../models/lease.model.js';
 import User from '../models/user.model.js';
 import ScheduledDelivery from '../models/scheduledDelivery.model.js';
+import { alertPhones, deliverToPhones } from './phonePush.service.js';
 import { deliverPush, sendPushToUsers } from './pushNotification.service.js';
 import { sendEmail } from './email.service.js';
 import { runComplianceExpirationReminders } from './complianceReminder.service.js';
@@ -39,6 +40,7 @@ async function notifyOnce({ dedupeKey, userId, title, body, type, refModel = nul
       { upsert: true }
     );
     if (result.upsertedCount > 0) {
+      await alertPhones([userId], { title, body, type, refModel, refId });
       await sendPushToUsers([userId], { title, body, url, category: pushCategory });
       return true;
     }
@@ -59,7 +61,7 @@ export async function flushDeferredPushes(now = new Date()) {
     );
     if (!job) break;
     try {
-      await deliverPush([job.user], job.payload || {});
+      await (job.payload?.phone ? deliverToPhones : deliverPush)([job.user], job.payload || {});
       job.status = 'sent';
       job.sentAt = new Date();
       sent += 1;

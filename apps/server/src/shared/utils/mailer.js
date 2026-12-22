@@ -34,9 +34,9 @@ function getTransporter() {
 }
 
 /**
- * Sends a welcome email to a new tenant with instructions to change the default JPTL2026 password.
+ * Welcomes a resident with their sign-in details. Leave `password` out when they already have one.
  */
-export async function sendTenantWelcomeEmail({ email, name, landlordName = 'Your Landlord', propertyName = 'your community', password = 'jptl2026' }) {
+export async function sendTenantWelcomeEmail({ email, name, landlordName = 'Your Landlord', propertyName = 'your community', password = null }) {
   const clientUrl = ((process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0]).replace(/\/$/, '');
   const from = process.env.SMTP_FROM || '"JPTL Property Management" <noreply@jptl.com>';
   const subject = 'Welcome to JPTL — Your Tenant Portal Account Credentials';
@@ -58,15 +58,17 @@ export async function sendTenantWelcomeEmail({ email, name, landlordName = 'Your
           <h3 style="margin-top: 0; color: #0f172a; font-size: 16px;">🔑 Your Login Credentials:</h3>
           <p style="margin: 6px 0;"><strong>Portal Login URL:</strong> <a href="${clientUrl}/login" style="color: #2563eb;">${clientUrl}/login</a></p>
           <p style="margin: 6px 0;"><strong>Username / Email:</strong> <code style="background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">${email}</code></p>
-          <p style="margin: 6px 0;"><strong>Default Password:</strong> <code style="background: #fef08a; color: #854d0e; padding: 2px 6px; border-radius: 4px; font-weight: bold;">${password}</code></p>
+          ${password
+    ? `<p style="margin: 6px 0;"><strong>Temporary Password:</strong> <code style="background: #fef08a; color: #854d0e; padding: 2px 6px; border-radius: 4px; font-weight: bold;">${password}</code></p>`
+    : '<p style="margin: 6px 0;">Use the JPTL password you already have. If you don’t know it, choose <strong>Forgot password</strong> on the sign-in page.</p>'}
         </div>
 
-        <div style="background-color: #fef2f2; border-left: 4px solid #ef4444; padding: 12px 16px; margin: 20px 0; border-radius: 0 8px 8px 0;">
+        ${password ? `<div style="background-color: #fef2f2; border-left: 4px solid #ef4444; padding: 12px 16px; margin: 20px 0; border-radius: 0 8px 8px 0;">
           <p style="margin: 0; color: #991b1b; font-weight: bold;">⚠️ Security Notice:</p>
           <p style="margin: 4px 0 0 0; color: #b91c1c; font-size: 14px;">
-            Please log in and <strong>change your default password (${password}) immediately</strong> in your <em>Tenant Settings</em> tab to protect your personal account and payment methods.
+            Please log in and <strong>change your temporary password</strong> in your <em>Tenant Settings</em> tab to protect your personal account and payment methods.
           </p>
-        </div>
+        </div>` : ''}
 
         <p style="color: #64748b; font-size: 13px; margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 16px;">
           If you did not expect this invitation or have questions, please reach out to your property management office.
@@ -158,7 +160,8 @@ async function sendHomeEmail({ to, subject, html }) {
     return { success: false, error: error.message };
   }
 }
-const siteUrl = () => ((process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0]).replace(/\/$/, '');
+/** The web app's address: the first one in CLIENT_URL. */
+export const siteUrl = () => ((process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0]).replace(/\/$/, '');
 const quote = (message) => `<div style="padding:16px;background:#f1f5f9;border-radius:10px">${escapeHtml(message).replace(/\n/g, '<br>')}</div>`;
 
 /** Tell a landlord that someone asked about a home they listed. They answer in Messages. */

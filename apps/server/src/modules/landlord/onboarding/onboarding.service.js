@@ -1,4 +1,3 @@
-import crypto from 'crypto';
 import User from '../../../shared/models/user.model.js';
 import Property from '../../../shared/models/property.model.js';
 import Unit from '../../../shared/models/unit.model.js';
@@ -6,6 +5,7 @@ import TenantProfile from '../../../shared/models/tenantProfile.model.js';
 import Announcement from '../../../shared/models/announcements.model.js';
 import AuditLog from '../../../shared/models/auditLog.model.js';
 import { sendTenantWelcomeEmail } from '../../../shared/utils/mailer.js';
+import { generateTemporaryPassword } from '../../../shared/utils/temporaryPassword.js';
 import { assertCanAddToLandlordPlan, assertPlanCapacity, getLandlordPlanUsage } from '../../../shared/services/planEntitlements.service.js';
 
 /**
@@ -29,13 +29,6 @@ class OnboardingError extends Error {
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const VALID_PLANS = ['starter', 'pro', 'enterprise'];
-
-/**
- * Generate default temporary password for pre-registered tenants
- */
-function generateTemporaryPassword() {
-  return 'jptl2026';
-}
 
 /**
  * Create an audit log record safely
@@ -215,7 +208,7 @@ async function createUnit(landlordId, data, ipAddress = '') {
  * Create / Pre-register a tenant during onboarding
  */
 async function createTenant(landlordId, data, ipAddress = '') {
-  const { firstName, middleName, lastName, email, unitId, tempPassword } = data;
+  const { firstName, middleName, lastName, email, unitId } = data;
 
   if (!firstName?.trim()) throw new OnboardingError('firstName is required', 400);
   if (!lastName?.trim()) throw new OnboardingError('lastName is required', 400);
@@ -232,7 +225,7 @@ async function createTenant(landlordId, data, ipAddress = '') {
     throw new OnboardingError('A user with this email already exists', 409);
   }
 
-  const generatedPassword = tempPassword || generateTemporaryPassword();
+  const generatedPassword = generateTemporaryPassword();
 
   // Create Tenant User account
   const tenantUser = await User.create({
@@ -301,7 +294,7 @@ async function createTenant(landlordId, data, ipAddress = '') {
     name: fullName,
     landlordName,
     propertyName: assignedProperty ? assignedProperty.name : 'Your Residence',
-    password: generatedPassword || 'jptl2026',
+    password: generatedPassword,
   }).catch((err) => console.error('Error sending welcome email in registerTenant:', err.message));
 
   return {
@@ -483,7 +476,7 @@ async function completeFullOnboarding(landlordId, payload, ipAddress = '') {
     const existingUser = await User.findOne({ email });
     if (existingUser) continue;
 
-    const tempPassword = tenant.tempPassword || generateTemporaryPassword();
+    const tempPassword = generateTemporaryPassword();
 
     const tenantUser = await User.create({
       firstName,
@@ -565,7 +558,7 @@ async function completeFullOnboarding(landlordId, payload, ipAddress = '') {
       name: fullName,
       landlordName,
       propertyName: assignedProperty ? assignedProperty.name : 'Your Residence',
-      password: tempPassword || 'jptl2026',
+      password: tempPassword,
     }).catch((err) => console.error('Error sending welcome email in completeFullOnboarding:', err.message));
   }
 

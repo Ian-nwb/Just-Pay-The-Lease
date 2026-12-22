@@ -21,7 +21,8 @@ export function getCloudinaryClient() {
 }
 
 /**
- * Upload a file buffer to Cloudinary (or return simulated secure URL if credentials not set)
+ * Upload a resident's document (may be a government ID) to Cloudinary, or return a simulated URL
+ * if credentials are not set. Private: the file opens only through the API (fetchCloudinaryFile).
  */
 export async function uploadDocumentToCloudinary(fileBuffer, originalName = 'document.pdf', folder = 'jptl_compliance_vault') {
   const client = getCloudinaryClient();
@@ -44,6 +45,7 @@ export async function uploadDocumentToCloudinary(fileBuffer, originalName = 'doc
       {
         folder,
         resource_type: 'auto',
+        type: 'authenticated',
         public_id: `${Date.now()}_${originalName.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_.-]/g, '_')}`,
       },
       (error, result) => {

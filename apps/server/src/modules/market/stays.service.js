@@ -271,6 +271,8 @@ export async function archiveStay(user, stayId) {
       userId: booking.tenantId,
       title: 'Booking request declined',
       body: `"${stay.title}" is no longer listed, so your booking request was declined.`,
+      refModel: 'StayBookingRequest',
+      refId: booking._id,
     })));
   }
   return { _id: stay._id, status: stay.status, declinedRequests: pending.length };
@@ -354,6 +356,8 @@ export async function requestBooking(user, stayId, body = {}) {
     userId: stay.hostId,
     title: 'New booking request',
     body: `${displayName(tenant)} asked to book "${stay.title}" from ${formatRange(booking)} (${guests} guest${guests === 1 ? '' : 's'}).`,
+    refModel: 'StayBookingRequest',
+    refId: booking._id,
   });
   return serializeBooking(booking.toObject(), { stay });
 }
@@ -413,6 +417,8 @@ export async function respondToBooking(user, bookingId, status) {
     userId: booking.tenantId,
     title: status === 'approved' ? 'Booking approved' : 'Booking request declined',
     body: `${stay?.title ? `"${stay.title}"` : 'Your stay'}, ${formatRange(booking)}: the host ${status === 'approved' ? 'approved your booking' : 'declined your request'}.`,
+    refModel: 'StayBookingRequest',
+    refId: booking._id,
   });
   const tenant = await User.findById(booking.tenantId).select('firstName lastName avatarUrl role createdAt').lean();
   return serializeBooking(updated, { stay, tenant });
@@ -440,6 +446,8 @@ export async function cancelBooking(user, bookingId) {
     userId: booking.hostId,
     title: 'Booking cancelled',
     body: `${displayName(tenant)} cancelled ${booking.status === 'approved' ? 'their booking' : 'their request'} for "${stay?.title || 'your stay'}", ${formatRange(booking)}.`,
+    refModel: 'StayBookingRequest',
+    refId: booking._id,
   });
   return serializeBooking(updated, { stay });
 }

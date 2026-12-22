@@ -170,8 +170,7 @@ async function changePassword(req, res) {
 
 async function forgotPassword(req, res) {
   try {
-    const origin = req.headers.origin || process.env.CLIENT_URL || 'http://localhost:5173';
-    await authService.forgotPassword({ email: req.body.email, origin });
+    await authService.forgotPassword({ email: req.body.email });
     // Always return 200 regardless of whether the email exists (prevent enumeration)
     return res.status(200).json({
       success: true,

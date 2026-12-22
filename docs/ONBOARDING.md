@@ -12,7 +12,7 @@ From `git clone` to the whole app running on your machine, then how we work in t
 | Web app (Market, landlords, residents, staff, companies) | `apps/client` | React 19, Vite, Tailwind | http://localhost:5173 |
 | Superadmin console | `apps/superadmin` | React, Vite | http://localhost:5174 |
 | Feed ranker ("For you" feed) | `apps/feed` | Python 3.12, FastAPI | http://localhost:8100 |
-| Mobile app *(optional)* | `apps/mobile` | Expo (React Native) | Expo Go on your phone |
+| Mobile app *(optional)* | `apps/mobile` | Flutter | an Android emulator, or a phone |
 | Database | — | MongoDB (Atlas, or local in Docker) | `mongodb://localhost:27017` if local |
 | Files and email *(optional)* | — | Cloudinary, SMTP | external services |
 
@@ -41,7 +41,7 @@ Optional but useful:
 | GitHub CLI | issues and pull requests from the terminal | [cli.github.com](https://cli.github.com/) |
 | MongoDB Database Tools | backups (`mongodump`, `mongorestore`) | [mongodb.com/try/download/database-tools](https://www.mongodb.com/try/download/database-tools) |
 | MongoDB Compass | look inside the database | [mongodb.com/products/compass](https://www.mongodb.com/products/compass) |
-| Expo Go | run the mobile app on your phone | App Store / Google Play |
+| Flutter 3.47 or newer | build and run the mobile app | [docs.flutter.dev/install](https://docs.flutter.dev/install) |
 | OpenSSL | generate secrets, unlock the shared `.env.enc` | built into macOS/Linux; on Windows it comes with Git Bash |
 
 Docker is only needed for Option B (§6). With Option A (§5) you need Node, Python and a database.
@@ -70,7 +70,6 @@ cp apps/server/.env.example     apps/server/.env
 cp apps/client/.env.example     apps/client/.env
 cp apps/superadmin/.env.example apps/superadmin/.env
 cp apps/feed/.env.example       apps/feed/.env
-cp apps/mobile/.env.example     apps/mobile/.env      # only if you work on the mobile app
 ```
 
 On Windows PowerShell use `Copy-Item` instead of `cp`.
@@ -101,6 +100,7 @@ Optional, for the features that need them:
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | uploading photos and documents | [cloudinary.com](https://cloudinary.com/users/register_free), Dashboard |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | sending email (invites, password reset) | e.g. a Gmail [app password](https://support.google.com/accounts/answer/185833) with `smtp.gmail.com`, port 465, secure `true` |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | browser push notifications | `npx web-push generate-vapid-keys`; subject is `mailto:you@example.com` |
+| `FIREBASE_SERVICE_ACCOUNT` | alerts in the iPhone and Android app | see [`apps/mobile/README.md`](../apps/mobile/README.md#phone-alerts) |
 | `REMINDERS_ENABLED` | rent and lease reminders locally | `true` to test them; leave `false` otherwise |
 
 Without Cloudinary, photo and document uploads won't work (Market photos get placeholder links). Without SMTP, emails such as invites and password resets aren't sent.
@@ -155,10 +155,10 @@ Both web apps send `/api` requests to the API through Vite, so open them on `loc
 **Mobile app (optional).**
 
 ```bash
-cd apps/mobile && npm install && npx expo start
+cd apps/mobile && flutter pub get && flutter run
 ```
 
-Scan the QR code with Expo Go. Leave `EXPO_PUBLIC_API_URL` empty to use the API on your computer.
+With an Android emulator open, this uses the API on your computer. For a real phone or an iPhone build, see [`apps/mobile/README.md`](../apps/mobile/README.md).
 
 ---
 
