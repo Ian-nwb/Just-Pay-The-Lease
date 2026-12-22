@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import { DashboardHeading } from '../dashboard/DashboardHeading';
-import { NO_UNIT_TIPS, TENANT_TIPS } from '../../utils/dashboardTips';
+import { TENANT_TIPS } from '../../utils/dashboardTips';
 import { formatPhp } from '../../utils/currency';
-import { CreditCard, Wrench, Megaphone, CalendarPlus, Key, Wifi, Car, CheckCircle2, Clock, ArrowRight, UserCheck, BookOpen } from 'lucide-react';
+import { CreditCard, Wrench, Megaphone, CalendarPlus, Key, Wifi, Car, CheckCircle2, Clock, ArrowRight, UserCheck, BookOpen, House, Copy, Check, Store } from 'lucide-react';
 
 import { humanize } from '../../utils/ref';
 export const TenantOverviewTab = ({
@@ -17,6 +18,7 @@ export const TenantOverviewTab = ({
   onPayAdvanceClick,
   onRequestRepairClick,
   onNavigateTab,
+  onNavigate = () => {},
 }) => {
   // Detect if tenant is pre-added (no unit assigned yet)
   const isPreAdded = !unit;
@@ -35,9 +37,44 @@ export const TenantOverviewTab = ({
   // Monthly rent — only real data, no fallback
   const monthlyRent = unit?.monthlyRent ?? null;
 
+  const { user } = useAuth();
+  const [copied, setCopied] = useState(false);
+  if (isPreAdded) {
+    const email = tenant?.email || user?.email || '';
+    const copyEmail = async () => {
+      try {
+        await navigator.clipboard.writeText(email);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch { /* Clipboard blocked: the email is on screen to copy by hand. */ }
+    };
+    return (
+      <section className="card mx-auto flex max-w-xl flex-col items-center px-6 py-12 text-center sm:px-10" aria-labelledby="no-home-title">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-sunken text-brand"><House className="h-6 w-6" aria-hidden="true" /></span>
+        <h1 id="no-home-title" className="title-page mt-5">No home linked yet</h1>
+        <p className="mt-2 max-w-sm text-sm text-ink-muted">When your landlord adds you, your rent, lease and repair requests show up here.</p>
+        {email && (
+          <div className="mt-6 w-full max-w-sm rounded-lg border border-line bg-surface-sunken p-3 text-left">
+            <p className="text-xs text-ink-muted">Your landlord adds you with this email</p>
+            <div className="mt-1 flex items-center justify-between gap-2">
+              <span className="truncate text-sm font-medium text-ink-strong">{email}</span>
+              <button type="button" onClick={copyEmail} className="btn btn-secondary btn-sm shrink-0" aria-live="polite">
+                {copied ? <><Check className="h-3.5 w-3.5" aria-hidden="true" />Copied</> : <><Copy className="h-3.5 w-3.5" aria-hidden="true" />Copy</>}
+              </button>
+            </div>
+          </div>
+        )}
+        <div className="mt-6 flex flex-col items-center gap-2">
+          <p className="text-xs text-ink-muted">Not renting yet?</p>
+          <button type="button" onClick={() => onNavigate('/market')} className="btn btn-primary"><Store className="h-4 w-4" aria-hidden="true" />Find a place on the Market</button>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <div className="space-y-6">
-      <DashboardHeading key={String(isPreAdded)} tips={isPreAdded ? NO_UNIT_TIPS : TENANT_TIPS} />
+      <DashboardHeading tips={TENANT_TIPS} />
 
       {/* ─── 1. HERO RESIDENT LEASE BANNER ─── */}
       <div className="card relative overflow-hidden p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6">

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { requireAuth } from '../../shared/middleware/auth.middleware.js';
+import { forgetPhone, registerPhone } from '../../shared/services/phonePush.service.js';
 import { saveSubscription } from '../../shared/services/pushNotification.service.js';
 import Notification from '../../shared/models/notification.model.js';
 
@@ -107,6 +108,49 @@ router.post('/subscribe', requireAuth, async (req, res) => {
   } catch (err) {
     console.error('Push subscribe error:', err.message);
     return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+/**
+ * @swagger
+ * /api/notifications/devices:
+ *   post:
+ *     summary: Send this account's alerts to a phone running the JPTL app
+ *     tags: [Notifications]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [fid, platform]
+ *             properties:
+ *               fid: { type: string, description: Firebase installation ID }
+ *               platform: { type: string, enum: [ios, android] }
+ *     responses:
+ *       200:
+ *         description: Phone registered
+ */
+router.post('/devices', requireAuth, async (req, res) => {
+  try {
+    await registerPhone(req.user._id || req.user.id, req.body, req.user.iat);
+    return res.status(200).json({ success: true });
+  } catch (err) {
+    if (!err.statusCode) console.error('Phone registration error:', err.message);
+    return res.status(err.statusCode || 500).json({ success: false, message: err.statusCode ? err.message : 'Could not turn on alerts. Try again.' });
+  }
+});
+
+// Signing out stops the alerts on that phone.
+router.post('/devices/remove', requireAuth, async (req, res) => {
+  try {
+    await forgetPhone(req.user._id || req.user.id, req.body?.fid);
+    return res.status(200).json({ success: true });
+  } catch (err) {
+    console.error('Phone removal error:', err.message);
+    return res.status(500).json({ success: false, message: 'Could not turn off alerts. Try again.' });
   }
 });
 

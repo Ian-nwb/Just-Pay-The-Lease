@@ -79,7 +79,7 @@ All three applications (`client`, `superadmin`, and `server`) are **Vercel-ready
 | `PORT` | `8000` | Automatically injected or `80`/`8080` | Automatically injected (`8080`) | Listening port. |
 | `NODE_ENV` | `development` | `production` | `production` | Controls cookie `secure` flag and logging verbosity. |
 | `ENABLE_CLUSTER` | `true` (or `false`) | `true` (EC2 multi-core) / `false` (App Runner / 1-vCPU ECS) | `false` (Container Apps / App Service) | Avoid process duplication in small containers. |
-| `CLIENT_URL` | `http://localhost:5173,http://localhost:5174` | `https://client.vercel.app,https://admin.vercel.app` | `https://client.yourdomain.com,https://admin.yourdomain.com` | Comma-separated list of allowed frontend origins for CORS and reset links. |
+| `CLIENT_URL` | `http://localhost:5173,http://localhost:5174` | `https://client.vercel.app,https://admin.vercel.app` | `https://client.yourdomain.com,https://admin.yourdomain.com` | Comma-separated list of allowed frontend origins for CORS. Put the client first: links in emails, including password resets, use the first address. |
 | `MONGO_URI` | Atlas or `mongodb://localhost:27017/jptl` | **MongoDB Atlas** or **AWS DocumentDB** | **MongoDB Atlas** or **Azure Cosmos DB (Mongo API)** | MongoDB connection string. |
 | `JWT_SECRET` | Dev secret | 64+ char random hex string | 64+ char random hex string | Used to sign JWT auth tokens (`openssl rand -hex 32`). |
 | `JWT_EXPIRES_IN` | `7d` | `7d` | `7d` | Session expiration duration. |
@@ -91,6 +91,7 @@ All three applications (`client`, `superadmin`, and `server`) are **Vercel-ready
 | `SMTP_FROM` | `"JPTL <email>"` | `"JPTL Support <noreply@yourdomain.com>"` | `"JPTL Support <noreply@yourdomain.com>"` | Verified sender header. |
 | `CLOUDINARY_*` | Cloudinary credentials | Cloudinary credentials | Cloudinary credentials | Cloud image & document storage. |
 | `VAPID_*` | Generated VAPID keys | Same keys across all platforms | Same keys across all platforms | Web Push notification delivery keys. |
+| `FIREBASE_SERVICE_ACCOUNT` | Service account key, base64 | Same key across all platforms | Same key across all platforms | Alerts in the iPhone and Android app. Keep it secret. |
 
 ---
 

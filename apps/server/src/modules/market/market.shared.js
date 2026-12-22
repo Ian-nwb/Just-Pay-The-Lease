@@ -8,7 +8,8 @@ export const HOST_ROLES = ['landlord', 'business'];
 // Signed-in accounts that can bookmark, vote and send inquiries.
 export const MEMBER_ROLES = ['tenant', ...HOST_ROLES];
 // Only tenant accounts can request to book a Quick Stay.
-export const BOOKER_ROLES = ['tenant'];
+// Who can book a Quick Stay: renters, and landlords travelling themselves (never their own stays).
+export const BOOKER_ROLES = ['tenant', 'landlord'];
 
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 export const IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -63,17 +64,19 @@ export function displayName(user) {
 
 /** What other Market members may see about an account. Never includes email or phone. */
 export function publicProfile(user) {
-  if (!user) return { _id: null, name: 'Former member', avatarUrl: '', company: '', memberSince: null };
+  if (!user) return { _id: null, name: 'Former member', avatarUrl: '', company: '', memberSince: null, verified: false };
   return {
     _id: user._id,
     name: displayName(user),
     avatarUrl: user.avatarUrl || '',
     company: HOST_ROLES.includes(user.role) ? user.company || '' : '',
     memberSince: user.createdAt || null,
+    // Passed the ID + selfie check (shown as a "Verified host" badge).
+    verified: user.identity?.status === 'approved',
   };
 }
 
-export const PUBLIC_PROFILE_FIELDS = 'firstName lastName avatarUrl company role status createdAt';
+export const PUBLIC_PROFILE_FIELDS = 'firstName lastName avatarUrl company role status createdAt identity.status';
 
 /** Active accounts by id, for attaching author/host/counterpart profiles to listings. */
 export async function loadProfiles(ids) {

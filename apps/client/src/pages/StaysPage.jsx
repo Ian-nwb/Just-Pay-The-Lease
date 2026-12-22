@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BedDouble, CalendarCheck, Hotel, Loader2, Luggage, Moon, Plus, Store, Sun, Users } from 'lucide-react';
+import { BedDouble, CalendarCheck, Hotel, IdCard, Loader2, Luggage, Moon, Plus, Store, Sun, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useTheme } from '../hooks/useTheme';
@@ -7,6 +7,8 @@ import { AppBrand } from '../components/common/AppBrand';
 import { SpaceSwitcher } from '../components/common/SpaceSwitcher';
 import { StayBookings } from '../components/stays/StayBookings';
 import { marketApi } from '../services/marketApi';
+import { verificationApi } from '../services/api';
+import { IdentityVerification } from '../components/common/IdentityVerification';
 import { formatPeso } from '../components/market/marketUtils';
 
 /**
@@ -83,22 +85,37 @@ export function StaysPage({ onNavigate = () => {} }) {
   const toast = useToast();
   const { theme, toggleTheme } = useTheme();
   const roles = user?.roles?.length ? user.roles : [user?.role].filter(Boolean);
-  const canBook = roles.includes('tenant');
+  // Trips are booked as a renter, or as a landlord when the account has no renter role.
+  const tripRole = roles.includes('tenant') ? 'tenant' : roles.includes('landlord') ? 'landlord' : null;
+  const canBook = Boolean(tripRole);
   const hostRole = HOST_ROLES.find((role) => roles.includes(role) && !(role === 'landlord' && user?.hostingPending));
+  // Host tabs stay hidden until JPTL approves the host's ID check (the API refuses them too).
+  const [identity, setIdentity] = useState(null);
+  useEffect(() => {
+    if (!hostRole) return undefined;
+    let alive = true;
+    verificationApi.getMine().then((res) => { if (alive) setIdentity(res.data); }).catch(() => { if (alive) setIdentity({ required: false }); });
+    return () => { alive = false; };
+  }, [hostRole]);
+  const checkingHost = Boolean(hostRole) && !identity;
+  const hostLocked = Boolean(hostRole) && Boolean(identity?.required) && identity?.status !== 'approved';
+  const canHost = Boolean(hostRole) && !checkingHost && !hostLocked;
 
   const tabs = [
-    canBook && { key: 'trips', label: 'My trips', icon: Luggage, role: 'tenant' },
-    hostRole && { key: 'guests', label: 'Guests', icon: Users, role: hostRole },
-    hostRole && { key: 'stays', label: 'My stays', icon: BedDouble, role: hostRole },
+    canBook && { key: 'trips', label: 'My trips', icon: Luggage, role: tripRole },
+    canHost && { key: 'guests', label: 'Guests', icon: Users, role: hostRole },
+    canHost && { key: 'stays', label: 'My stays', icon: BedDouble, role: hostRole },
+    // Until the ID check is approved, hosting is one tab with the verification form.
+    hostLocked && { key: 'hosting', label: 'Become a host', icon: IdCard, role: null },
   ].filter(Boolean);
   const initial = new URLSearchParams(window.location.search).get('view');
-  const [tab, setTab] = useState(() => tabs.find((t) => t.key === initial)?.key || (HOST_ROLES.includes(user?.role) && hostRole ? 'guests' : tabs[0]?.key));
+  const [tab, setTab] = useState(() => initial || (HOST_ROLES.includes(user?.role) && hostRole ? 'guests' : (canBook ? 'trips' : null)));
   const current = tabs.find((t) => t.key === tab) || tabs[0];
   const [switching, setSwitching] = useState(false);
 
   // Make sure the session's active role matches the tab before it loads anything.
   useEffect(() => {
-    if (!current || user?.role === current.role) return;
+    if (!current || !current.role || user?.role === current.role) return;
     let alive = true;
     setSwitching(true);
     switchRole(current.role)
@@ -139,13 +156,27 @@ export function StaysPage({ onNavigate = () => {} }) {
         )}
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-        {!current ? (
+      <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
+        {checkingHost ? (
+          <div className="card flex items-center justify-center gap-2 p-10 text-sm text-ink-muted"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Opening…</div>
+        ) : !current ? (
           <div className="card flex flex-col items-center gap-2 p-10 text-center text-sm text-ink-muted">
             <CalendarCheck className="h-6 w-6" aria-hidden="true" />
             Quick Stays is for renters and hosts.
           </div>
-        ) : switching || user?.role !== current.role ? (
+        ) : current.key === 'hosting' ? (
+          <div className="space-y-4">
+            <div>
+              <h1 className="title-page">{identity?.status === 'pending' ? 'We’re checking your ID' : 'Become a host'}</h1>
+              <p className="mt-1 max-w-prose text-sm text-ink-muted">
+                {identity?.status === 'pending'
+                  ? 'Guests and My stays open here as soon as JPTL approves your ID check. We’ll send you a notification.'
+                  : 'Every host on JPTL is checked before they can list stays or take bookings. Send a photo of a government ID and a selfie; Guests and My stays open once JPTL approves it.'}
+              </p>
+            </div>
+            <IdentityVerification onChange={setIdentity} />
+          </div>
+        ) : switching || (current.role && user?.role !== current.role) ? (
           <div className="card flex items-center justify-center gap-2 p-10 text-sm text-ink-muted"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Opening…</div>
         ) : current.key === 'trips' ? (
           <StayBookings mode="guest" onNavigate={onNavigate} />

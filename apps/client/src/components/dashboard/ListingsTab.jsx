@@ -6,6 +6,7 @@ import { HomeListingForm } from '../homes/HomeListingForm';
 import { ListingForm } from '../land/LandListingForm';
 import { peso, sqm } from '../land/landFormat';
 import { ListingPhoto } from '../public/ListingCard';
+import { VerifyIdentityNotice } from '../common/IdentityVerification';
 
 const STATUS = { listed: ['Listed', 'badge-success'], unlisted: ['Not listed', 'badge-neutral'], blocked: ['Taken down by JPTL', 'badge-danger'] };
 const FILTERS = [
@@ -79,6 +80,7 @@ export const ListingsTab = ({ onNavigate, onHomeSaved }) => {
   return (
     <div className="space-y-5">
       <header><h1 className="title-page">Listings</h1><p className="mt-1 text-sm text-ink-muted">Your vacant units and free land, and what the public can see. Rented places don’t appear here.</p></header>
+      <VerifyIdentityNotice onOpenSettings={() => onNavigate('/dashboard-settings')} />
       {error && <div role="alert" className="card flex flex-wrap items-center justify-between gap-3 p-4 text-sm text-danger-ink">{error}<button type="button" onClick={load} className="btn btn-secondary btn-sm">Try again</button></div>}
       {!items && !error && <p role="status" className="py-16 text-center text-sm text-ink-muted">Loading your listings…</p>}
       {items?.length === 0 && (

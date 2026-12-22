@@ -12,6 +12,7 @@ import {
   submitPaymentEvidence,
   submitOnsitePayment,
   getPaymentEvidence,
+  getReceiptPdf,
   getOrCreateCurrentInvoice,
   createAdvanceInvoice,
   discardAdvanceRentDraft,
@@ -40,6 +41,8 @@ router.get('/options', getPaymentOptions);
 router.post('/:id/submit', upload.single('receipt'), submitPaymentEvidence);
 router.post('/:id/pay-onsite', submitOnsitePayment);
 router.get('/:id/evidence', getPaymentEvidence);
+// GET /api/tenant/payments/:id/receipt.pdf?receipt=<allocation id> — acknowledgement receipt (default: latest)
+router.get('/:id/receipt.pdf', getReceiptPdf);
 
 // POST /api/tenant/payments/pay - Pay rent and receive official digital receipt
 router.post('/pay', payRent);

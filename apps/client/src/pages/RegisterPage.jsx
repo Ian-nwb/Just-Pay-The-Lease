@@ -247,7 +247,7 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
           </ul>
         </div>
 
-        <a href="/login" onClick={(e) => { e.preventDefault(); onNavigate('/login'); }} className="text-sm text-slate-400 hover:text-white">
+        <a href="/login" onClick={(e) => { e.preventDefault(); onNavigate('/login'); }} className="text-sm font-medium text-white/85 underline-offset-4 hover:text-white hover:underline">
           Already have an account? Sign in
         </a>
       </div>
@@ -552,6 +552,8 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
               </p>
             )}
           </div>
+
+          <p className="text-xs text-ink-muted">See how we use your details in our <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy Policy</a>.</p>
 
           {/* Submit Action Button with Emil active:scale-[0.97] press feedback */}
           <button

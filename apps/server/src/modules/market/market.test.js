@@ -208,16 +208,18 @@ describe('Quick Stays and Request to Book', () => {
     expect(res.status).toBe(200);
   });
 
-  it('accepts booking requests from tenants only and prices them on the server', async () => {
+  it('accepts booking requests from tenants and other landlords, never the host, and prices them on the server', async () => {
     const body = { checkIn: dayFromNow(10), checkOut: dayFromNow(13), guests: 2, totalPrice: 1 };
     const res = await request(app).post(`/api/market/stays/${condo._id}/bookings`).set(auth(tenantToken)).send(body);
     expect(res.status).toBe(201);
     expect(res.body.data).toMatchObject({ status: 'pending', nights: 3, totalPrice: 2800 * 3, checkIn: body.checkIn, checkOut: body.checkOut });
 
-    const asLandlord = await request(app).post(`/api/market/stays/${condo._id}/bookings`).set(auth(otherLandlordToken)).send(body);
-    expect(asLandlord.status).toBe(403);
-    expect(asLandlord.body.message).toMatch(/tenant account/i);
-    expect((await request(app).post(`/api/market/stays/${condo._id}/bookings`).set(auth(landlordToken)).send(body)).status).toBe(403);
+    // Another landlord can book (as a traveller); the host can't book their own stay.
+    const asLandlord = await request(app).post(`/api/market/stays/${condo._id}/bookings`).set(auth(otherLandlordToken)).send({ ...body, checkIn: dayFromNow(40), checkOut: dayFromNow(42) });
+    expect(asLandlord.status).toBe(201);
+    const ownStay = await request(app).post(`/api/market/stays/${condo._id}/bookings`).set(auth(landlordToken)).send(body);
+    expect(ownStay.status).toBe(409);
+    expect(ownStay.body.message).toMatch(/your own stay/i);
     expect((await request(app).post(`/api/market/stays/${condo._id}/bookings`).send(body)).status).toBe(401);
 
     expect((await request(app).post(`/api/market/stays/${condo._id}/bookings`).set(auth(tenantToken)).send(body)).status).toBe(409);

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useMarket } from './MarketContext';
-import { Avatar, EmptyState, MarketModal, ModalHeader, PhotoCarousel, Spinner } from './MarketUI';
+import { Avatar, EmptyState, MarketModal, ModalHeader, PhotoCarousel, Spinner, VerifiedBadge } from './MarketUI';
 import { PostActions, PostMeta } from './MarketPostCard';
 import { LISTING_TYPE_LABELS, formatDate, formatRelative } from './marketUtils';
 import { marketApi } from '../../services/marketApi';
@@ -43,7 +43,7 @@ export function PostDetailModal({ request, onClose }) {
               <Avatar name={post.author?.name} src={post.author?.avatarUrl} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-ink-strong">
-                  {post.author?.name}
+                  {post.author?.name}<VerifiedBadge host={post.author} />
                   <span className="font-normal text-ink-muted"> · {post.author?.company || 'Individual host'}</span>
                 </p>
                 <p className="text-xs text-ink-muted"><time dateTime={post.createdAt}>{formatDate(post.createdAt)}</time></p>

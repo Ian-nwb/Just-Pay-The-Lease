@@ -197,7 +197,7 @@ export function QuickStaysGrid() {
           </p>
         </div>
         <div className="flex gap-2">
-          {market.isTenant && (
+          {market.canBook && (
             <button type="button" onClick={market.openMyBookings} className="btn btn-secondary btn-sm h-9">
               <CalendarCheck className="h-4 w-4" /> My bookings
             </button>

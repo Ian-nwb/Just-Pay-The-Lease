@@ -12,6 +12,7 @@ import { createNotification } from '../../../shared/services/notification.servic
 import { getOutstandingBalance, getPaidAmount, isPaymentOverdue, isUnpaid } from '../../../shared/utils/paymentDueState.js';
 import { assertTenantHasActiveLease } from '../../../shared/services/tenantLeaseAccess.service.js';
 import { uploadPaymentAssetToCloudinary, getPrivatePaymentAssetUrl } from '../../../shared/config/cloudinary.js';
+import { listReceipts, receiptPdf } from '../../../shared/services/rentReceipt.service.js';
 
 class TenantPaymentError extends Error {
   constructor(message, statusCode = 400) {
@@ -146,6 +147,8 @@ export async function getTenantLedger(tenantId) {
       isAdvancePayment: Boolean(p.isAdvancePayment),
       advanceMonthsAhead: Number(p.advanceMonthsAhead || 0),
       receiptNumber: p.status === 'paid' ? (p.receiptNumber || null) : null,
+      // One acknowledgement receipt per confirmed amount (PDF at /api/tenant/payments/:id/receipt.pdf).
+      receipts: listReceipts(p),
       method: p.paymentMethod || p.paymentChannel || '—',
       dueDate: p.dueDate,
       createdAt: p.createdAt,
@@ -371,6 +374,14 @@ export async function submitOnsitePayment(tenantId, paymentId, { note = '', amou
   await AuditLog.create({ actor: tenantId, actorRole: 'tenant', action: 'ONSITE_PAYMENT_SUBMITTED', entityKind: 'Payment', entityId: payment._id, ipAddress });
   await notifyPaymentSubmitted(payment);
   return { paymentId: payment._id, status: payment.status, reviewStatus: payment.reviewStatus, paymentChannel: payment.paymentChannel, submittedAt: payment.submittedAt };
+}
+
+/** PDF of one receipt on the tenant's own bill. */
+export async function getTenantReceiptPdf(tenantId, paymentId, receiptId) {
+  if (!mongoose.Types.ObjectId.isValid(paymentId)) throw new TenantPaymentError('Invalid invoice ID', 400);
+  const payment = await Payment.findOne({ _id: paymentId, tenant: tenantId }).lean();
+  if (!payment) throw new TenantPaymentError('Receipt or payment transaction not found', 404);
+  return receiptPdf(payment, receiptId);
 }
 
 export async function getTenantPaymentEvidence(tenantId, paymentId) {

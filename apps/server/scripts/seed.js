@@ -91,6 +91,7 @@ if (!landlord) {
     plan: 'pro',
     onboardingCompleted: true,
     status: 'active',
+    identity: { status: 'approved', verifiedAt: new Date() },
   });
   log.success(`Landlord created → ${landlord.email} / Password123!`);
 } else {

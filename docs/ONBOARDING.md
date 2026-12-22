@@ -12,7 +12,7 @@ From `git clone` to the whole app running on your machine, then how we work in t
 | Web app (Market, landlords, residents, staff, companies) | `apps/client` | React 19, Vite, Tailwind | http://localhost:5173 |
 | Superadmin console | `apps/superadmin` | React, Vite | http://localhost:5174 |
 | Feed ranker ("For you" feed) | `apps/feed` | Python 3.12, FastAPI | http://localhost:8100 |
-| Mobile app *(optional)* | `apps/mobile` | Expo (React Native) | Expo Go on your phone |
+| Mobile app *(optional)* | `apps/mobile` | Flutter (Dart), Riverpod, go_router | an Android emulator, the iPhone simulator, or a phone |
 | Database | — | MongoDB (Atlas, or local in Docker) | `mongodb://localhost:27017` if local |
 | Files and email *(optional)* | — | Cloudinary, SMTP | external services |
 
@@ -41,10 +41,19 @@ Optional but useful:
 | GitHub CLI | issues and pull requests from the terminal | [cli.github.com](https://cli.github.com/) |
 | MongoDB Database Tools | backups (`mongodump`, `mongorestore`) | [mongodb.com/try/download/database-tools](https://www.mongodb.com/try/download/database-tools) |
 | MongoDB Compass | look inside the database | [mongodb.com/products/compass](https://www.mongodb.com/products/compass) |
-| Expo Go | run the mobile app on your phone | App Store / Google Play |
 | OpenSSL | generate secrets, unlock the shared `.env.enc` | built into macOS/Linux; on Windows it comes with Git Bash |
 
 Docker is only needed for Option B (§6). With Option A (§5) you need Node, Python and a database.
+
+**For the mobile app** (skip these if you only work on the web or the API):
+
+| Tool | Version | Get it | Check |
+| --- | --- | --- | --- |
+| Flutter (Dart comes with it) | 3.47 or newer | [docs.flutter.dev/install](https://docs.flutter.dev/install) | `flutter --version` |
+| Android Studio | any recent. Install its Android SDK, *SDK Command-line Tools* and an emulator | [developer.android.com/studio](https://developer.android.com/studio) | `flutter doctor` |
+| Xcode and CocoaPods | iPhone only, needs a Mac | Mac App Store, [cocoapods.org](https://cocoapods.org) | `flutter doctor` |
+
+Accept the Android licences once with `flutter doctor --android-licenses`. `flutter doctor` should then show a tick beside Flutter and Android. In VS Code, install the **Flutter** extension.
 
 ---
 
@@ -70,7 +79,6 @@ cp apps/server/.env.example     apps/server/.env
 cp apps/client/.env.example     apps/client/.env
 cp apps/superadmin/.env.example apps/superadmin/.env
 cp apps/feed/.env.example       apps/feed/.env
-cp apps/mobile/.env.example     apps/mobile/.env      # only if you work on the mobile app
 ```
 
 On Windows PowerShell use `Copy-Item` instead of `cp`.
@@ -101,6 +109,7 @@ Optional, for the features that need them:
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | uploading photos and documents | [cloudinary.com](https://cloudinary.com/users/register_free), Dashboard |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | sending email (invites, password reset) | e.g. a Gmail [app password](https://support.google.com/accounts/answer/185833) with `smtp.gmail.com`, port 465, secure `true` |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | browser push notifications | `npx web-push generate-vapid-keys`; subject is `mailto:you@example.com` |
+| `FIREBASE_SERVICE_ACCOUNT` | alerts in the iPhone and Android app | see [`apps/mobile/README.md`](../apps/mobile/README.md#phone-alerts) |
 | `REMINDERS_ENABLED` | rent and lease reminders locally | `true` to test them; leave `false` otherwise |
 
 Without Cloudinary, photo and document uploads won't work (Market photos get placeholder links). Without SMTP, emails such as invites and password resets aren't sent.
@@ -152,13 +161,32 @@ Both web apps send `/api` requests to the API through Vite, so open them on `loc
 
 **Account switcher for testing.** `npm run dev:preview --prefix apps/client` (instead of `dev`) adds a page at `/preview` and a **Switch account** button, to jump between demo accounts without signing in each time. It never appears in normal `dev` or in production.
 
-**Mobile app (optional).**
+### Mobile app (optional)
+
+One Flutter app for iPhone and Android, for every role except superadmin. It has no `.env` file. Start the API first, then an emulator:
 
 ```bash
-cd apps/mobile && npm install && npx expo start
+flutter emulators                         # list the emulators you have
+flutter emulators --launch <id>           # start one
 ```
 
-Scan the QR code with Expo Go. Leave `EXPO_PUBLIC_API_URL` empty to use the API on your computer.
+```bash
+cd apps/mobile
+flutter pub get                           # once, and after pulling changes to pubspec.yaml
+flutter run
+```
+
+While it runs, press `r` to load your changes, `R` to restart the app, and `q` to quit.
+
+The emulator and the iPhone simulator find the API on your computer by themselves. A real phone needs your computer's address on the same Wi-Fi:
+
+```bash
+flutter run --dart-define=API_URL=http://192.168.1.20:8000/api --dart-define=WEB_URL=http://192.168.1.20:5173
+```
+
+Sign in with the same demo accounts as the website (§7). Phone alerts stay off unless you add Firebase keys, and everything else works without them.
+
+[`apps/mobile/README.md`](../apps/mobile/README.md) explains how the code is laid out, release builds, signing and phone alerts.
 
 ---
 
@@ -171,7 +199,7 @@ Nothing to install except Docker. The containers install the packages themselves
 docker compose up
 ```
 
-That starts the API, web app, superadmin and feed ranker on the same addresses as Option A. The database comes from `MONGO_URI`.
+That starts the API, web app, superadmin and feed ranker on the same addresses as Option A. The mobile app doesn't run in Docker: start it as in §5. The database comes from `MONGO_URI`.
 
 **No database yet?** Start a local MongoDB alongside, and point the API at it:
 
@@ -227,6 +255,7 @@ To start over: back up, preview, then reset (keeps superadmin accounts only). Se
 2. http://localhost:5173 shows the landing page. Sign in as `landlord@jptl.dev` / `Password123!`; you land on the Market.
 3. http://localhost:5174 opens the superadmin console with the account from §7.
 4. http://localhost:8100/health returns `{"status":"ok",…}` if the feed ranker runs.
+5. In the mobile app, sign in as `landlord@jptl.dev` / `Password123!`; you land on **Rentals**.
 
 ---
 
@@ -286,6 +315,7 @@ npx oxlint apps/server/src apps/client/src apps/superadmin/src   # lint
 npm run build --prefix apps/client                               # the web app still builds
 npm run test:integration --prefix apps/server                    # API tests (in-memory database)
 cd apps/feed && .venv/bin/pytest && cd ../..                      # feed ranker tests
+cd apps/mobile && dart analyze lib test && flutter test && cd ../..   # mobile app, if you changed it
 ```
 
 The end-to-end tests (`npm run test:e2e`) and API collections (`npm run test:postman`) need the app running; see [docs/testing](testing).
@@ -303,6 +333,8 @@ Describe what changed and how you checked it, with screenshots for anything visi
 
 - `.env` files, `ENV-SHARE.txt`, or any password or key
 - database backups (the `database/` folder holds real people's data)
+- `ACCOUNTS.md`, which has working logins
+- the Android signing key, `apps/mobile/android/key.properties` or `apps/mobile/firebase-ios.json`
 - `node_modules`, `.venv`, build output
 
 ---
@@ -319,6 +351,10 @@ Describe what changed and how you checked it, with screenshots for anything visi
 | `python3 -m venv` fails on Linux | `sudo apt install python3-venv` |
 | "For you" feed shows popular posts only | Normal without the feed ranker. To use it, run it (§5) and set `FEED_SERVICE_URL` and the same `FEED_SERVICE_TOKEN` in both `.env` files. |
 | Docker changes to `package.json` don't apply | Remove the `node_modules` volumes (§6, "Start clean"). |
+| Mobile app says "Can't reach JPTL" | Start the API. On a real phone, pass your computer's address (§5), use the same Wi-Fi, and allow port 8000 through your firewall. |
+| `flutter run` finds no device | Start an emulator, or turn on *USB debugging* on the phone. `flutter devices` lists what it sees. |
+| Android build fails after pulling | `flutter clean && flutter pub get`, then run it again. |
+| Phone won't install an update ("App not installed") | The installed copy was signed with another key. Uninstall it first. |
 | Uploads fail | Set the `CLOUDINARY_*` keys, or ignore it locally. |
 
 Stuck for more than half an hour? Ask in the team chat with what you ran and the error.

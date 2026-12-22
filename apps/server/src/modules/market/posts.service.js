@@ -12,6 +12,7 @@ import {
   newestFirstAfter, pageLimit, escapeRegex,
 } from './market.shared.js';
 import { forYouPage, recordActivity } from './forYou.service.js';
+import { assertVerifiedHost } from '../verification/verification.service.js';
 
 const FEED_PAGE_SIZE = 10;
 export const MAX_POST_PHOTOS = 6;
@@ -186,6 +187,7 @@ export async function createPost(user, body, files = []) {
   const fields = readPostFields(body);
   if (files.length > MAX_POST_PHOTOS) throw new MarketError(`Add up to ${MAX_POST_PHOTOS} photos.`, 400);
   if (!fields.body && !files.length) throw new MarketError('Add a description or at least one photo.', 400);
+  await assertVerifiedHost(marketHostId(user));
   const media = await storeListingPhotos(files, POST_PHOTO_FOLDER);
   const post = await MarketPost.create({ ...fields, media, authorId: marketHostId(user), createdBy: idOf(user) });
   return getPost(user, post._id);

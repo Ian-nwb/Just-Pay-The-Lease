@@ -151,7 +151,7 @@ describe('Authentication Module API (/api/auth)', () => {
   });
 });
 
-describe('Mobile resident logins', () => {
+describe('Mobile logins', () => {
   const DAY = 24 * 60 * 60;
   const resident = { email: 'mobile.resident@example.com', password: 'Password123!' };
   const login = (body) => request(app).post('/api/auth/login').send(body);
@@ -164,13 +164,17 @@ describe('Mobile resident logins', () => {
     await User.create({ firstName: 'Mobile', lastName: 'Landlord', role: 'landlord', status: 'active', email: 'mobile.landlord@example.com', password: resident.password });
   });
 
-  it('last 30 days for residents on the app only', async () => {
+  it('last 30 days on the app for everyone but superadmins', async () => {
     const app30 = await login({ ...resident, portal: 'tenant', client: 'mobile' });
     const web = await login({ ...resident, portal: 'tenant' });
     const landlord = await login({ email: 'mobile.landlord@example.com', password: resident.password, client: 'mobile' });
     expect(lifetime(app30.body.token)).toBe(30 * DAY);
     expect(lifetime(web.body.token)).toBeLessThan(30 * DAY);
-    expect(lifetime(landlord.body.token)).toBe(lifetime(web.body.token));
+    expect(lifetime(landlord.body.token)).toBe(30 * DAY);
+
+    await User.create({ firstName: 'Mobile', lastName: 'Admin', role: 'superadmin', status: 'active', email: 'mobile.admin@example.com', password: resident.password });
+    const admin = await login({ email: 'mobile.admin@example.com', password: resident.password, client: 'mobile' });
+    if (admin.body.token) expect(lifetime(admin.body.token)).toBe(lifetime(web.body.token));
   });
 
   it('end when the password changes, without ending web logins', async () => {

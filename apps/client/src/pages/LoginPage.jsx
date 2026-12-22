@@ -151,7 +151,7 @@ export const LoginPage = ({ onNavigate = () => {} }) => {
         <a
           href="/"
           onClick={(e) => { e.preventDefault(); onNavigate('/'); }}
-          className="text-sm text-slate-400 hover:text-white"
+          className="text-sm font-medium text-white/85 underline-offset-4 hover:text-white hover:underline"
         >
           ← Back to home
         </a>

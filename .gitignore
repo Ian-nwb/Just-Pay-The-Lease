@@ -50,3 +50,6 @@ archive/
 
 # Database backups hold personal data
 database/*.gz
+
+# Working logins for the shared database
+ACCOUNTS.md

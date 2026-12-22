@@ -542,6 +542,7 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
                   onPayAdvanceClick={() => setIsPayAdvanceOpen(true)}
                   onRequestRepairClick={() => setIsReportIssueOpen(true)}
                   onNavigateTab={handleTabChange}
+                  onNavigate={onNavigate}
                 />
               )}
 

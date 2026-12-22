@@ -7,11 +7,12 @@ import { OverviewTab } from '../components/OverviewTab';
 import { SecurityTab } from '../components/SecurityTab';
 import {
   ShieldCheck, Activity, Users, Building2, Layers,
-  AlertTriangle, RefreshCw, HardDrive, LogOut, ExternalLink, Sliders, Power, ClipboardList, Sun, Moon, Database, House, LandPlot, Megaphone
+  AlertTriangle, RefreshCw, HardDrive, LogOut, ExternalLink, Sliders, Power, ClipboardList, Sun, Moon, Database, House, LandPlot, Megaphone, BadgeCheck
 } from 'lucide-react';
 import { UserManagementTab } from '../components/UserManagementTab';
 import { PropertiesTab } from '../components/PropertiesTab';
 import { UnitsTab } from '../components/UnitsTab';
+import { VerificationsTab } from '../components/VerificationsTab';
 import { SessionMonitorTab } from '../components/SessionMonitorTab';
 import { AuditTrailTab } from '../components/AuditTrailTab';
 import { getMaintenanceStatus, setMaintenanceMode } from '../services/superadminApi';
@@ -127,6 +128,7 @@ export const SuperadminPortalPage = ({ onLogout = () => {}, theme = 'light', onT
           { key: 'overview', label: 'Overview', icon: HardDrive },
           { key: 'land', label: 'Land', icon: LandPlot },
           { key: 'homes', label: 'Homes', icon: House },
+          { key: 'verifications', label: 'Host Verification', icon: BadgeCheck },
           { key: 'properties', label: 'Properties Registry', icon: Building2 },
           { key: 'units', label: 'Units Inventory', icon: Layers },
           { key: 'live-monitor', label: 'Live Login Monitor', icon: Activity },
@@ -172,6 +174,7 @@ export const SuperadminPortalPage = ({ onLogout = () => {}, theme = 'light', onT
         {activeTab === 'security' && <SecurityTab />}
         {activeTab === 'land' && <LandTab />}
         {activeTab === 'homes' && <HomesTab />}
+        {activeTab === 'verifications' && <VerificationsTab />}
         {activeTab === 'notices' && <NoticesTab />}
         {activeTab === 'data' && <DataTab />}
 

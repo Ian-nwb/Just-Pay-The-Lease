@@ -5,6 +5,7 @@ import { DialogProvider } from './context/DialogContext';
 import { notificationApi, systemApi } from './services/api';
 import { DashboardSkeleton, TenantPortalSkeleton } from './components/ui/SkeletonLoader';
 import { MARKET_PATH, dashboardFor, homeFor } from './utils/roles';
+import { HostVerificationGate } from './components/common/HostVerificationGate';
 
 // Dynamic route-level code splitting via React.lazy
 const StaysPage = lazy(() => import('./pages/StaysPage').then(m => ({ default: m.StaysPage })));
@@ -20,6 +21,7 @@ const ListingPage = lazy(() => import('./pages/ListingPage').then(m => ({ defaul
 const HomesPage = lazy(() => import('./pages/HomesPage').then(m => ({ default: m.HomesPage })));
 const HomePage = lazy(() => import('./pages/HomePage').then(m => ({ default: m.HomePage })));
 const InquiryPage = lazy(() => import('./pages/InquiryPage').then(m => ({ default: m.InquiryPage })));
+const DownloadPage = lazy(() => import('./pages/DownloadPage').then(m => ({ default: m.DownloadPage })));
 const LegalPage = lazy(() => import('./pages/LegalPage').then(m => ({ default: m.LegalPage })));
 const CompanyPortalPage = lazy(() => import('./pages/CompanyPortalPage').then(m => ({ default: m.CompanyPortalPage })));
 const TenantPortalPage = lazy(() => import('./pages/TenantPortalPage').then(m => ({ default: m.TenantPortalPage })));
@@ -152,7 +154,7 @@ export const isLandlordRoute = (path) => {
 export const isStaffRoute = (path) => Boolean(path && path.toLowerCase().split('?')[0].replace(/\/$/, '') === '/staff');
 
 /** Open to everyone, signed in or not. */
-const isOpenPage = (path) => /^\/(land|homes|inquiry|privacy|terms)(\/|$)/.test(path);
+const isOpenPage = (path) => /^\/(land|homes|inquiry|privacy|terms|download)(\/|$)/.test(path);
 
 export const isCompanyRoute = (path) => Boolean(path && path.toLowerCase().split('?')[0].replace(/\/$/, '') === '/company');
 
@@ -380,8 +382,9 @@ function AppRouter() {
         if (currentPath.startsWith('/homes/')) return <HomePage id={currentPath.split('/')[2]} onNavigate={navigate} />;
         if (currentPath.startsWith('/inquiry/')) return <InquiryPage inquiryKey={currentPath.split('/')[2]} onNavigate={navigate} />;
         if (currentPath === '/privacy' || currentPath === '/terms') return <LegalPage path={currentPath} onNavigate={navigate} />;
+        if (currentPath === '/download' || currentPath === '/download/') return <DownloadPage onNavigate={navigate} />;
         if (currentPath === '/register') return <RegisterPage onNavigate={navigate} />;
-        if (currentPath === '/onboarding' || currentPath.startsWith('/onboarding')) return <OnboardingPage onNavigate={navigate} />;
+        if (currentPath === '/onboarding' || currentPath.startsWith('/onboarding')) return <HostVerificationGate onNavigate={navigate}><OnboardingPage onNavigate={navigate} /></HostVerificationGate>;
         if (currentPath === '/signup') return <SignUpPage onNavigate={navigate} />;
         // One sign-in page for everyone; /tenant-login stays for links in old emails.
         if (currentPath === '/tenant-login') return <LoginPage onNavigate={navigate} />;
@@ -390,7 +393,7 @@ function AppRouter() {
         if (isTenantRoute(currentPath)) return <TenantPortalPage currentPath={currentPath} onNavigate={navigate} />;
         if (isCompanyRoute(currentPath)) return <CompanyPortalPage onNavigate={navigate} />;
         if (isStaffRoute(currentPath)) return <StaffPortalPage onNavigate={navigate} />;
-        if (isLandlordRoute(currentPath)) return <DashboardPage currentPath={currentPath} onNavigate={navigate} />;
+        if (isLandlordRoute(currentPath)) return <HostVerificationGate onNavigate={navigate}><DashboardPage currentPath={currentPath} onNavigate={navigate} /></HostVerificationGate>;
         if (isMarketRoute(currentPath)) return <MarketPage onNavigate={navigate} />;
         if (isAuthenticated && isStaysRoute(currentPath)) return <StaysPage onNavigate={navigate} />;
         if (currentPath === '/') return <LandingPage onNavigate={navigate} />;

@@ -2,11 +2,12 @@ import { Router } from 'express';
 import multer from 'multer';
 import { requireAuth, optionalAuth, requireRole } from '../../shared/middleware/auth.middleware.js';
 import { strictActionLimiter } from '../../shared/middleware/rateLimiter.middleware.js';
-import { MEMBER_ROLES, BOOKER_ROLES, MAX_IMAGE_BYTES, IMAGE_MIME_TYPES, MarketError, isHost, canUseChat } from './market.shared.js';
+import { MEMBER_ROLES, BOOKER_ROLES, MAX_IMAGE_BYTES, IMAGE_MIME_TYPES, MarketError, isHost, canUseChat, marketHostId } from './market.shared.js';
 import { MAX_POST_PHOTOS } from './posts.service.js';
 import { MAX_STAY_PHOTOS } from './stays.service.js';
 import { MAX_PARKING_PHOTOS } from './parking.service.js';
 import * as c from './market.controller.js';
+import { requireVerifiedHostFor } from '../verification/verification.service.js';
 
 /**
  * JPTL Market: public feed and Quick Stays, plus member actions.
@@ -44,7 +45,7 @@ const allow = (check, message) => (req, res, next) => (check(req.user) ? next() 
 
 const member = [requireAuth, requireRole(...MEMBER_ROLES)];
 // Hosts, and property managers acting for their landlord.
-const host = [requireAuth, allow(isHost, 'Only hosts and their property managers can manage Market listings.')];
+const host = [requireAuth, allow(isHost, 'Only hosts and their property managers can manage Market listings.'), requireVerifiedHostFor(marketHostId)];
 // The inquiry inbox: members' own threads, or a host's threads (also open to their property managers).
 const inbox = [requireAuth, allow(canUseChat, 'Market chat is for tenants, hosts and property managers.')];
 const booker = [requireAuth, requireRole(...BOOKER_ROLES)];
