@@ -3,6 +3,7 @@ import { LandLease, LandParcel } from '../../../shared/models/land.model.js';
 import { isReceiptFile } from '../../../shared/utils/receiptFile.js';
 import { LandError, number, text } from './landInput.js';
 import { audit, findOwned, todayAsDate } from './landShared.js';
+import { assertVerifiedHost } from '../../verification/verification.service.js';
 
 export const MAX_PHOTOS = 8;
 
@@ -20,6 +21,7 @@ export const formatListing = ({ listing = {} }) => ({
 export async function saveListing(owner, parcelId, body = {}) {
   const parcel = await findOwned(LandParcel, owner, parcelId, 'Parcel', { status: 'active' });
   const published = body.published === true;
+  if (published && !parcel.listing.published) await assertVerifiedHost(owner);
   if (published && parcel.listing.blockedReason) throw new LandError(`JPTL took this listing down: ${parcel.listing.blockedReason} Contact us to publish it again.`, 409);
   if (published && await LandLease.exists({ parcel: parcel._id, occupiedUntil: { $gte: todayAsDate() } })) {
     throw new LandError(`${parcel.label} has a current or upcoming lease, so it can’t be advertised.`, 409);

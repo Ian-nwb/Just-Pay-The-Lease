@@ -51,7 +51,7 @@ try {
   // ── Landlord ──────────────────────────────────────────────────────────────
   const landlord = await User.create({
     firstName: 'Rafael', lastName: 'Dizon', email: 'landlord@jptl.dev', phone: '09171230001',
-    password: PASSWORD, role: 'landlord', plan: 'pro', onboardingCompleted: true, status: 'active',
+    password: PASSWORD, role: 'landlord', plan: 'pro', onboardingCompleted: true, status: 'active', identity: { status: 'approved', verifiedAt: new Date() },
     company: 'Dizon Realty Corporation', timezone: 'Asia/Manila',
     preferences: { currency: 'PHP', timezone: 'Asia/Manila', alerts: { newTicket: true, overduePayment: true, leaseExpiration: true, dailySummaryEmail: false } },
   });

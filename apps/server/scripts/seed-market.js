@@ -41,7 +41,7 @@ try {
 
   const hotelHost = await User.findOne({ email: 'hotel@jptl.dev' }) || await User.create({
     firstName: 'Marisol', lastName: 'Cruz', email: 'hotel@jptl.dev', phone: '09171230099', password: PASSWORD,
-    role: 'landlord', company: 'Harbor View Hotel Manila', onboardingCompleted: true, status: 'active', timezone: 'Asia/Manila',
+    role: 'landlord', company: 'Harbor View Hotel Manila', onboardingCompleted: true, status: 'active', identity: { status: 'approved', verifiedAt: new Date() }, timezone: 'Asia/Manila',
   });
   const guest = await User.findOne({ email: 'guest@jptl.dev' }) || await User.create({
     firstName: 'Lia', lastName: 'Santos', email: 'guest@jptl.dev', phone: '09171230088', password: PASSWORD,

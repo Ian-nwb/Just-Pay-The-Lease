@@ -11,6 +11,7 @@ import {
   displayName, parseJsonArray, storeListingPhotos, mergeMedia, serializeMedia, encodeCursor, decodeCursor,
   newestFirstAfter, pageLimit,
 } from './market.shared.js';
+import { assertVerifiedHost } from '../verification/verification.service.js';
 
 const STAY_PAGE_SIZE = 12;
 export const MAX_STAY_PHOTOS = 10;
@@ -226,6 +227,7 @@ export async function createStay(user, body, files = []) {
     fields.stayType = stayType;
     unitId = unit._id;
   }
+  await assertVerifiedHost(marketHostId(user));
   const media = await storeListingPhotos(files, STAY_PHOTO_FOLDER);
   const stay = await QuickStay.create({ ...fields, media, unitId, bookingMode: 'request', hostId: marketHostId(user), createdBy: idOf(user) });
   return getStay(user, stay._id);
@@ -269,6 +271,8 @@ export async function archiveStay(user, stayId) {
       userId: booking.tenantId,
       title: 'Booking request declined',
       body: `"${stay.title}" is no longer listed, so your booking request was declined.`,
+      refModel: 'StayBookingRequest',
+      refId: booking._id,
     })));
   }
   return { _id: stay._id, status: stay.status, declinedRequests: pending.length };
@@ -302,15 +306,16 @@ function serializeBooking(booking, { stay = null, tenant = null } = {}) {
 
 const formatRange = (booking) => `${ymd(booking.checkIn)} to ${ymd(booking.checkOut)}`;
 
-/** Request to Book. Tenant accounts only; landlord (host) accounts get a 403 explaining why. */
+/** Request to Book. Tenant and landlord accounts; nobody can book their own stay. */
 export async function requestBooking(user, stayId, body = {}) {
   if (!BOOKER_ROLES.includes(user?.role)) {
-    throw new MarketError('Booking a stay needs a tenant account. Sign in with a tenant account to request this booking.', 403);
+    throw new MarketError('Booking a stay needs a renter or landlord account.', 403);
   }
   const id = assertId(stayId, 'stay ID');
   const stay = await QuickStay.findById(id).lean();
   if (!stay || stay.status === 'archived') throw new MarketError('This stay is no longer available.', 404);
   if (stay.status !== 'active') throw new MarketError('This stay is not taking booking requests right now.', 409);
+  if ([idOf(user), marketHostId(user)].filter(Boolean).map(String).includes(String(stay.hostId))) throw new MarketError('You can’t book your own stay.', 409);
   const host = await User.findById(stay.hostId).select('status firstName lastName').lean();
   if (host?.status !== 'active') throw new MarketError('This stay is no longer available.', 404);
 
@@ -351,6 +356,8 @@ export async function requestBooking(user, stayId, body = {}) {
     userId: stay.hostId,
     title: 'New booking request',
     body: `${displayName(tenant)} asked to book "${stay.title}" from ${formatRange(booking)} (${guests} guest${guests === 1 ? '' : 's'}).`,
+    refModel: 'StayBookingRequest',
+    refId: booking._id,
   });
   return serializeBooking(booking.toObject(), { stay });
 }
@@ -410,6 +417,8 @@ export async function respondToBooking(user, bookingId, status) {
     userId: booking.tenantId,
     title: status === 'approved' ? 'Booking approved' : 'Booking request declined',
     body: `${stay?.title ? `"${stay.title}"` : 'Your stay'}, ${formatRange(booking)}: the host ${status === 'approved' ? 'approved your booking' : 'declined your request'}.`,
+    refModel: 'StayBookingRequest',
+    refId: booking._id,
   });
   const tenant = await User.findById(booking.tenantId).select('firstName lastName avatarUrl role createdAt').lean();
   return serializeBooking(updated, { stay, tenant });
@@ -437,6 +446,8 @@ export async function cancelBooking(user, bookingId) {
     userId: booking.hostId,
     title: 'Booking cancelled',
     body: `${displayName(tenant)} cancelled ${booking.status === 'approved' ? 'their booking' : 'their request'} for "${stay?.title || 'your stay'}", ${formatRange(booking)}.`,
+    refModel: 'StayBookingRequest',
+    refId: booking._id,
   });
   return serializeBooking(updated, { stay });
 }

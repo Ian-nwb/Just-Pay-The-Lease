@@ -328,6 +328,8 @@ async function postMessage(user, conversation, { text: rawText, file = null }) {
       userId: recipientIsOwner ? conversation.ownerId : conversation.inquirerId,
       title: recipientIsOwner ? `New inquiry about "${conversation.contextTitle}"` : `${displayName(sender)} replied about "${conversation.contextTitle}"`,
       body: previewOf(text, Boolean(image)),
+      refModel: 'MarketConversation',
+      refId: conversation._id,
     });
   }
 

@@ -23,9 +23,3 @@ export const TENANT_TIPS = [
   'Tip: press Report Repair as soon as something breaks.',
   'Tip: press Ctrl K, or ⌘K on a Mac, to search from anywhere.',
 ];
-/** For tenants who don't have a unit yet, so rent, lease and repairs don't apply. */
-export const NO_UNIT_TIPS = [
-  'Don’t forget to check your documents in Documents & Verification.',
-  'Don’t forget to check your notifications for news about your unit.',
-  'Don’t forget to check your account details in Settings.',
-];

@@ -5,6 +5,7 @@ import Unit, { HOME_TYPES } from '../../shared/models/unit.model.js';
 import User from '../../shared/models/user.model.js';
 import { isReceiptFile } from '../../shared/utils/receiptFile.js';
 import { LandError as RequestError, choice, number, requireId, text } from '../landlord/land/landInput.js';
+import { assertVerifiedHost } from '../verification/verification.service.js';
 
 const PAGE_SIZE = 24;
 const MAX_PHOTOS = 8;
@@ -101,6 +102,7 @@ export async function saveHomeListing(owner, unitId, body = {}) {
   const published = body.published === true;
   const blockedReason = unit.listing?.blockedReason;
   if (published && blockedReason) throw new RequestError(`JPTL took this listing down: ${blockedReason} Contact us to publish it again.`, 409);
+  if (published && !unit.listing?.published) await assertVerifiedHost(owner);
   const changes = {
     'listing.published': published,
     'listing.headline': text(body.headline, 'Headline', { required: published, max: 120 }),

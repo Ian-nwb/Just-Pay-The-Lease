@@ -344,7 +344,6 @@ export const AddTenantModal = ({
             parkingFee: hasParking ? Number(parkingFee) || 0 : 0,
             leaseStart,
             leaseEnd,
-            tempPassword: 'jptl2026',
           });
 
           // Clean up synthetic ID from sessionStorage
@@ -403,8 +402,6 @@ export const AddTenantModal = ({
     setIsSubmitting(true);
 
     try {
-      const tempPassword = 'jptl2026';
-
       const targetUnit = units.find((u) => u.id === selectedUnitId || u._id === selectedUnitId);
       const targetProperty = properties.find((p) => p.id === selectedPropertyId || p._id === selectedPropertyId);
       const fullName = [firstName.trim(), middleName.trim(), lastName.trim()].filter(Boolean).join(' ');
@@ -424,7 +421,6 @@ export const AddTenantModal = ({
         vehicles: hasVehicle && vehicleMake ? [{ make: vehicleMake.trim(), plate: vehiclePlate.trim(), color: 'Standard' }] : [],
         leaseStart: (!isPreAdd && leaseStart) ? leaseStart : undefined,
         leaseEnd: (!isPreAdd && leaseEnd) ? leaseEnd : undefined,
-        tempPassword,
       };
 
       const res = await landlordApi.createTenant(payload);
@@ -436,12 +432,11 @@ export const AddTenantModal = ({
         name: serverTenant.name || fullName,
         propertyName: targetProperty?.name || serverTenant.propertyName || 'Property',
         unitLabel: targetUnit?.label || serverTenant.unitLabel || 'Unit',
-        tempPassword,
       };
 
       setSuccessData({
         tenant: newTenant,
-        tempPassword,
+        tempPassword: serverTenant.temporaryPassword,
         // The email already had a JPTL account (e.g. a Market renter): it was linked, no password sent.
         linked: Boolean(serverTenant.linkedExistingAccount),
       });
@@ -1049,7 +1044,7 @@ export const AddTenantModal = ({
                 <span className="text-xs text-slate-400 uppercase font-mono tracking-wider block">Portal Username / Email</span>
                 <span className="text-xs font-mono text-indigo-600 dark:text-indigo-400 font-bold">{successData.tenant.email}</span>
               </div>
-              {!successData.linked && <div>
+              {successData.tempPassword && <div>
                 <span className="text-xs text-slate-400 uppercase font-mono tracking-wider block">Temporary Password</span>
                 <div className="flex items-center justify-between mt-1">
                   <span className="text-sm font-mono font-extrabold text-amber-500 bg-amber-500/10 px-3 py-1 rounded-lg border border-amber-500/20">

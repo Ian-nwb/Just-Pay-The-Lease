@@ -297,6 +297,13 @@ export const homesApi = {
   setListing: (id, body) => data(request(`/superadmin/homes/${id}/listing`, { method: 'PATCH', body: JSON.stringify(body) })),
 };
 
+/** Host ID checks waiting for review, and the decision. Photos come back as blobs (they need the token). */
+export const verificationsApi = {
+  list: (status = 'pending') => data(request(`/superadmin/verifications?status=${encodeURIComponent(status)}`)),
+  photo: (id, kind) => request(`/superadmin/verifications/${id}/files/${kind}`, { file: true }),
+  review: (id, body) => data(request(`/superadmin/verifications/${id}`, { method: 'PATCH', body: JSON.stringify(body) })),
+};
+
 export const dataApi = {
   tables: () => data(request('/superadmin/data')),
   csv: (name) => download(`/superadmin/data/${name}.csv`, `jptl-${name}-${new Date().toISOString().slice(0, 10)}.csv`),

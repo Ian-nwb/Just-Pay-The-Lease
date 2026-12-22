@@ -9,7 +9,7 @@ export const MARKET_HOST_ROLES = ['landlord', 'business'];
 // Signed-in accounts that can bookmark, vote and message hosts.
 export const MARKET_MEMBER_ROLES = ['tenant', ...MARKET_HOST_ROLES];
 // Only tenant accounts can request to book a Quick Stay.
-export const MARKET_BOOKER_ROLES = ['tenant'];
+export const MARKET_BOOKER_ROLES = ['tenant', 'landlord'];
 
 export const MARKET_PATH = '/market';
 

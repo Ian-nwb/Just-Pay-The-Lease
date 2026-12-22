@@ -113,6 +113,25 @@ export async function reviewPayment(req, res) {
   }
 }
 
+/** Shared by the landlord and tenant receipt routes: sends a PDF for download. */
+export function sendPdf(res, { buffer, filename }) {
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename.replace(/[^A-Za-z0-9._-]/g, '_')}"`);
+  res.setHeader('Cache-Control', 'private, no-store');
+  return res.status(200).send(buffer);
+}
+
+export async function getReceiptPdf(req, res) {
+  try {
+    const context = req.user.role === 'staff' ? await getStaffPropertyScope(req.user) : {};
+    const pdf = await rentRollService.getLandlordReceiptPdf(getLandlordScopeId(req.user), req.params.id, req.query.receipt, context || {});
+    return sendPdf(res, pdf);
+  } catch (err) {
+    if (!err.statusCode) console.error('Receipt PDF failed:', err);
+    return res.status(err.statusCode || 500).json({ success: false, message: err.statusCode ? err.message : 'The receipt could not be made. Please try again.' });
+  }
+}
+
 export async function getPaymentEvidence(req, res) {
   try {
     const context = req.user.role === 'staff' ? await getStaffPropertyScope(req.user) : {};

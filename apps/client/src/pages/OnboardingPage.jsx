@@ -302,7 +302,6 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
             email: t.email,
             unitId: t.unitId,
             securityDeposit: t.securityDeposit,
-            tempPassword: 'jptl2026',
           })),
           announcement: {
             title: announcementSubject,
@@ -909,7 +908,7 @@ export const OnboardingPage = ({ onNavigate = () => {} }) => {
               {/* Temporary Passwords Auto-Generated Notice */}
               <div className="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 text-xs flex items-center gap-2.5 text-indigo-900 dark:text-indigo-200">
                 <Key className="w-4 h-4 text-indigo-500 shrink-0" />
-                <span>Default initial tenant password is set to 'jptl2026'. Tenants can update their password anytime upon sign-in.</span>
+                <span>Each resident gets their own temporary password by email, and can change it after signing in.</span>
               </div>
 
             </div>

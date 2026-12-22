@@ -5,6 +5,8 @@ import Property from '../../shared/models/property.model.js';
 import { recordLoginSession } from '../../shared/services/sessionMonitor.service.js';
 import { getMaintenanceState } from '../../shared/services/systemState.service.js';
 import { sendPasswordResetEmail } from '../../shared/services/email.service.js';
+import { siteUrl } from '../../shared/utils/mailer.js';
+import { isRetiredSharedPassword } from '../../shared/utils/temporaryPassword.js';
 import { uploadAvatarToCloudinary } from '../../shared/config/cloudinary.js';
 import { issueChallenge, completeChallenge, resendChallengeCode, TwoFactorError } from '../../shared/services/twoFactor.service.js';
 
@@ -53,6 +55,9 @@ function validateSignup({ firstName, lastName, email, phone, password }) {
     if (!PASSWORD_HAS_NUMBER.test(password)) {
       errors.push('password must contain at least one number');
     }
+    if (isRetiredSharedPassword(password)) {
+      errors.push('password is too easy to guess, choose a different one');
+    }
   }
 
   if (errors.length) throw new AuthError(errors.join(', '), 400);
@@ -68,6 +73,9 @@ function validatePasswordStrength(password) {
     }
     if (!PASSWORD_HAS_NUMBER.test(password)) {
       errors.push('password must contain at least one number');
+    }
+    if (isRetiredSharedPassword(password)) {
+      errors.push('password is too easy to guess, choose a different one');
     }
   }
   if (errors.length) throw new AuthError(errors.join(', '), 400);
@@ -278,6 +286,19 @@ async function login({ email, password, portal, client, ip = '', userAgent = '' 
     throw new AuthError('Invalid email or password', 401);
   }
 
+  // Everyone used to get this same starter password, so knowing it doesn't prove who they are.
+  // The person sets their own through a link sent to the account's email.
+  if (isRetiredSharedPassword(password)) {
+    let sent = true;
+    await forgotPassword({ email: user.email }).catch((err) => {
+      sent = false;
+      console.error('Could not send the password setup email:', err.message);
+    });
+    throw new AuthError(sent
+      ? 'This starter password is no longer accepted. We emailed you a link to set your own password.'
+      : 'This starter password is no longer accepted. Use “Forgot password” to set your own, or ask your landlord for help.', 403);
+  }
+
   // Password is correct; with 2FA on, the session is issued only after the code check.
   if (user.twoFactor?.enabled) {
     const { challengeToken, method } = await issueChallenge(user, { portal: portal || null });
@@ -290,16 +311,16 @@ async function login({ email, password, portal, client, ip = '', userAgent = '' 
 function issueSession(user, { client, role, ip = '', userAgent = '' } = {}) {
   // The session starts in `role` when the account holds it, otherwise in its main role.
   const active = role && rolesOf(user).includes(role) ? role : user.role;
-  // Residents on the mobile app stay signed in for longer; every other login keeps JWT_EXPIRES_IN.
-  const isMobileResident = client === 'mobile' && active === 'tenant';
+  // Sign-ins on the mobile app last longer; the website keeps JWT_EXPIRES_IN. Superadmins never get the long one.
+  const isMobile = client === 'mobile' && !rolesOf(user).includes('superadmin');
   const token = signToken(
     {
       id: user._id.toString(),
       role: active,
       ...(user.role === 'staff' ? { landlord: user.landlord?.toString() } : {}),
-      ...(isMobileResident ? { client: 'mobile' } : {}),
+      ...(isMobile ? { client: 'mobile' } : {}),
     },
-    isMobileResident ? process.env.MOBILE_JWT_EXPIRES_IN || '30d' : undefined,
+    isMobile ? process.env.MOBILE_JWT_EXPIRES_IN || '30d' : undefined,
   );
 
   // Record login session asynchronously (non-blocking for ultra-fast response)
@@ -449,7 +470,7 @@ async function stopHosting(userId, meta = {}) {
  * Forgot Password — generate a reset token and send email.
  * Always responds with a generic 200 to prevent email enumeration.
  */
-async function forgotPassword({ email, origin }) {
+async function forgotPassword({ email }) {
   if (!email?.trim()) throw new AuthError('Email is required', 400);
 
   const user = await User.findOne({ email: email.trim().toLowerCase() }).select(
@@ -462,7 +483,8 @@ async function forgotPassword({ email, origin }) {
   const rawToken = user.createPasswordResetToken();
   await user.save({ validateBeforeSave: false });
 
-  const resetUrl = `${origin}/reset-password?token=${rawToken}`;
+  // Always our own address: the request's Origin header can be faked to steal the link.
+  const resetUrl = `${siteUrl()}/reset-password?token=${rawToken}`;
 
   await sendPasswordResetEmail({
     to: user.email,

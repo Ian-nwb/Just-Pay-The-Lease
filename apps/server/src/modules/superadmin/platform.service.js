@@ -9,6 +9,7 @@ import Ticket from '../../shared/models/ticket.model.js';
 import Unit from '../../shared/models/unit.model.js';
 import User from '../../shared/models/user.model.js';
 import { createNotification } from '../../shared/services/notification.service.js';
+import { alertPhones } from '../../shared/services/phonePush.service.js';
 import { LandError as RequestError, choice, requireId, text } from '../landlord/land/landInput.js';
 import { todayAsDate } from '../landlord/land/landShared.js';
 
@@ -148,6 +149,7 @@ export async function sendNotice(actor, body = {}, ip) {
   const users = await User.find({ status: 'active', role: audience === 'all' ? { $ne: 'superadmin' } : audience }).select('_id').lean();
   if (!users.length) throw new RequestError('Nobody active has that role yet.', 409);
   await Notification.insertMany(users.map(({ _id }) => ({ user: _id, title, body: message, type: 'system' })));
+  alertPhones(users.map(({ _id }) => _id), { title, body: message, type: 'system' });
   await auditSystem(actor, 'NOTICE_SENT', `${audience}: ${title}`, ip);
   return { sent: users.length };
 }

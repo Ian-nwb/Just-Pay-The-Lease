@@ -7,6 +7,7 @@ import {
   markPaymentAsPaid,
   reviewPayment,
   getPaymentEvidence,
+  getReceiptPdf,
   updatePayment,
   deletePayment,
   exportRentRoll,
@@ -39,6 +40,8 @@ router.post('/', requireRole('landlord'), createPaymentInvoice);
 // GET /api/landlord/rentroll/:id - Get single payment detail
 router.get('/:id', getPaymentById);
 router.get('/:id/evidence', getPaymentEvidence);
+// GET /api/landlord/rentroll/:id/receipt.pdf?receipt=<allocation id> — acknowledgement receipt (default: latest)
+router.get('/:id/receipt.pdf', getReceiptPdf);
 router.get('/:id/ious', getPaymentIous);
 router.patch('/:id/review', reviewPayment);
 

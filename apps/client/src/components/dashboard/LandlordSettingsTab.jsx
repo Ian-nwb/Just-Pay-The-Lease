@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { TwoFactorSettings } from '../common/TwoFactorSettings';
+import { IdentityVerification } from '../common/IdentityVerification';
 import { BillingPanel } from './BillingPanel';
 import { Building2, Wrench, DollarSign, Bell, Database, Lock, CheckCircle2, Key, Check, User, Camera, Eye, EyeOff, ShieldAlert, Wifi, BookOpen, Loader2, Plus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -244,6 +245,8 @@ export const LandlordSettingsTab = ({
       {/* ─── SUB-TAB 1: PROFILE & ACCOUNT ─── */}
       {activeSubTab === 'account' && (
         <div className="space-y-6">
+
+          <IdentityVerification />
           
           {/* Avatar & Portfolio Banner */}
           <div className="card p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">

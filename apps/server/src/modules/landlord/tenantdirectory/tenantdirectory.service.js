@@ -11,6 +11,7 @@ import Lease from '../../../shared/models/lease.model.js';
 import SessionLog from '../../../shared/models/sessionLog.model.js';
 import crypto from 'crypto';
 import { sendTenantWelcomeEmail } from '../../../shared/utils/mailer.js';
+import { generateTemporaryPassword } from '../../../shared/utils/temporaryPassword.js';
 import { createNotification } from '../../../shared/services/notification.service.js';
 
 class TenantDirectoryError extends Error {
@@ -29,11 +30,6 @@ function isValidDateOnly(value) {
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function generateTemporaryPassword() {
-  const code = crypto.randomBytes(3).toString('hex').toUpperCase();
-  return `JPTL-${code}`;
-}
 
 async function logAction({ actorId, actorRole = 'landlord', action, entityKind, entityId, ipAddress = '' }) {
   try {
@@ -305,7 +301,6 @@ async function createTenant(landlordId, data, ipAddress = '', options = {}) {
     leaseStart,
     leaseEnd,
     leaseType = 'fixed_term',
-    tempPassword,
   } = data;
 
   if (!firstName?.trim()) throw new TenantDirectoryError('First name is required', 400);
@@ -337,7 +332,7 @@ async function createTenant(landlordId, data, ipAddress = '', options = {}) {
     }
   }
 
-  const generatedPassword = tempPassword || generateTemporaryPassword();
+  const generatedPassword = generateTemporaryPassword();
   let requestedUnit = null;
   if (options.approvalRequestedBy) {
     if (!unitId || unitId === 'pre_add_unassigned') throw new TenantDirectoryError('Choose a vacant unit for landlord approval.', 400);
@@ -614,7 +609,6 @@ async function updateTenant(landlordId, tenantId, data, ipAddress = '') {
           leaseStart,
           leaseEnd,
           leaseType,
-          tempPassword: 'jptl2026',
         },
         ipAddress
       );
@@ -725,7 +719,7 @@ async function updateTenant(landlordId, tenantId, data, ipAddress = '') {
       profile.status = status || 'active';
       tenantUser.status = 'active';
 
-      // If tenant was unassigned before, send welcome credentials email
+      // If tenant was unassigned before, tell them where to sign in (they already have a password)
       if (wasPreviouslyUnassigned) {
         const landlordUser = await User.findById(landlordId).select('firstName lastName company').lean();
         const landlordName = landlordUser ? [landlordUser.firstName, landlordUser.lastName].filter(Boolean).join(' ') : 'Your Landlord';
@@ -735,7 +729,6 @@ async function updateTenant(landlordId, tenantId, data, ipAddress = '') {
           name: fullName,
           landlordName,
           propertyName: prop.name,
-          password: 'jptl2026',
         }).catch((err) => console.error('Error sending welcome email on lease assignment:', err.message));
       }
     }

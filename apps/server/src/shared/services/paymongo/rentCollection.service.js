@@ -13,6 +13,7 @@ import AuditLog from '../../models/auditLog.model.js';
 import { createNotification } from '../notification.service.js';
 import { sendPushToUsers } from '../pushNotification.service.js';
 import { assertFeature, paymongoRequest, toCentavos, PayMongoError } from './paymongo.client.js';
+import { nextReceiptNumber } from '../rentReceipt.service.js';
 
 const rentCollectionSchema = new mongoose.Schema({
   payment: { type: mongoose.Schema.Types.ObjectId, ref: 'Payment', required: true, index: true },
@@ -87,7 +88,7 @@ export async function handleRentPaid({ paymentIntentId, providerPaymentId, amoun
     const outstanding = Math.max(0, Number(invoice.amount) - Number(invoice.paidAmount || 0));
     const applied = Math.min(collection.amount, outstanding);
     if (applied > 0) {
-      invoice.paymentAllocations.push({ amount: applied, channel: 'paymongo_qrph', confirmedAt: new Date(), confirmedBy: collection.landlord, reference: providerPaymentId || paymentIntentId, note: 'Confirmed by PayMongo webhook' });
+      invoice.paymentAllocations.push({ amount: applied, channel: 'paymongo_qrph', confirmedAt: new Date(), confirmedBy: collection.landlord, reference: providerPaymentId || paymentIntentId, note: 'Confirmed by PayMongo webhook', receiptNumber: await nextReceiptNumber(collection.landlord) });
     }
     invoice.paidAmount = Number(invoice.paidAmount || 0) + applied;
     invoice.status = invoice.paidAmount >= Number(invoice.amount) ? 'paid' : 'partially_paid';

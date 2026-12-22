@@ -5,6 +5,7 @@ import {
   MarketError, idOf, isMember, marketHostId, assertId, cleanText, escapeRegex, publicProfile, loadProfiles,
   parseJsonArray, storeListingPhotos, mergeMedia, serializeMedia, encodeCursor, decodeCursor, newestFirstAfter, pageLimit,
 } from './market.shared.js';
+import { assertVerifiedHost } from '../verification/verification.service.js';
 
 const PAGE_SIZE = 12;
 export const MAX_PARKING_PHOTOS = 6;
@@ -123,6 +124,7 @@ async function readFields(user, body = {}, { partial = false } = {}) {
 export async function createParking(user, body, files = []) {
   const fields = await readFields(user, body);
   if (files.length > MAX_PARKING_PHOTOS) throw new MarketError(`Add up to ${MAX_PARKING_PHOTOS} photos.`, 400);
+  await assertVerifiedHost(marketHostId(user));
   const media = await storeListingPhotos(files, PHOTO_FOLDER);
   const space = await ParkingSpace.create({ ...fields, media, hostId: marketHostId(user), createdBy: idOf(user) });
   return getParking(user, space._id);

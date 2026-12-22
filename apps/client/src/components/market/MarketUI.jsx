@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, ImageOff, Loader2, X } from 'lucide-react';
+import { BadgeCheck, ChevronLeft, ChevronRight, ImageOff, Loader2, X } from 'lucide-react';
 import { initialsOf, sizedImage } from './marketUtils';
 
 /* ── Modal shell ───────────────────────────────────────────────────────────
@@ -125,6 +125,16 @@ export function Avatar({ name, src, size = 'md' }) {
 }
 
 /* ── Images ────────────────────────────────────────────────────────────── */
+/** Shown next to a host who passed JPTL's ID + selfie check. */
+export function VerifiedBadge({ host }) {
+  if (!host?.verified) return null;
+  return (
+    <span className="ml-1 inline-flex translate-y-[-1px] items-center gap-0.5 align-middle text-xs font-medium text-success-ink" title="JPTL checked this host's government ID">
+      <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />Verified host
+    </span>
+  );
+}
+
 export function SafeImage({ src, alt = '', width, className = '', style, onLoad }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [src]);

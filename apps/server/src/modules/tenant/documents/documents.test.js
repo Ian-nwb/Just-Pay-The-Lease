@@ -101,6 +101,7 @@ describe('Resident Compliance Vault & Documents API (Tenant & Landlord)', () => 
         category: 'upload',
         notes: 'Annual policy active through December 2027.',
         fileSize: '2.1 MB',
+        fileUrl: 'https://res.cloudinary.com/x/image/authenticated/v1/jptl_identity/someone-else.jpg',
       });
 
     expect(res.status).toBe(201);
@@ -108,8 +109,11 @@ describe('Resident Compliance Vault & Documents API (Tenant & Landlord)', () => 
     expect(res.body.data.name).toBe('State_Farm_Renter_Insurance_Policy.pdf');
     expect(res.body.data.status).toBe('Pending Review');
     expect(res.body.data.expirationDate).toBeTruthy();
-    expect(res.body.data.fileUrl).toContain('cloudinary');
+    expect(res.body.data.fileUrl).toBeUndefined(); // private: never sent to the browser
     createdDocId = res.body.data._id || res.body.data.id;
+    // A link sent by the caller is ignored, so it can't point at somebody else's private file.
+    const saved = await mongoose.connection.db.collection('documents').findOne({ name: 'State_Farm_Renter_Insurance_Policy.pdf' });
+    expect(saved.fileUrl).not.toContain('jptl_identity');
   });
 
   it('GET /api/tenant/documents - tenant lists their uploaded compliance documents', async () => {

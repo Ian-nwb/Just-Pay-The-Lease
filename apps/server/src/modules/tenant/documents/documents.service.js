@@ -102,7 +102,7 @@ export async function getTenantDocuments(tenantId, query = {}) {
  */
 export async function submitTenantDocument(tenantId, payload, file = null, ipAddress = '') {
   await assertTenantAssigned(tenantId);
-  const { name, type = 'Proof of Insurance', category = 'upload', notes = '', fileSize, fileUrl, expirationDate } = payload;
+  const { name, type = 'Proof of Insurance', category = 'upload', notes = '', fileSize, expirationDate } = payload;
   if (category === 'lease' && !file?.buffer) throw new DocumentError('Upload the lease PDF before requesting a signature', 400);
 
   if (!type?.trim()) {
@@ -121,7 +121,9 @@ export async function submitTenantDocument(tenantId, payload, file = null, ipAdd
   }
 
   // Handle file upload to Cloudinary (or fallback)
-  let resolvedUrl = fileUrl || '';
+  // Never take a file link from the request: the server opens saved links with its own Cloudinary
+  // access, so a caller could use one to read somebody else's private file.
+  let resolvedUrl = '';
   let resolvedSize = fileSize || '1.4 MB';
 
   if (file && file.buffer) {
@@ -129,7 +131,7 @@ export async function submitTenantDocument(tenantId, payload, file = null, ipAdd
     const uploadResult = await uploadDocumentToCloudinary(file.buffer, file.originalname || name || 'document.pdf');
     resolvedUrl = uploadResult.secure_url;
     resolvedSize = `${(uploadResult.bytes / (1024 * 1024)).toFixed(1)} MB`;
-  } else if (!resolvedUrl) {
+  } else {
     // Generate default secure mock asset URL
     const docName = (name || type).replace(/\s+/g, '_');
     resolvedUrl = `https://res.cloudinary.com/demo/image/upload/v${Date.now()}/jptl_vault/${docName}.pdf`;
@@ -165,6 +167,7 @@ export async function submitTenantDocument(tenantId, payload, file = null, ipAdd
 
   return {
     ...newDoc.toObject(),
+    fileUrl: undefined, // private: files are opened through GET /:id/file
     id: newDoc._id,
     tenantId,
     tenantName,

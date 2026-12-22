@@ -87,6 +87,7 @@ export const Navbar = ({ theme, onToggleTheme, onNavigate = () => {} }) => {
             <PublicLink href="/market?type=all" onNavigate={(path) => { setOpen(false); onNavigate(path); }} className="rounded-xl px-3 py-3 text-left text-[15px] text-[var(--l-ink-soft)] hover:bg-[var(--l-band)]">Find a stay</PublicLink>
             <PublicLink href="/homes" onNavigate={(path) => { setOpen(false); onNavigate(path); }} className="rounded-xl px-3 py-3 text-left text-[15px] text-[var(--l-ink-soft)] hover:bg-[var(--l-band)]">Find a home</PublicLink>
             <PublicLink href="/land" onNavigate={(path) => { setOpen(false); onNavigate(path); }} className="rounded-xl px-3 py-3 text-left text-[15px] text-[var(--l-ink-soft)] hover:bg-[var(--l-band)]">Find land</PublicLink>
+            <PublicLink href="/download" onNavigate={(path) => { setOpen(false); onNavigate(path); }} className="rounded-xl px-3 py-3 text-left text-[15px] text-[var(--l-ink-soft)] hover:bg-[var(--l-band)]">Download the app</PublicLink>
             {links.map(([id, label]) => (
               <button key={id} type="button" onClick={() => go(id)} className="rounded-xl px-3 py-3 text-left text-[15px] text-[var(--l-ink-soft)] hover:bg-[var(--l-band)]">
                 {label}

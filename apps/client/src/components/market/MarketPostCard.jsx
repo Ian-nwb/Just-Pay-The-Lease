@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowBigDown, ArrowBigUp, Bookmark, BookmarkCheck, EyeOff, MapPin, MessageCircle, MoreHorizontal, Pencil, Phone, Ruler, Sparkles, Trash2 } from 'lucide-react';
 import { useMarket } from './MarketContext';
-import { Avatar, PhotoCarousel } from './MarketUI';
+import { Avatar, PhotoCarousel, VerifiedBadge } from './MarketUI';
 import { LISTING_TYPE_LABELS, formatCompact, formatRelative } from './marketUtils';
 
 /** Upvote / downvote pill: [ ↑ 2.8K ↓ ]. Clicking the active arrow clears the vote. */
@@ -143,7 +143,7 @@ export function MarketPostCard({ post }) {
         <Avatar name={post.author?.name} src={post.author?.avatarUrl} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-ink-strong">
-            {post.author?.name}
+            {post.author?.name}<VerifiedBadge host={post.author} />
             <span className="font-normal text-ink-muted"> · {post.author?.company || 'Individual host'}</span>
           </p>
           <p className="flex min-w-0 items-center gap-1 text-xs text-ink-muted">

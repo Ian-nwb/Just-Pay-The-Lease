@@ -246,7 +246,6 @@ export const AssignTenantModal = ({
             parkingFee: hasParking ? Number(parkingFee) || 0 : 0,
             hasVehicle,
             vehicles: hasVehicle && vehicleMake ? [{ make: vehicleMake.trim(), plate: vehiclePlate.trim(), color: 'Standard' }] : [],
-            tempPassword: 'jptl2026',
           });
           serverUpdated = res.data;
 

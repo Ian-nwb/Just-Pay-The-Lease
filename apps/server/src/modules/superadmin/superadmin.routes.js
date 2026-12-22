@@ -1,10 +1,12 @@
 import express from 'express';
+import { Readable } from 'node:stream';
 import * as superadminController from './superadmin.controller.js';
 import { requireAuth, requireRole } from '../../shared/middleware/auth.middleware.js';
 import { getMaintenanceState, setMaintenanceState } from '../../shared/services/systemState.service.js';
 import * as superadminService from './superadmin.service.js';
 import * as backup from './backup.service.js';
 import * as platform from './platform.service.js';
+import * as verification from '../verification/verification.service.js';
 import { handle, singleUpload } from '../landlord/land/landInput.js';
 import { authLimiter } from '../../shared/middleware/rateLimiter.middleware.js';
 
@@ -474,6 +476,19 @@ router.get('/land', handle(() => platform.getLand()));
 router.patch('/land/:id/listing', handle((actor, req) => platform.blockListing(actor, req.params.id, req.body, req.ip)));
 router.get('/homes', handle(() => platform.getHomes()));
 router.patch('/homes/:id/listing', handle((actor, req) => platform.blockHome(actor, req.params.id, req.body, req.ip)));
+// Host ID checks: the review queue, the private photos, and the decision.
+router.get('/verifications', handle((actor, req) => verification.list(req.query.status)));
+router.get('/verifications/:id/files/:kind', async (req, res) => {
+  try {
+    const { stream, mimeType } = await verification.getFile(req.params.id, req.params.kind);
+    res.setHeader('Content-Type', mimeType);
+    res.setHeader('Cache-Control', 'private, no-store');
+    Readable.fromWeb(stream).pipe(res);
+  } catch (error) {
+    res.status(error.statusCode || 500).json({ success: false, message: error.statusCode ? error.message : 'The photo could not be loaded.' });
+  }
+});
+router.patch('/verifications/:id', handle((actor, req) => verification.review(actor, req.params.id, req.body, req.ip)));
 router.post('/notices', handle((actor, req) => platform.sendNotice(actor, req.body, req.ip), 201));
 
 // ─── DATA EXPORT AND IMPORT ───
