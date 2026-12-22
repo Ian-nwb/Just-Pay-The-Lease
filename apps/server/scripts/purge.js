@@ -23,6 +23,7 @@ import PaymentOption from '../src/shared/models/paymentOption.model.js';
 import Notification from '../src/shared/models/notification.model.js';
 import HomeInquiry from '../src/shared/models/homeInquiry.model.js';
 import { BusinessAccess, BusinessTenant, CompanyLease, LandBill, LandDocument, LandInquiry, LandLease, LandParcel, LandPaymentProof, LandPermit, LandSite } from '../src/shared/models/land.model.js';
+import Phone from '../src/shared/models/phone.model.js';
 import PushSubscription from '../src/shared/models/pushSubscription.model.js';
 import SessionLog from '../src/shared/models/sessionLog.model.js';
 
@@ -77,6 +78,7 @@ try {
       ['Documents', Document.deleteMany({ $or: [{ tenant: { $in: userIds } }, { unit: { $in: unitIds } }] })],
       ['Notifications', Notification.deleteMany({ user: { $in: userIds } })],
       ['Push subscriptions', PushSubscription.deleteMany({ user: { $in: userIds } })],
+      ['Phones', Phone.deleteMany({ user: { $in: userIds } })],
       ['Session logs', SessionLog.deleteMany({ userId: { $in: userIds } })],
       ['Audit logs', AuditLog.deleteMany({ actor: { $in: userIds } })],
       ['Announcements', Announcement.deleteMany({ author: landlord._id })],

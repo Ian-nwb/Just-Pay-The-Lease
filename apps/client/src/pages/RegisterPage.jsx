@@ -553,6 +553,8 @@ export const RegisterPage = ({ onNavigate = () => {} }) => {
             )}
           </div>
 
+          <p className="text-xs text-ink-muted">See how we use your details in our <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy Policy</a>.</p>
+
           {/* Submit Action Button with Emil active:scale-[0.97] press feedback */}
           <button
             type="submit"

@@ -90,7 +90,7 @@ Today only workspace Messages and home inquiries update live. The landlord dashb
 - [ ] **Slow safety check** every few minutes in case the connection dropped, and reconnect automatically (Render's free plan sleeps).
 - [ ] **Valkey (Redis) pub/sub** so events reach people on any server once the API runs on more than one instance. Settings: `VALKEY_URL` on the API. Without it, one instance works as today.
 - [ ] **Replace the 3-second compliance query** with the same signal.
-- [ ] Phone notifications when the app is closed stay on web push (already set up).
+- [ ] Alerts when the app is closed stay as they are: web push for browsers, Firebase for the phone app (steps in [TODO.md](TODO.md)).
 
 ## 4. Stopping fake accounts
 

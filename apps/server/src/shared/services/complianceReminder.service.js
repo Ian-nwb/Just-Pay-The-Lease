@@ -3,6 +3,7 @@ import Notification from '../models/notification.model.js';
 import Property from '../models/property.model.js';
 import Unit from '../models/unit.model.js';
 import User from '../models/user.model.js';
+import { alertPhones } from './phonePush.service.js';
 import { calendarDateAsUTCDate, calendarDaysBetween, parseCalendarDate, propertyToday } from '../utils/propertyDatePolicy.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -66,7 +67,10 @@ export async function runComplianceExpirationReminders(now = new Date()) {
             { $setOnInsert: { user: document.tenant, title, body, type: 'compliance', refModel: 'Document', refId: document._id, read: false, dedupeKey } },
             { upsert: true }
           );
-          if (result.upsertedCount > 0) createdCount += 1;
+          if (result.upsertedCount > 0) {
+            createdCount += 1;
+            await alertPhones([document.tenant], { title, body, type: 'compliance', refModel: 'Document', refId: document._id });
+          }
         } catch (error) {
           if (error.code !== 11000) throw error;
         }

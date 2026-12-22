@@ -23,7 +23,9 @@
     "seed:market": "SEED_DEMO_CONFIRM=1 node scripts/seed-market.js --execute",
     "seed:parking": "SEED_DEMO_CONFIRM=1 node scripts/seed-parking.js --execute",
     "migrate:roles": "node scripts/backfill-roles.js --execute",
+    "migrate:documents": "node scripts/make-documents-private.js",
     "seed:roles": "SEED_DEMO_CONFIRM=1 node scripts/seed-roles.js --execute",
+    "seed:more": "SEED_DEMO_CONFIRM=1 node scripts/seed-more.js --execute",
     "seed:photos": "SEED_DEMO_CONFIRM=1 node scripts/seed-listing-photos.js --execute",
     "reset:dry-run": "node scripts/reset-except-superadmin.js"
   },

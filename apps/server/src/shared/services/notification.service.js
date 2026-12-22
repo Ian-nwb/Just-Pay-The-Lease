@@ -1,5 +1,6 @@
 import Notification from '../models/notification.model.js';
 import User from '../models/user.model.js';
+import { alertPhones } from './phonePush.service.js';
 
 /**
  * Create an in-app notification for a user.
@@ -20,6 +21,7 @@ export async function createNotification({ userId, title, body, type = 'system',
       refModel,
       refId,
     });
+    alertPhones([userId], { title, body, type, refModel, refId });
   } catch (err) {
     console.error('createNotification error:', err.message);
   }
@@ -40,6 +42,7 @@ export async function createNotificationForMany(userIds, { title, body, type = '
     }));
     if (docs.length > 0) {
       await Notification.insertMany(docs);
+      alertPhones(userIds, { title, body, type, refModel, refId });
     }
   } catch (err) {
     console.error('createNotificationForMany error:', err.message);
