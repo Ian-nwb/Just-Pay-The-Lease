@@ -1,4 +1,6 @@
 import React from 'react';
+import { DashboardHeading } from '../dashboard/DashboardHeading';
+import { NO_UNIT_TIPS, TENANT_TIPS } from '../../utils/dashboardTips';
 import { formatPhp } from '../../utils/currency';
 import { CreditCard, Wrench, Megaphone, CalendarPlus, Key, Wifi, Car, CheckCircle2, Clock, ArrowRight, UserCheck, BookOpen } from 'lucide-react';
 
@@ -35,15 +37,11 @@ export const TenantOverviewTab = ({
 
   return (
     <div className="space-y-6">
+      <DashboardHeading key={String(isPreAdded)} tips={isPreAdded ? NO_UNIT_TIPS : TENANT_TIPS} />
 
       {/* ─── 1. HERO RESIDENT LEASE BANNER ─── */}
-      <div className="card relative overflow-hidden p-5 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6">
+      <div className="card relative overflow-hidden p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6">
         <div className="space-y-2 w-full md:w-auto">
-
-
-          <h1 className="title-page break-words">
-            Welcome, {tenant?.name || tenant?.firstName || 'Resident'}
-          </h1>
 
           {isPreAdded ? (
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-mono flex items-center gap-2 flex-wrap">

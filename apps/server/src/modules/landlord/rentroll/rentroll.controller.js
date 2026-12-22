@@ -182,3 +182,11 @@ export async function reversePaymentAllocation(req, res) {
     return res.status(err.statusCode || 400).json({ success: false, message: err.message });
   }
 }
+
+export async function remindTenant(req, res) {
+  try {
+    const context = req.user.role === 'staff' ? await getStaffPropertyScope(req.user) : {};
+    const data = await rentRollService.remindTenant(req.user, getLandlordScopeId(req.user), req.params.id, context || {}, req.ip || '');
+    return res.status(200).json({ success: true, data });
+  } catch (err) { return res.status(err.statusCode || 500).json({ success: false, message: err.message }); }
+}

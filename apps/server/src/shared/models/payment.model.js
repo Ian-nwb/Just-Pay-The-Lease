@@ -41,6 +41,7 @@ const paymentSchema = new mongoose.Schema(
       correctedAt: { type: Date, required: true },
     }],
     dueDate: { type: Date, required: true },
+    lastReminderAt: { type: Date, default: null }, // last reminder a landlord or manager sent by hand
     status: {
       type: String,
       enum: ['draft', 'pending', 'partially_paid', 'paid', 'overdue', 'failed'],

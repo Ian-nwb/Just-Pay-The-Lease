@@ -220,7 +220,8 @@ function validAttachment(file) {
     (b.length >= 5 && b.toString('ascii', 0, 5) === '%PDF-');
 }
 
-export async function sendMessage(user, threadId, body = {}, file = null) {
+/** `notify: false` skips the "New message" notification, for messages that already come with their own. */
+export async function sendMessage(user, threadId, body = {}, file = null, { notify = true } = {}) {
   if (!mongoose.Types.ObjectId.isValid(threadId)) throw new MessagingError('Invalid conversation ID', 400);
   const thread = await MessageThread.findOne({ _id: threadId, participants: idOf(user) });
   if (!thread) throw new MessagingError('Conversation not found or access denied', 404);
@@ -241,6 +242,6 @@ export async function sendMessage(user, threadId, body = {}, file = null) {
   await thread.save();
   notifyLive(thread.participants, { kind: 'thread', id: String(thread._id) });
   const recipient = thread.participants.find((participant) => String(participant) !== idOf(user));
-  if (recipient) await createNotification({ userId: recipient, title: 'New message', body: messageText.slice(0, 140) || 'Sent a file', type: 'system', refModel: 'MessageThread', refId: thread._id });
+  if (recipient && notify) await createNotification({ userId: recipient, title: 'New message', body: messageText.slice(0, 140) || 'Sent a file', type: 'system', refModel: 'MessageThread', refId: thread._id });
   return message.toObject();
 }

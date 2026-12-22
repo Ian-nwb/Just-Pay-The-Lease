@@ -449,7 +449,7 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
       <div className="flex-1 flex flex-col min-h-screen overflow-x-hidden">
 
         {/* ─── TOP BAR ─── */}
-        <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur-sm border-b border-line px-4 sm:px-6 py-2.5 sm:py-3">
+        <header className="sticky top-0 z-30 shrink-0 bg-surface/95 backdrop-blur-sm border-b border-line px-4 sm:px-6 py-2.5 sm:py-3 md:flex md:h-17 md:flex-col md:justify-center md:py-0">
           <div className="flex items-center justify-between gap-3">
 
             {/* Mobile Brand Identity */}

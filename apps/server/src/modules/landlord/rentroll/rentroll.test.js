@@ -7,6 +7,8 @@ import User from '../../../shared/models/user.model.js';
 import Property from '../../../shared/models/property.model.js';
 import Unit from '../../../shared/models/unit.model.js';
 import Payment from '../../../shared/models/payment.model.js';
+import Notification from '../../../shared/models/notification.model.js';
+import WorkspaceMessage from '../../../shared/models/workspaceMessage.model.js';
 import { createActiveTenancy, daysFromToday } from '../../../shared/testing/activeTenancy.js';
 
 let mongoServer;
@@ -172,6 +174,72 @@ describe('Rent Roll Module API (/api/landlord/rentroll)', () => {
 
     const paymentInDb = await Payment.findById(unpaid._id);
     expect(paymentInDb).toBeNull();
+  });
+});
+
+describe('POST /api/landlord/rentroll/:id/remind', () => {
+  const invoice = (extra) => Payment.create({ tenant: tenantUser._id, unit: unit._id, property: property._id, amount: 2400, period: 'Test Rent', dueDate: daysFromToday(3), ...extra });
+  const remind = (payment, token = landlordToken) => request(app).post(`/api/landlord/rentroll/${payment._id}/remind`).set('Cookie', [`token=${token}`]);
+  const sentFor = (payment) => Notification.find({ user: tenantUser._id, refId: payment._id }).lean();
+  beforeEach(async () => { await Promise.all([Payment.deleteMany({ period: 'Test Rent' }), Notification.deleteMany({}), WorkspaceMessage.deleteMany({})]); });
+
+  it('notifies and messages a tenant whose rent is overdue, for the balance left', async () => {
+    const payment = await invoice({ dueDate: daysFromToday(-4), paidAmount: 400, status: 'partially_paid' });
+    const res = await remind(payment);
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ chatSent: true, payment: { dueState: 'overdue', daysUntilDue: -4, remindedToday: true } });
+
+    const notifications = await Notification.find({ user: tenantUser._id }).lean();
+    expect(notifications).toHaveLength(1); // no extra "New message" for the same reminder
+    expect(notifications[0]).toMatchObject({ title: 'Test Rent is overdue', type: 'payment' });
+    expect(notifications[0].body).toContain('₱2,000.00');
+    expect(notifications[0].body).toContain('4 days ago');
+    const messages = await WorkspaceMessage.find({}).lean();
+    expect(messages).toHaveLength(1);
+    expect(String(messages[0].sender)).toBe(String(landlordUser._id));
+    expect(messages[0].body).toContain('Unit 14B, Aura Sky Towers');
+  });
+
+  it('says when rent is due soon, and marks it in the rent roll', async () => {
+    const payment = await invoice();
+    expect((await remind(payment)).status).toBe(200);
+    expect((await sentFor(payment))[0].title).toBe('Test Rent is due in 3 days');
+    const list = await request(app).get('/api/landlord/rentroll').set('Cookie', [`token=${landlordToken}`]);
+    expect(list.body.data.find((p) => p.id === String(payment._id))).toMatchObject({ dueState: 'near_due', remindedToday: true });
+  });
+
+  it('words the default invoice name as a sentence', async () => {
+    const payment = await invoice({ period: 'Rent Due May 2026' });
+    await remind(payment);
+    expect((await sentFor(payment))[0].title).toBe('Rent for May 2026 is due in 3 days');
+    await payment.deleteOne();
+  });
+
+  it('sends once a day, even for two clicks at the same moment', async () => {
+    const payment = await invoice();
+    const results = await Promise.all([remind(payment), remind(payment)]);
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect((await remind(payment)).status).toBe(409);
+    expect(await sentFor(payment)).toHaveLength(1);
+    await Payment.updateOne({ _id: payment._id }, { lastReminderAt: daysFromToday(-1) });
+    expect((await remind(payment)).status).toBe(200);
+  });
+
+  it('refuses invoices that are paid, not due soon, or waiting for review', async () => {
+    for (const extra of [{ status: 'paid' }, { dueDate: daysFromToday(8) }, { reviewStatus: 'pending_review' }]) {
+      const payment = await invoice(extra);
+      expect((await remind(payment)).status).toBe(409);
+      expect(await sentFor(payment)).toHaveLength(0);
+    }
+  });
+
+  it('is closed to tenants and to other landlords', async () => {
+    const payment = await invoice();
+    expect((await remind(payment, tenantToken)).status).toBe(403);
+    const other = await User.create({ firstName: 'Other', lastName: 'Owner', email: 'other.owner@example.com', password: 'Password123!', role: 'landlord', status: 'active' });
+    const otherToken = jwt.sign({ _id: other._id, id: other._id, role: 'landlord', email: other.email }, process.env.JWT_SECRET);
+    expect((await remind(payment, otherToken)).status).toBe(404);
+    expect(await sentFor(payment)).toHaveLength(0);
   });
 });
 

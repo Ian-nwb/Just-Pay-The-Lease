@@ -4,8 +4,14 @@ import Unit from '../../../shared/models/unit.model.js';
 import User from '../../../shared/models/user.model.js';
 import Payment from '../../../shared/models/payment.model.js';
 import AuditLog from '../../../shared/models/auditLog.model.js';
-import { parseCalendarDate, propertyToday, toPropertyCalendarDate } from '../../../shared/utils/propertyDatePolicy.js';
+import Notification from '../../../shared/models/notification.model.js';
+import { calendarDaysBetween, parseCalendarDate, propertyToday, toPropertyCalendarDate } from '../../../shared/utils/propertyDatePolicy.js';
 import { sendPushToUsers } from '../../../shared/services/pushNotification.service.js';
+import { createThread, sendMessage } from '../../../shared/services/workspaceMessaging.service.js';
+import { getOutstandingBalance, isUnpaid } from '../../../shared/utils/paymentDueState.js';
+
+/** Unpaid invoices due within this many days count as "near due". */
+const NEAR_DUE_DAYS = 7;
 
 class RentRollError extends Error {
   constructor(message, statusCode = 400) {
@@ -38,7 +44,12 @@ function withPropertyDueStatus(payment) {
   const today = propertyToday(new Date(), property?.timezone || 'Asia/Manila');
   const dueDate = parseCalendarDate(payment.dueDate, property?.timezone || 'Asia/Manila');
   const isOverdue = ['pending', 'partially_paid', 'overdue'].includes(payment.status) && Boolean(today && dueDate && dueDate < today);
-  return { ...payment, isOverdue, status: payment.status === 'pending' && isOverdue ? 'overdue' : payment.status };
+  const lastReminder = parseCalendarDate(payment.lastReminderAt, property?.timezone || 'Asia/Manila');
+  // 'overdue' | 'near_due' for unpaid invoices that need chasing, otherwise null.
+  const daysUntilDue = calendarDaysBetween(today, dueDate);
+  const owes = isUnpaid(payment) && getOutstandingBalance(payment) > 0 && daysUntilDue != null;
+  const dueState = !owes || daysUntilDue > NEAR_DUE_DAYS ? null : daysUntilDue < 0 ? 'overdue' : 'near_due';
+  return { ...payment, isOverdue, daysUntilDue, dueState, remindedToday: Boolean(lastReminder && lastReminder === today), status: payment.status === 'pending' && isOverdue ? 'overdue' : payment.status };
 }
 
 /**
@@ -81,8 +92,13 @@ function formatPayment(p) {
     utilityFee: p.utilityFee ?? 0,
     processingFee: p.processingFee ?? 0,
     dueDate: p.dueDate,
+    chargeType: p.chargeType || 'rent',
     status: p.status,
     isOverdue: Boolean(p.isOverdue || p.status === 'overdue'),
+    daysUntilDue: p.daysUntilDue,
+    dueState: p.dueState,
+    remindedToday: p.remindedToday,
+    lastReminderAt: p.lastReminderAt || null,
     reviewStatus: p.reviewStatus || null,
     paymentChannel: p.paymentChannel || null,
     submittedAt: p.submittedAt || null,
@@ -284,9 +300,9 @@ export async function getPaymentById(landlordId, paymentId, context = {}) {
     .populate({
       path: 'unit',
       select: 'label property monthlyRent bedrooms bathrooms sqft',
-      populate: { path: 'property', select: 'name address city image' },
+      populate: { path: 'property', select: 'name address city image timezone' },
     })
-    .populate('property', 'name address city image')
+    .populate('property', 'name address city image timezone')
     .lean();
 
   if (!payment) {
@@ -294,6 +310,59 @@ export async function getPaymentById(landlordId, paymentId, context = {}) {
   }
 
   return formatPayment(payment);
+}
+
+/**
+ * POST /api/landlord/rentroll/:id/remind
+ * Tell the tenant an unpaid invoice is near due or overdue: an in-app notification, a push,
+ * and a chat message from the sender. Limited to once per invoice per day.
+ */
+export async function remindTenant(user, landlordId, paymentId, context = {}, ipAddress = '') {
+  const invoice = await getPaymentById(landlordId, paymentId, context);
+  if (!invoice.tenant) throw new RentRollError('This invoice has no tenant to notify', 409);
+  if (invoice.reviewStatus === 'pending_review') throw new RentRollError('The tenant already sent a payment. Review it in Rent Roll first.', 409);
+  if (!invoice.dueState) throw new RentRollError('Only unpaid invoices that are overdue or due within 7 days can get a reminder', 409);
+  if (invoice.remindedToday) throw new RentRollError('You already sent a reminder for this invoice today', 409);
+
+  // Claim today's reminder first, so a double click or a second manager can't send it twice.
+  const { lastReminderAt } = invoice;
+  const now = new Date();
+  const claim = await Payment.updateOne({ _id: invoice.id, lastReminderAt }, { $set: { lastReminderAt: now } }, { timestamps: false });
+  if (!claim.modifiedCount) throw new RentRollError('You already sent a reminder for this invoice today', 409);
+
+  const amount = `₱${invoice.outstandingBalance.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const due = new Date(invoice.dueDate).toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila' });
+  const days = Math.abs(invoice.daysUntilDue);
+  const dayCount = `${days} ${days === 1 ? 'day' : 'days'}`;
+  const bill = invoice.period.replace(/^Rent Due\s+/i, 'Rent for '); // "Rent Due May 2026 is overdue" reads badly
+  const overdue = invoice.dueState === 'overdue';
+  const place = [invoice.unit && invoice.unitLabel, invoice.property && invoice.propertyName].filter(Boolean).join(', ') || 'your unit';
+  const title = overdue ? `${bill} is overdue` : `${bill} is due ${days === 0 ? 'today' : `in ${dayCount}`}`;
+  const body = overdue
+    ? `${amount} for ${place} was due on ${due} (${dayCount} ago).`
+    : `${amount} for ${place} is due on ${due}.`;
+
+  try {
+    await Notification.create({ user: invoice.tenant.id, title, body, type: 'payment', refModel: 'Payment', refId: invoice.id });
+  } catch (error) {
+    await Payment.updateOne({ _id: invoice.id, lastReminderAt: now }, { $set: { lastReminderAt } }, { timestamps: false });
+    throw error;
+  }
+  sendPushToUsers([invoice.tenant.id], { title, body, category: 'payments', url: '/tenant/payments' }).catch((error) => console.error('Reminder push error:', error.message));
+
+  // The chat can be closed to former tenants or inactive buildings; the notification still counts.
+  let chatSent = true;
+  try {
+    const thread = await createThread(user, { participantId: invoice.tenant.id, propertyId: invoice.property?.id, unitId: invoice.unit?.id });
+    const text = `Hi ${invoice.tenant.firstName || 'there'}, a reminder that ${bill} ${overdue ? 'is overdue' : 'is due soon'}. ${body} If you already paid, please send your receipt in Payments.`;
+    await sendMessage(user, String(thread._id), { body: text }, null, { notify: false });
+  } catch (error) {
+    if (!error.statusCode) console.error('Reminder chat message error:', error.message);
+    chatSent = false;
+  }
+
+  await AuditLog.create({ actor: user._id || user.id, actorRole: user.role, action: 'PAYMENT_REMINDER_SENT', entityKind: 'Payment', entityId: invoice.id, ipAddress });
+  return { payment: { ...invoice, remindedToday: true, lastReminderAt: now }, chatSent };
 }
 
 /**

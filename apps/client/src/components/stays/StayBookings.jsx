@@ -175,7 +175,7 @@ export function StayBookings({ mode = 'host', onNavigate = () => {} }) {
     <section className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-ink-strong">{mode === 'host' ? 'Guests' : 'My trips'}</h1>
+          <h1 className="title-page">{mode === 'host' ? 'Guests' : 'My trips'}</h1>
           <p className="text-sm text-ink-muted">
             {mode === 'host' ? 'Quick Stay booking requests and the guests staying at your places.' : 'Your Quick Stay bookings and requests.'}
           </p>
