@@ -27,6 +27,7 @@ const fromThread = (me) => (thread) => {
     key: `thread:${thread._id}`, kind: 'thread', id: thread._id,
     title: others.map(fullName).join(' and ') || 'Former user',
     tag: others.length === 1 ? roleOf(others[0]) : 'Your staff and resident',
+    personId: others.length === 1 ? String(others[0]._id) : null,
     place: [thread.property?.name, thread.unit?.label].filter(Boolean).join(' · '),
     preview: thread.lastMessage ? `${thread.lastMessage.mine ? 'You: ' : ''}${thread.lastMessage.body || 'Sent a file'}` : 'No messages yet',
     unread: thread.unread, at: thread.lastMessageAt,
@@ -95,6 +96,15 @@ const subscribeAs = (me) => {
 export function useInbox(user) {
   const inbox = useSyncExternalStore(subscribeAs(String(user?.id || user?._id || '')), () => state);
   return { ...inbox, unread: (inbox.items || []).reduce((sum, item) => sum + item.unread, 0) };
+}
+
+const openers = new Set();
+/** Open the floating Messages popover at one conversation. */
+export const openChat = (threadId) => openers.forEach((run) => run(threadId));
+/** Runs when something calls openChat. Returns the unsubscribe function. */
+export function onOpenChat(run) {
+  openers.add(run);
+  return () => openers.delete(run);
 }
 
 /** Runs on every live event: { kind: 'thread' | 'inquiry' | 'all', id }. Returns the unsubscribe function. */

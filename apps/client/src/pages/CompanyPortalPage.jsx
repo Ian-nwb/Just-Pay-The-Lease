@@ -151,8 +151,9 @@ export const CompanyPortalPage = ({ onNavigate = () => {} }) => {
     <div className="min-h-screen bg-app text-ink">
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <AppBrand label="Company portal" />
-          <div className="flex items-center gap-1">
+          {/* Phones have no room for the label next to the buttons */}
+          <div className="shrink-0 max-sm:[&_.text-xs]:hidden"><AppBrand label="Company portal" /></div>
+          <div className="flex items-center sm:gap-1">
             <HelpLink guide="company" compact className="btn btn-ghost btn-sm" />
             <button type="button" onClick={() => setShowNotifications(true)} aria-label="Notifications" className="btn btn-ghost btn-icon"><Bell className="h-4 w-4" /></button>
             <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Use light mode' : 'Use dark mode'} className="btn btn-ghost btn-icon">{theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>

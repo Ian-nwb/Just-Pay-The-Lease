@@ -14,6 +14,7 @@ import {
   getPaymentIous,
   reviewPaymentIou,
   reversePaymentAllocation,
+  remindTenant,
 } from './rentroll.controller.js';
 import { requireAuth, requireRole, requireStaffType } from '../../../shared/middleware/auth.middleware.js';
 
@@ -43,6 +44,9 @@ router.get('/:id/evidence', getPaymentEvidence);
 router.get('/:id/receipt.pdf', getReceiptPdf);
 router.get('/:id/ious', getPaymentIous);
 router.patch('/:id/review', reviewPayment);
+
+// POST /api/landlord/rentroll/:id/remind - Notify and message the tenant about an unpaid invoice
+router.post('/:id/remind', remindTenant);
 
 // PATCH /api/landlord/rentroll/:id/mark-paid - Mark payment as paid
 router.patch('/:id/mark-paid', requireRole('landlord'), markPaymentAsPaid);

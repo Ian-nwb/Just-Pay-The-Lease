@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, MessageCircle, SquarePen, Trash2, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { workspaceMessagesApi } from '../../services/api';
-import { ROLE_LABEL, onInboxEvent, refreshInbox, useInbox } from '../../services/inbox';
+import { landlordApi, workspaceMessagesApi } from '../../services/api';
+import { ROLE_LABEL, onInboxEvent, onOpenChat, refreshInbox, useInbox } from '../../services/inbox';
+import { DUE_BADGE, dueBills } from '../../utils/dueBills';
 import { day } from '../land/landFormat';
 import { ChatView } from '../messages/ChatView';
 import { useChat } from '../messages/useChat';
@@ -38,10 +40,26 @@ const loaders = {
   },
 };
 
+/** For a landlord's chat with a resident: 'overdue' | 'near_due' from their most urgent bill, checked each time the chat opens. */
+const useDueState = (user, item) => {
+  const [dueState, setDueState] = useState(null);
+  const personId = user?.role === 'landlord' && item.tag === ROLE_LABEL.tenant ? item.personId : null;
+  useEffect(() => {
+    if (!personId) return undefined;
+    let current = true;
+    landlordApi.getRentRoll()
+      .then(({ data }) => { if (current) setDueState(dueBills(data).find((bill) => String(bill.tenant.id) === personId)?.dueState || null); })
+      .catch(() => {}); // the chat works without the label
+    return () => { current = false; };
+  }, [personId]);
+  return dueState;
+};
+
 const Conversation = ({ item, user, onBack, onDeleted, compact = false, onClose = null }) => {
   const toast = useToast();
   const { kind, id } = item;
   const me = String(user?.id || user?._id || '');
+  const dueState = useDueState(user, item);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const load = useCallback((before) => loaders[kind](me)(id, before), [kind, id, me]);
@@ -71,7 +89,10 @@ const Conversation = ({ item, user, onBack, onDeleted, compact = false, onClose 
         <button type="button" onClick={onBack} aria-label="Back to conversations" className={`btn btn-ghost btn-sm btn-icon ${compact ? '' : 'md:hidden'}`}><ArrowLeft className="h-4 w-4" /></button>
         <Avatar name={item.title} />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-semibold text-ink-strong">{item.title}</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="truncate text-sm font-semibold text-ink-strong">{item.title}</h2>
+            {dueState && <span className={`badge shrink-0 ${DUE_BADGE[dueState][0]}`}>{dueState === 'overdue' ? 'Overdue' : 'Near due'}</span>}
+          </div>
           <p className="truncate text-xs text-ink-muted">{[item.tag, item.place].filter(Boolean).join(' · ')}</p>
         </div>
         <div className="flex items-center gap-1">
@@ -126,11 +147,11 @@ const People = ({ term, onPick }) => {
   );
 };
 
-export function WorkspaceMessagesTab({ compact = false, onClose = null }) {
+export function WorkspaceMessagesTab({ compact = false, onClose = null, startAt = '' }) {
   const { user } = useAuth();
   const toast = useToast();
   const { items, error } = useInbox(user);
-  const [openKey, setOpenKey] = useState('');
+  const [openKey, setOpenKey] = useState(startAt ? `thread:${startAt}` : '');
   const [picking, setPicking] = useState(false);
   const [search, setSearch] = useState(() => (compact ? '' : new URLSearchParams(window.location.search).get('q') || ''));
   const term = search.trim().toLowerCase();
@@ -218,11 +239,29 @@ export function WorkspaceMessagesTab({ compact = false, onClose = null }) {
   );
 }
 
-/** Floating bottom-right Messages FAB + expandable messenger popover for portals. */
+// The popover shrinks into the chat button and softly dissolves on the way; opening plays it in reverse.
+const SHRINK = {
+  open: {
+    opacity: 1, scale: 1, borderRadius: '16px', filter: 'blur(0px)',
+    transition: { duration: 0.36, ease: [0.22, 1, 0.36, 1] },
+    transitionEnd: { filter: 'none' }, // a leftover filter would trap the full-screen delete dialog inside the popover
+  },
+  closed: {
+    opacity: 0, scale: 0.1, borderRadius: '160px', filter: 'blur(8px)',
+    transition: { duration: 0.4, ease: [0.4, 0, 0.2, 1], opacity: { duration: 0.32, ease: 'easeInOut' } },
+  },
+};
+const FADE = { open: { opacity: 1, transition: { duration: 0.2 } }, closed: { opacity: 0, transition: { duration: 0.2 } } };
+
+/** Floating bottom-right Messages FAB + expandable messenger popover for portals. Sits at z-40 so drawers and dialogs (z-50) cover it. */
 export function FloatingWorkspaceMessages() {
   const { user } = useAuth();
   const { unread } = useInbox(user);
   const [open, setOpen] = useState(false);
+  const [startAt, setStartAt] = useState(''); // conversation to open at; empty shows the list
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => onOpenChat((threadId) => { setStartAt(threadId); setOpen(true); }), []);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -237,23 +276,32 @@ export function FloatingWorkspaceMessages() {
 
   return (
     <>
+      <AnimatePresence>
       {open && (
-        <div
-          role="dialog"
-          aria-label="Messages"
-          className="market-pop fixed bottom-36 right-4 z-50 flex h-[min(560px,calc(100dvh-10.5rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-pop)] md:bottom-24 md:right-6 md:h-[min(560px,calc(100dvh-7.5rem))]"
-        >
-          <WorkspaceMessagesTab compact onClose={() => setOpen(false)} />
-        </div>
+        <motion.div key="messages" initial="closed" animate="open" exit="closed" className="fixed bottom-36 right-4 z-40 h-[min(560px,calc(100dvh-10.5rem))] w-[min(400px,calc(100vw-2rem))] md:bottom-24 md:right-6 md:h-[min(560px,calc(100dvh-7.5rem))]">
+          {/* Soft blur around the popover so page text doesn't run into its edges */}
+          <motion.div aria-hidden="true" variants={FADE} className="messages-halo" />
+          <motion.div aria-hidden="true" variants={FADE} className="messages-shade" />
+          <motion.div
+            variants={reduceMotion ? FADE : SHRINK}
+            style={{ borderRadius: 16, transformOrigin: 'calc(100% - 1.75rem) calc(100% + 2.5rem)' }}
+            role="dialog"
+            aria-label="Messages"
+            className="relative flex h-full w-full flex-col overflow-hidden border border-line bg-surface shadow-[var(--shadow-pop)]"
+          >
+            <WorkspaceMessagesTab key={startAt} compact startAt={startAt} onClose={() => setOpen(false)} />
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       <button
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => { if (!open) setStartAt(''); setOpen(!open); }}
         aria-label={open ? 'Close messages' : unread > 0 ? `Open messages (${unread} unread)` : 'Open messages'}
         aria-expanded={open}
         title="Messages"
-        className="fixed bottom-20 right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-brand-ink shadow-[var(--shadow-pop)] transition-transform hover:scale-105 hover:bg-[var(--brand-hover)] active:scale-95 md:bottom-6 md:right-6"
+        className="fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-brand-ink shadow-[var(--shadow-pop)] transition-transform hover:scale-105 hover:bg-[var(--brand-hover)] active:scale-95 md:bottom-6 md:right-6"
       >
         {open ? <X className="h-6 w-6" aria-hidden="true" /> : <MessageCircle className="h-6 w-6" aria-hidden="true" />}
         {!open && unread > 0 && (
