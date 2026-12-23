@@ -14,7 +14,8 @@ import { AddTenantModal } from '../components/dashboard/AddTenantModal';
 import { AssignTenantModal } from '../components/dashboard/AssignTenantModal';
 import { UnitDetailModal } from '../components/dashboard/UnitDetailModal';
 import { KpiMetricsSection } from '../components/dashboard/KpiMetricsSection';
-import { RentStatusPanel } from '../components/dashboard/RentStatusPanel';
+import { DashboardHeading } from '../components/dashboard/DashboardHeading';
+import { RentDuePanel } from '../components/dashboard/RentDuePanel';
 import { TicketsTab } from '../components/dashboard/TicketsTab';
 import { LandlordPaymentsPage } from '../components/dashboard/LandlordPaymentsPage';
 import { AnnouncementsTab } from '../components/dashboard/AnnouncementsTab';
@@ -38,7 +39,7 @@ import { AddPropertyOrUnitModal } from '../components/dashboard/AddPropertyOrUni
 import { MobileNavBar } from '../components/common/MobileNavBar';
 import { MobileNavDrawer } from '../components/common/MobileNavDrawer';
 import { ConfirmationModal } from '../components/common/ConfirmationModal';
-import { LayoutDashboard, FileCheck, Settings, CalendarClock, ShieldAlert, LandPlot, Globe, MessageCircle } from 'lucide-react';
+import { LayoutDashboard, FileCheck, Settings, CalendarClock, ShieldAlert, LandPlot, Globe } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useUnreadNotifications } from '../hooks/useUnreadNotifications';
 import { landlordApi } from '../services/api';
@@ -66,6 +67,13 @@ const LANDLORD_VIEW_ROUTES = {
   messages: '/dashboard-messages',
   guests: '/dashboard-guests',
 };
+
+const QUICK_ACTIONS = [
+  { view: 'units', icon: Building2, tint: 'bg-indigo-500/10 text-indigo-500', title: 'Browse Properties', text: 'View all units and assign tenants' },
+  { view: 'tenants', icon: Users, tint: 'bg-emerald-500/10 text-emerald-500', title: 'Manage Tenants', text: 'View directory and add new tenants' },
+  { view: 'announcements', icon: Megaphone, tint: 'bg-purple-500/10 text-purple-500', title: 'Post Broadcast', text: 'Publish announcements to all tenants' },
+  { view: 'payments', icon: DollarSign, tint: 'bg-emerald-500/10 text-emerald-500', title: 'Open Rent Roll', text: 'Review payments and bills' },
+];
 
 function getViewFromPath(pathname) {
   const clean = (pathname || '').toLowerCase().split('?')[0].replace(/\/$/, '');
@@ -903,8 +911,6 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
     return matchesSearch;
   });
 
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 
   return (
     <div className="min-h-screen bg-app dark:bg-surface-sunken text-slate-900 dark:text-slate-100 font-sans flex selection:bg-indigo-600/30 selection:text-indigo-300 transition-colors duration-300">
@@ -925,7 +931,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
       <div className="flex-1 flex flex-col min-h-screen overflow-x-hidden">
 
         {/* ─── TOP BAR ─── */}
-        <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur-sm border-b border-line px-4 sm:px-6 py-2.5 sm:py-3">
+        <header className="sticky top-0 z-30 shrink-0 bg-surface/95 backdrop-blur-sm border-b border-line px-4 sm:px-6 py-2.5 sm:py-3 md:flex md:h-17 md:flex-col md:justify-center md:py-0">
           <div className="flex items-center justify-between gap-3">
 
             {/* Mobile Brand Identity */}
@@ -962,7 +968,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
               >
                 <Bell className="w-4 h-4" />
                 {unreadNotifications > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-rose-500 text-white text-xs font-bold flex items-center justify-center">
                     {unreadNotifications > 99 ? '99+' : unreadNotifications}
                   </span>
                 )}
@@ -1012,7 +1018,8 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
           {isLoading && properties.length === 0 && units.length === 0 && tickets.length === 0 ? (
             <DashboardSkeleton />
           ) : (
-            <div key={activeView} className="view-enter space-y-5 sm:space-y-6">
+            // On wide screens the overview fills the window exactly (minus the top bar and page padding) and its lists scroll inside.
+            <div key={activeView} className={`view-enter space-y-5 sm:space-y-6 ${activeView === 'overview' ? 'min-[1440px]:flex min-[1440px]:h-[calc(100dvh-7.75rem)] min-[1440px]:min-h-[36rem] min-[1440px]:flex-col' : ''}`}>
               {/* ═══════════════════════════════════════════ */}
               {/* ─── VIEW 1: OVERVIEW (informational only) ─── */}
               {/* ═══════════════════════════════════════════ */}
@@ -1032,54 +1039,47 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                     </div>
                   )}
 
-                  {/* Hero Greeting */}
-                  <div className="flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                      <h1 className="title-page break-words">
-                        {greeting}, {user?.firstName || 'Landlord'}
-                      </h1>
-                      <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Your portfolio and work that needs attention.</p>
-                    </div>
-                  </div>
-
+                  {/* Rent to collect: a side column on wide screens, below the rest otherwise */}
+                  <div className="grid grid-cols-1 gap-4 min-[1440px]:min-h-0 min-[1440px]:flex-1 min-[1440px]:grid-cols-[minmax(0,1fr)_20rem] min-[1440px]:grid-rows-[minmax(0,1fr)]">
+                  <div className="flex min-h-0 min-w-0 flex-col gap-4">
+                  <DashboardHeading action={(
+                    <button type="button" onClick={() => handleViewChange('reports')} className="btn btn-secondary btn-sm min-h-9 shrink-0">
+                      <FileCheck className="h-4 w-4" aria-hidden="true" /> View reports
+                    </button>
+                  )} />
                   {/* KPI Stat Cards (informational — link to sidebar pages) */}
                   <KpiMetricsSection
                     units={units}
-                    tenants={tenants}
                     tickets={tickets}
-                    onAddTenant={() => handleViewChange('units')}
-                    onNavigateTickets={() => handleViewChange('tickets')}
+                    payments={payments}
+                    documents={documents}
+                    onNavigate={handleViewChange}
                   />
-
-                  {/* Who has paid and who hasn't, this month */}
-                  <RentStatusPanel payments={payments} onOpenPayments={() => handleViewChange('payments')} />
 
 
                   {/* Recent Tickets Preview & Quick Actions */}
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <div className="card overflow-hidden">
+                  <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-2 min-[1440px]:grid-rows-[minmax(0,1fr)]">
+                    <div className="card flex min-h-0 flex-col overflow-hidden">
                       <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800/80">
                         <h2 className="title-card flex items-center gap-2">
                           <Wrench className="w-4 h-4 text-indigo-500" /> Recent Maintenance Requests
                         </h2>
-                        <button onClick={() => handleViewChange('tickets')} className="btn-link text-xs">
+                        <button onClick={() => handleViewChange('tickets')} className="btn-link shrink-0 whitespace-nowrap text-xs">
                           View All <ArrowRight className="w-3 h-3" />
                         </button>
                       </div>
-                      <div className="divide-y divide-slate-200 dark:divide-slate-800/60">
-                        {tickets.slice(0, 3).map((t) => (
-                          <div key={t.id} className="px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors">
-                            <div className="space-y-0.5">
-                              <div className="flex items-center gap-2">
-                                <span className="badge badge-neutral">{shortRef(t.id)}</span>
+                      <div className="min-h-0 flex-1 divide-y divide-slate-200 overflow-y-auto dark:divide-slate-800/60">
+                        {tickets.slice(0, 8).map((t) => (
+                          <div key={t.id} className="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors">
+                            <div className="min-w-0 space-y-0.5">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs tabular-nums text-ink-muted">{shortRef(t.id)}</span>
                                 <span className="text-xs font-semibold text-slate-900 dark:text-white">{t.title}</span>
                               </div>
-                              <p className="text-xs text-slate-500 dark:text-slate-400">{t.propertyName} &bull; {t.unitLabel}</p>
+                              <p className="text-xs text-slate-500 dark:text-slate-400">{t.propertyName} &bull; <span className="whitespace-nowrap">{t.unitLabel}</span></p>
                             </div>
-                            <span className={`px-2 py-0.5 rounded-full text-xs font-bold font-mono border ${t.status === 'resolved' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                                : t.status === 'in_progress' ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
-                                  : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
-                              }`}>
+                            <span className="flex shrink-0 items-center gap-1.5 text-xs text-ink-muted">
+                              <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${t.status === 'resolved' ? 'bg-[var(--success-ink)]' : t.status === 'in_progress' ? 'bg-brand' : 'bg-[var(--warning-ink)]'}`} />
                               {humanize(t.status)}
                             </span>
                           </div>
@@ -1091,34 +1091,25 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                     </div>
 
                     {/* Quick Actions */}
-                    <div className="card overflow-hidden">
+                    <div className="card flex min-h-0 flex-col overflow-hidden">
                       <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800/80">
                         <h2 className="title-card">Quick Actions</h2>
                       </div>
-                      <div className="divide-y divide-slate-200 dark:divide-slate-800/60">
-                        <button onClick={() => handleViewChange('units')} className="w-full px-5 py-4 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors text-left">
-                          <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-500"><Building2 className="w-4 h-4" /></div>
-                          <div>
-                            <span className="text-xs font-bold text-slate-900 dark:text-white block">Browse Properties</span>
-                            <span className="text-xs text-slate-500 dark:text-slate-400">View all units and assign tenants</span>
-                          </div>
-                        </button>
-                        <button onClick={() => handleViewChange('tenants')} className="w-full px-5 py-4 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors text-left">
-                          <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-500"><Users className="w-4 h-4" /></div>
-                          <div>
-                            <span className="text-xs font-bold text-slate-900 dark:text-white block">Manage Tenants</span>
-                            <span className="text-xs text-slate-500 dark:text-slate-400">View directory and add new tenants</span>
-                          </div>
-                        </button>
-                        <button onClick={() => handleViewChange('announcements')} className="w-full px-5 py-4 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors text-left">
-                          <div className="p-2 rounded-xl bg-purple-500/10 text-purple-500"><Megaphone className="w-4 h-4" /></div>
-                          <div>
-                            <span className="text-xs font-bold text-slate-900 dark:text-white block">Post Broadcast</span>
-                            <span className="text-xs text-slate-500 dark:text-slate-400">Publish announcements to all tenants</span>
-                          </div>
-                        </button>
+                      <div className="flex min-h-0 flex-1 flex-col divide-y divide-slate-200 overflow-y-auto dark:divide-slate-800/60">
+                        {QUICK_ACTIONS.map(({ view, icon: Icon, tint, title, text }) => (
+                          <button key={view} onClick={() => handleViewChange(view)} className="flex w-full flex-1 items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-900/40">
+                            <div className={`rounded-xl p-2 ${tint}`}><Icon className="h-4 w-4" /></div>
+                            <div>
+                              <span className="block text-xs font-bold text-slate-900 dark:text-white">{title}</span>
+                              <span className="text-xs text-slate-500 dark:text-slate-400">{text}</span>
+                            </div>
+                          </button>
+                        ))}
                       </div>
                     </div>
+                  </div>
+                  </div>
+                  <RentDuePanel payments={payments} onPaymentsChange={setPayments} onViewAll={() => handleViewChange('payments')} />
                   </div>
                 </>
               )}
@@ -1442,10 +1433,10 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                         const isAssigned = Boolean(t.unitId && t.unitId !== 'pre_add_unassigned');
 
                         return (
-                          <div key={t.id || t._id || `tenant-${idx}`} className="p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors">
+                          <div key={t.id || t._id || `tenant-${idx}`} className="p-4 sm:p-5 flex flex-col gap-4 xl:grid xl:grid-cols-[18.5rem_minmax(0,1fr)_8.5rem] xl:gap-6 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors">
                             {/* Tenant Identity */}
-                            <div className="space-y-1 min-w-[200px]">
-                              <div className="flex items-center gap-2">
+                            <div className="min-w-0 space-y-1 break-words">
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                                 <h3 className="title-card">{t.name}</h3>
                                 <span className={`px-2 py-0.5 rounded-full text-xs font-bold uppercase font-mono ${t.approvalStatus === 'pending'
                                     ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20'
@@ -1463,7 +1454,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                             </div>
 
                             {/* Property, Unit, Rent, Duration, Expiration Grid */}
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 text-xs font-mono items-center flex-1">
+                            <div className="grid grid-cols-2 sm:grid-cols-[1.3fr_1fr_1.1fr_1fr] gap-4 text-xs font-mono items-start">
                               {/* Property & Unit */}
                               <div>
                                 <span className="text-slate-400 block text-xs uppercase tracking-wider font-semibold mb-0.5">Property & Unit</span>
@@ -1523,7 +1514,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
                             </div>
 
                             {/* Action Buttons */}
-                            <div className="flex items-center gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
+                            <div className="flex items-center gap-2 xl:justify-self-end xl:self-center pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
                               {t.approvalStatus !== 'pending' && <button
                                 onClick={() => setAssigningTenant(t)}
                                 className={`btn btn-sm ${!isAssigned ? 'btn-primary' : 'btn-secondary'}`}

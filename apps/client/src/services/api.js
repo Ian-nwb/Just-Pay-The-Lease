@@ -538,6 +538,7 @@ export const landlordApi = {
   createPaymentOption: (formData) => api.post('/landlord/payment-options', formData),
   updatePaymentOption: (id, formData) => api.put(`/landlord/payment-options/${id}`, formData),
   setPaymentOptionActive: (id, isActive) => api.patch(`/landlord/payment-options/${id}/active`, { isActive }),
+  remindTenant: (id) => api.post(`/landlord/rentroll/${id}/remind`),
   reviewPayment: (id, data) => api.patch(`/landlord/rentroll/${id}/review`, data),
   getIncomeSummary: ({ month = '', propertyId = '' } = {}) => api.get(`/landlord/reports/income-summary?month=${encodeURIComponent(month)}&propertyId=${encodeURIComponent(propertyId)}`),
   downloadReport: async (report, { month = '', propertyId = '' } = {}) => {
@@ -558,6 +559,9 @@ export const landlordApi = {
   reversePaymentAllocation: (id, allocationId, reason) => api.patch(`/landlord/rentroll/${id}/allocations/${allocationId}/reverse`, { reason }),
   getPaymentIous: (id) => api.get(`/landlord/rentroll/${id}/ious`),
   reviewIou: (id, data) => api.patch(`/landlord/rentroll/ious/${id}/review`, data),
+  getExpenses: () => api.get('/landlord/expenses'), // this month's
+  addExpense: (data) => api.post('/landlord/expenses', data),
+  removeExpense: (id) => api.delete(`/landlord/expenses/${id}`),
   getInventory: () => api.get('/landlord/inventory'),
   createInventoryItem: (formData) => api.post('/landlord/inventory', formData),
   getPaymentEvidence: async (id) => {

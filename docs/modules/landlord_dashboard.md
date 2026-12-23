@@ -13,7 +13,9 @@ Provides a centralized operations center for landlords to monitor key portfolio 
   - Command palette shortcut (`Ctrl+K` / `Cmd+K`) for fast property and tenant lookup.
   - Theme switching (Dark/Light mode).
 - **Components**:
-  - `components/dashboard/KpiMetricsSection.jsx`: Real-time KPI cards (Occupancy %, Monthly Revenue, Pending Tickets, Delinquent Units).
+  - `components/dashboard/KpiMetricsSection.jsx`: Expected rent this month (collected, not paid yet) with business expenses, occupancy, and alerts (open repairs, leases ending within 30 days, files to verify).
+  - `components/dashboard/ExpensesDialog.jsx`: Add or delete this month's business expenses (`/api/landlord/expenses`: `GET ?month=YYYY-MM`, `POST`, `DELETE /:id`; landlord only). Posted utility bills are included in the month they are due.
+  - `components/dashboard/RentDuePanel.jsx`: "Rent to collect": unpaid bills that are overdue or due within 7 days, with Notify (notification, push and chat message, once per bill per day) and Message (opens the chat in the floating Messages popover, where a resident who is overdue or near due is labelled next to their name).
   - `components/dashboard/DashboardSidebar.jsx`: Collapsible navigation sidebar.
   - `components/dashboard/RightNotificationSidebar.jsx`: Actionable system notifications and alert feed.
   - `components/dashboard/GridFrame.jsx`: High-density responsive grid layout.

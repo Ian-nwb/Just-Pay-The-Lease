@@ -38,6 +38,7 @@ Manages the end-to-end billing and financial reconciliation lifecycle. Landlords
 | `GET`    | `/api/landlord/rentroll/export` | Landlord | Stream CSV export of all rent roll transactions |
 | `POST`   | `/api/landlord/rentroll` | Landlord | Generate a new rent invoice for a tenant unit |
 | `GET`    | `/api/landlord/rentroll/:id` | Landlord | Get single invoice details |
+| `POST`   | `/api/landlord/rentroll/:id/remind` | Landlord, property manager | Notify and message the tenant about a bill that is overdue or due within 7 days (once per bill per day) |
 | `PATCH`  | `/api/landlord/rentroll/:id/mark-paid` | Landlord | Manually mark invoice as paid (e.g. offline cash payment) |
 | `PUT`    | `/api/landlord/rentroll/:id` | Landlord | Update invoice amount or due date |
 | `DELETE` | `/api/landlord/rentroll/:id` | Landlord | Void / delete an unpaid payment record |

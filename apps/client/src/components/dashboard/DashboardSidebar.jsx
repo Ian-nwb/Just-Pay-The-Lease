@@ -48,7 +48,7 @@ export const DashboardSidebar = ({
       style={{ transitionTimingFunction: 'var(--ease-out)' }}
     >
       {/* ─── LOGO + COLLAPSE TOGGLE ─── */}
-      <div className={`flex items-center justify-between px-3.5 py-4 border-b border-line ${collapsed ? 'justify-center' : ''}`}>
+      <div className={`flex h-17 shrink-0 items-center justify-between px-3.5 border-b border-line ${collapsed ? 'justify-center' : ''}`}>
         {!collapsed && (
           <AppBrand />
         )}
