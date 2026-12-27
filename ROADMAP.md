@@ -3,6 +3,7 @@
 What's next for JPTL. Part one is building work; part two is the business work that doesn't need code. None of it is done yet, except the manual part of the pinned ID check.
 
 Add buy and sell feature (Land)
+Add MongoDB rag query 
 
 # Part one: product (code)
 
