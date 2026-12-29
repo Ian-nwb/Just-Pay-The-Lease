@@ -767,6 +767,7 @@ export { fetchConcurrent };
  * ------------------------------------------------------------- */
 export const notificationApi = {
   ...complianceStreamApi,
+  streamLive: (options) => readStream('/notifications/stream', options),
   getNotifications: () => api.get('/notifications'),
   getVapidKey: () => api.get('/notifications/vapid-key'),
   markAsRead: (id) => api.patch(`/notifications/${id}/read`),

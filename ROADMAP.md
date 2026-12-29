@@ -102,12 +102,12 @@ Pinned choice: extend the live connection the app already has (server-sent event
 
 Today only workspace Messages and home inquiries update live. The landlord dashboard and resident portal reload everything every 30 seconds, Market chat checks every 8 seconds, and resident compliance reminders query the database every 3 seconds per viewer.
 
-- [ ] **One live connection per signed-in person** that sends a small "this changed" signal: new notification, ticket update, payment, booking or Market message.
-- [ ] **Reload only what changed** instead of the whole dashboard, so open forms are never reset.
-- [ ] **Slow safety check** every few minutes in case the connection dropped, and reconnect automatically (Render's free plan sleeps).
-- [ ] **Valkey (Redis) pub/sub** so events reach people on any server once the API runs on more than one instance. Settings: `VALKEY_URL` on the API. Without it, one instance works as today.
-- [ ] **Replace the 3-second compliance query** with the same signal.
-- [ ] Alerts when the app is closed stay as they are: web push for browsers, Firebase for the phone app (steps in [TODO.md](TODO.md)).
+- [x] **One live connection per signed-in person** that sends a small "this changed" signal: new notification, ticket update, payment, booking or Market message.
+- [x] **Reload only what changed** instead of the whole dashboard, so open forms are never reset.
+- [x] **Slow safety check** every few minutes in case the connection dropped, and reconnect automatically (Render's free plan sleeps).
+- [x] **Valkey (Redis) pub/sub** so events reach people on any server once the API runs on more than one instance. Settings: `VALKEY_URL` on the API. Without it, one instance works as today.
+- [x] **Replace the 3-second compliance query** with the same signal.
+- [x] Alerts when the app is closed stay as they are: web push for browsers, Firebase for the phone app (steps in [TODO.md](TODO.md)).
 
 ## 4. Stopping fake accounts
 

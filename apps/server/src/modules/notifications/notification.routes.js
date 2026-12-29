@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { requireAuth } from '../../shared/middleware/auth.middleware.js';
 import { forgetPhone, registerPhone } from '../../shared/services/phonePush.service.js';
 import { saveSubscription } from '../../shared/services/pushNotification.service.js';
+import { notifyLive, streamLive } from '../../shared/services/liveEvents.js';
 import Notification from '../../shared/models/notification.model.js';
 
 const router = Router();
@@ -32,48 +33,9 @@ router.get('/vapid-key', (req, res) => {
   return res.status(200).json({ success: true, publicKey: key });
 });
 
-// Stream new persisted compliance reminders to the authenticated resident.
-// Polling MongoDB keeps this reliable when the API runs in multiple workers.
-router.get('/stream', requireAuth, async (req, res) => {
-  if (req.user.role !== 'tenant') return res.status(403).end();
-  res.setHeader('Content-Type', 'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache, no-transform');
-  res.setHeader('Connection', 'keep-alive');
-  res.flushHeaders?.();
-  res.write(`event: connected\ndata: ${JSON.stringify({ timestamp: new Date().toISOString() })}\n\n`);
-  res.flush?.();
-
-  const userId = req.user._id || req.user.id;
-  let cursor = new Date(Date.now() - 5000);
-  let cursorId = null;
-  let active = true;
-  const poll = async () => {
-    if (!active) return;
-    try {
-      const cursorFilter = cursorId
-        ? { $or: [{ createdAt: { $gt: cursor } }, { createdAt: cursor, _id: { $gt: cursorId } }] }
-        : { createdAt: { $gte: cursor } };
-      const notifications = await Notification.find({ user: userId, type: 'compliance', ...cursorFilter })
-        .sort({ createdAt: 1, _id: 1 }).limit(50).lean();
-      for (const notification of notifications) {
-        const id = String(notification._id);
-        res.write(`id: ${id}\nevent: compliance-expiration-reminder\ndata: ${JSON.stringify(notification)}\n\n`);
-        cursor = new Date(notification.createdAt);
-        cursorId = notification._id;
-      }
-      res.flush?.();
-    } catch (error) {
-      console.error('Compliance reminder SSE poll failed:', error.message);
-    }
-  };
-  const interval = setInterval(poll, 3000);
-  const heartbeat = setInterval(() => { if (active) { res.write(': heartbeat\n\n'); res.flush?.(); } }, 20000);
-  req.on('close', () => {
-    active = false;
-    clearInterval(interval);
-    clearInterval(heartbeat);
-  });
-});
+// Unified SSE live event stream for any signed-in user (notifications, compliance reminders,
+// workspace messages, Market chat, tickets, payments, bookings). Replaces 3-second DB polling.
+router.get('/stream', requireAuth, streamLive);
 
 /**
  * @swagger
@@ -218,9 +180,10 @@ router.patch('/:id/read', requireAuth, async (req, res) => {
     const notif = await Notification.findOneAndUpdate(
       { _id: req.params.id, user: userId },
       { read: true },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!notif) return res.status(404).json({ success: false, message: 'Notification not found' });
+    notifyLive([userId], { kind: 'notification_read', id: String(notif._id) });
     return res.status(200).json({ success: true, notification: notif });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
@@ -246,6 +209,7 @@ router.patch('/read-all', requireAuth, async (req, res) => {
       { user: userId, read: false },
       { read: true }
     );
+    notifyLive([userId], { kind: 'notification_read' });
     return res.status(200).json({ success: true, modifiedCount: result.modifiedCount });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
@@ -268,6 +232,7 @@ router.delete('/clear-all', requireAuth, async (req, res) => {
   try {
     const userId = req.user._id || req.user.id;
     const result = await Notification.deleteMany({ user: userId });
+    notifyLive([userId], { kind: 'notification_read' });
     return res.status(200).json({ success: true, deletedCount: result.deletedCount });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
@@ -278,8 +243,10 @@ router.delete('/clear-all', requireAuth, async (req, res) => {
 router.delete('/:id', requireAuth, async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ success: false, message: 'Invalid notification.' });
-    const result = await Notification.deleteOne({ _id: req.params.id, user: req.user._id || req.user.id });
+    const userId = req.user._id || req.user.id;
+    const result = await Notification.deleteOne({ _id: req.params.id, user: userId });
     if (!result.deletedCount) return res.status(404).json({ success: false, message: 'Notification not found.' });
+    notifyLive([userId], { kind: 'notification_read', id: String(req.params.id) });
     return res.status(200).json({ success: true });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });

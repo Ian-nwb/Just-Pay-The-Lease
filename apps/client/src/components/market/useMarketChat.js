@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { marketApi } from '../../services/marketApi';
+import { useLiveEvent } from '../../services/liveStream';
 
 // Polling budget: the API allows ~300 requests per 15 minutes per IP, shared with everything else.
 const THREAD_POLL_MS = 8000;
@@ -144,18 +145,17 @@ export function useMarketChat({ enabled, visible }) {
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
 
-  // Polling: the open thread every 8 s, otherwise the thread list. Paused in background tabs.
-  useEffect(() => {
-    if (!enabled || !pageVisible) return undefined;
-    const tick = () => {
-      const id = activeIdRef.current;
-      if (id) loadThread(id, { incremental: true }).catch(() => {});
-      else refreshList({ quiet: true });
-    };
-    const delay = activeId ? THREAD_POLL_MS : visible ? LIST_POLL_MS : BACKGROUND_LIST_POLL_MS;
-    const interval = setInterval(tick, delay);
-    return () => clearInterval(interval);
-  }, [enabled, pageVisible, activeId, visible, loadThread, refreshList]);
+  // Live SSE updates: reload only the changed thread or conversation list.
+  // A slow 3-minute safety sync is handled centrally by liveStream.js.
+  useLiveEvent(['market_chat', 'sync'], (event) => {
+    if (!enabled || !pageVisible) return;
+    const id = activeIdRef.current;
+    if (id && (!event?.conversationId || String(event.conversationId) === String(id))) {
+      loadThread(id, { incremental: true }).catch(() => {});
+    } else {
+      refreshList({ quiet: true });
+    }
+  }, enabled);
 
   // Coming back to the tab refreshes right away instead of waiting for the next tick.
   const wasVisibleRef = useRef(pageVisible);

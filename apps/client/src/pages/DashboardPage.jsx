@@ -41,6 +41,7 @@ import { MobileNavDrawer } from '../components/common/MobileNavDrawer';
 import { ConfirmationModal } from '../components/common/ConfirmationModal';
 import { LayoutDashboard, FileCheck, Settings, CalendarClock, ShieldAlert, LandPlot, Globe } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { subscribeLive } from '../services/liveStream';
 import { useUnreadNotifications } from '../hooks/useUnreadNotifications';
 import { landlordApi } from '../services/api';
 import { DashboardSkeleton } from '../components/ui/SkeletonLoader';
@@ -750,12 +751,13 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
 
     loadLiveDashboardData();
 
-    // Auto-refresh polling every 10s for real-time sync
-    const interval = setInterval(() => {
-      if (document.visibilityState === 'visible') {
+    // Live SSE updates (with 3-minute safety sync handled centrally by liveStream.js).
+    const unsubscribeLive = subscribeLive((event) => {
+      if (document.visibilityState !== 'visible') return;
+      if (event?.kind === 'notification' || event?.kind === 'sync') {
         loadLiveDashboardData();
       }
-    }, 30000);
+    });
 
     const onVisibilityOrFocus = () => {
       if (document.visibilityState === 'visible') {
@@ -768,7 +770,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
 
     return () => {
       isMounted = false;
-      clearInterval(interval);
+      unsubscribeLive();
       window.removeEventListener('focus', onVisibilityOrFocus);
       document.removeEventListener('visibilitychange', onVisibilityOrFocus);
     };

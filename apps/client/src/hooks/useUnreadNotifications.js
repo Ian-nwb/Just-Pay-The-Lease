@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { notificationApi } from '../services/api';
+import { useLiveEvent } from '../services/liveStream';
 
 /**
- * The bell's number: how many of this person's notifications are unread. Rechecks every minute
- * while the tab is visible, when the tab comes back into view, and when `refreshKey` changes
- * (pass the panel's open state so closing it updates the count).
+ * The bell's number: how many of this person's notifications are unread.
+ * Updates immediately via the shared SSE stream, when the tab comes back into view,
+ * and when `refreshKey` changes.
  */
 export function useUnreadNotifications(refreshKey) {
   const [count, setCount] = useState(0);
@@ -14,11 +15,11 @@ export function useUnreadNotifications(refreshKey) {
       .catch(() => {});
   }, []);
   useEffect(() => { load(); }, [load, refreshKey]);
+  useLiveEvent(['notification', 'notification_read', 'sync'], load);
   useEffect(() => {
-    const timer = setInterval(() => { if (!document.hidden) load(); }, 60000);
     const onVisible = () => { if (!document.hidden) load(); };
     document.addEventListener('visibilitychange', onVisible);
-    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); };
+    return () => { document.removeEventListener('visibilitychange', onVisible); };
   }, [load]);
   return count;
 }

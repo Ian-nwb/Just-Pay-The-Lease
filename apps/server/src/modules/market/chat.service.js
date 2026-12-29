@@ -13,6 +13,7 @@ import { findLiveHome } from '../homes/homes.service.js';
 import { getRenterConversation, sendAsRenter, sendHomeInquiry } from '../homes/homeInquiries.service.js';
 import { findLive as findLiveLand, sendInquiry as sendLandInquiry } from '../listings/listings.service.js';
 import { createNotification } from '../../shared/services/notification.service.js';
+import { notifyLive } from '../../shared/services/liveEvents.js';
 import { uploadMarketImageToCloudinary, getPrivatePaymentAssetUrl } from '../../shared/config/cloudinary.js';
 import {
   MarketError, idOf, isHost, marketHostId, assertId, cleanText, publicProfile, loadProfiles, displayName, assertImageFile,
@@ -335,6 +336,7 @@ async function postMessage(user, conversation, { text: rawText, file = null }) {
 
   if (recipientIsOwner && conversation.contextType === 'land') await recordLandLead(user, conversation, text);
   if (recipientIsOwner) await sendAutoReplyIfDue(conversation);
+  notifyLive([conversation.inquirerId, conversation.ownerId, userId], { kind: 'market_chat', conversationId: String(conversation._id) });
   const people = await loadProfiles([userId, conversation.ownerId]);
   return serializeMessage(message.toObject(), conversation, viewer, people);
 }
@@ -361,6 +363,7 @@ async function sendAutoReplyIfDue(conversation) {
     { _id: conversation._id },
     { $set: { lastMessageAt: reply.createdAt, lastMessagePreview: previewOf(text, false) }, $inc: { inquirerUnreadCount: 1 } },
   );
+  notifyLive([conversation.inquirerId, conversation.ownerId], { kind: 'market_chat', conversationId: String(conversation._id) });
 }
 
 /** Clears the caller's unread count. Called only when the caller opens the thread. */

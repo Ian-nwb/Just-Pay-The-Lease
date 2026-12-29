@@ -1,6 +1,7 @@
 import Notification from '../models/notification.model.js';
 import User from '../models/user.model.js';
 import { alertPhones } from './phonePush.service.js';
+import { notifyLive } from './liveEvents.js';
 
 /**
  * Create an in-app notification for a user.
@@ -13,13 +14,21 @@ export async function createNotification({ userId, title, body, type = 'system',
       if (!recipient) return;
       if (recipient.role === 'landlord' && recipient.preferences?.alerts?.newTicket === false) return;
     }
-    await Notification.create({
+    const created = await Notification.create({
       user: userId,
       title,
       body,
       type,
       refModel,
       refId,
+    });
+    notifyLive([userId], {
+      kind: 'notification',
+      type,
+      refModel,
+      refId: refId ? String(refId) : null,
+      id: String(created._id),
+      ...(type === 'compliance' ? { compliance: created.toObject() } : {}),
     });
     alertPhones([userId], { title, body, type, refModel, refId });
   } catch (err) {
@@ -42,6 +51,12 @@ export async function createNotificationForMany(userIds, { title, body, type = '
     }));
     if (docs.length > 0) {
       await Notification.insertMany(docs);
+      notifyLive(userIds, {
+        kind: 'notification',
+        type,
+        refModel,
+        refId: refId ? String(refId) : null,
+      });
       alertPhones(userIds, { title, body, type, refModel, refId });
     }
   } catch (err) {

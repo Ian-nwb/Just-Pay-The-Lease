@@ -1,3 +1,4 @@
+import http from 'node:http';
 import request from 'supertest';
 import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
@@ -5,6 +6,7 @@ import jwt from 'jsonwebtoken';
 import app from '../../../app.js';
 import User from '../../shared/models/user.model.js';
 import Notification from '../../shared/models/notification.model.js';
+import { createNotification } from '../../shared/services/notification.service.js';
 
 let mongoServer;
 let userToken;
@@ -129,5 +131,49 @@ describe('Notification Module API (/api/notifications)', () => {
     await request(app)
       .get('/api/notifications')
       .expect(401);
+  });
+
+  it('GET /api/notifications/stream - streams live notification and compliance events for any signed-in role', async () => {
+    const server = http.createServer(app);
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address();
+
+    try {
+      const received = [];
+      await new Promise((resolve, reject) => {
+        const req = http.get(
+          `http://127.0.0.1:${port}/api/notifications/stream`,
+          { headers: { Authorization: `Bearer ${userToken}` } },
+          (res) => {
+            expect(res.statusCode).toBe(200);
+            expect(res.headers['content-type']).toContain('text/event-stream');
+            let buf = '';
+            res.on('data', async (chunk) => {
+              buf += chunk.toString('utf8');
+              if (buf.includes('event: connected') && received.length === 0) {
+                received.push('connected');
+                await createNotification({
+                  userId,
+                  title: 'ID Expiring Soon',
+                  body: 'Please upload a renewed ID.',
+                  type: 'compliance',
+                });
+              }
+              if (buf.includes('event: compliance-expiration-reminder') && buf.includes('"kind":"notification"')) {
+                req.destroy();
+                resolve();
+              }
+            });
+          }
+        );
+        req.on('error', (err) => {
+          if (err.code !== 'ECONNRESET') reject(err);
+        });
+      });
+
+      expect(received).toContain('connected');
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
   });
 });

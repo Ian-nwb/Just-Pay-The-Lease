@@ -1,16 +1,16 @@
 import { useSyncExternalStore } from 'react';
 import { workspaceMessagesApi } from './api';
+import { subscribeLive } from './liveStream';
 
 /*
  * The signed-in person's conversations, shared by the Messages page and the unread badges.
- * One live connection stays open while anything on screen uses it. Events only say what
- * changed, so each one reloads the list.
+ * Shares the app's single live SSE connection. Events only say what changed, so each relevant
+ * one reloads the list.
  */
 const EMPTY = { items: null, error: '' };
-const RECHECK_MS = 60000; // in case the live connection dropped without saying so
 let state = EMPTY;
 let connection = null;
-let recheck = null;
+let unsubscribeLive = null;
 let loading = null;
 let again = false;
 const subscribers = new Set();
@@ -56,32 +56,22 @@ export function refreshInbox() {
 
 const changed = (event) => { refreshInbox(); listeners.forEach((run) => run(event)); };
 
-async function connect(me) {
-  const controller = new AbortController();
-  connection = { controller, me };
-  let wait = 1000;
-  while (!controller.signal.aborted) {
-    try {
-      await workspaceMessagesApi.stream({ signal: controller.signal, onOpen: () => { wait = 1000; changed({ kind: 'all' }); }, onEvent: changed });
-    } catch { /* offline or restarting: try again below */ }
-    if (controller.signal.aborted) return;
-    await new Promise((resolve) => { setTimeout(resolve, wait); });
-    wait = Math.min(wait * 2, 30000);
-  }
-}
-
 const subscribe = (me) => (run) => {
   subscribers.add(run);
   if (!connection) {
-    connect(me);
+    connection = { me };
     refreshInbox();
-    recheck = setInterval(() => { if (!document.hidden) changed({ kind: 'all' }); }, RECHECK_MS);
+    unsubscribeLive = subscribeLive((event) => {
+      if (event?.kind === 'thread' || event?.kind === 'inquiry' || event?.kind === 'all' || event?.kind === 'sync') {
+        changed(event.kind === 'sync' ? { kind: 'all' } : event);
+      }
+    });
   }
   return () => {
     subscribers.delete(run);
     if (subscribers.size) return;
-    connection?.controller.abort();
-    clearInterval(recheck);
+    unsubscribeLive?.();
+    unsubscribeLive = null;
     connection = null;
     state = EMPTY; // the next person to sign in must not see these
   };

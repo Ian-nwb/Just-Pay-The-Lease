@@ -4,6 +4,7 @@ import { MarketToggleButton } from '../components/common/MarketToggleButton';
 import { SpaceSwitcher } from '../components/common/SpaceSwitcher';
 import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../context/AuthContext';
+import { subscribeLive } from '../services/liveStream';
 import { useUnreadNotifications } from '../hooks/useUnreadNotifications';
 import { useToast } from '../context/ToastContext';
 import { tenantApi } from '../services/api';
@@ -286,12 +287,13 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
 
     loadTenantData();
 
-    // Auto-refresh polling every 10 seconds when tab is visible
-    const interval = setInterval(() => {
-      if (document.visibilityState === 'visible') {
+    // Live SSE updates (with 3-minute safety sync handled centrally by liveStream.js).
+    const unsubscribeLive = subscribeLive((event) => {
+      if (document.visibilityState !== 'visible') return;
+      if (event?.kind === 'notification' || event?.kind === 'compliance' || event?.kind === 'sync') {
         loadTenantData();
       }
-    }, 30000);
+    });
 
     const onVisibilityOrFocus = () => {
       if (document.visibilityState === 'visible') {
@@ -304,7 +306,7 @@ export const TenantPortalPage = ({ currentPath = window.location.pathname, onNav
 
     return () => {
       isMounted = false;
-      clearInterval(interval);
+      unsubscribeLive();
       window.removeEventListener('focus', onVisibilityOrFocus);
       document.removeEventListener('visibilitychange', onVisibilityOrFocus);
     };
