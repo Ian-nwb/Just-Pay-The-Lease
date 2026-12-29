@@ -22,7 +22,7 @@ async function requireAuth(req, res, next) {
 
   try {
     const accountId = decoded.id || decoded._id;
-    const account = await User.findById(accountId).select('status role roles landlord staffType propertyAssignments +passwordChangedAt').lean();
+    const account = await User.findById(accountId).select('status role roles emailVerified landlord staffType propertyAssignments +passwordChangedAt').lean();
     if (!account || account.status !== 'active') {
       return res.status(401).json({ success: false, message: 'Authentication failed.' });
     }
@@ -35,6 +35,7 @@ async function requireAuth(req, res, next) {
     // comes from the database so deactivation and role changes apply to issued tokens too.
     decoded.roles = rolesOf(account);
     decoded.role = decoded.roles.includes(decoded.role) ? decoded.role : account.role;
+    decoded.emailVerified = account.emailVerified !== false;
     if (account.role === 'staff') {
       if (!account.landlord) return res.status(401).json({ success: false, message: 'Staff account has no active landlord assignment.' });
       decoded.landlord = account.landlord.toString();
@@ -68,10 +69,11 @@ async function optionalAuth(req, res, next) {
   }
 
   try {
-    const account = await User.findById(decoded.id || decoded._id).select('status role roles landlord staffType').lean();
+    const account = await User.findById(decoded.id || decoded._id).select('status role roles emailVerified landlord staffType').lean();
     if (account?.status === 'active') {
       decoded.roles = rolesOf(account);
       decoded.role = decoded.roles.includes(decoded.role) ? decoded.role : account.role;
+      decoded.emailVerified = account.emailVerified !== false;
       if (account.role === 'staff') {
         decoded.landlord = account.landlord ? account.landlord.toString() : null;
         decoded.staffType = account.staffType || 'property_manager';
@@ -105,4 +107,39 @@ function requireStaffType(...allowedTypes) {
   };
 }
 
-export { requireAuth, optionalAuth, requireRole, requireStaffType };
+/**
+ * Self-registered accounts need a confirmed email before messaging, booking, posting, or publishing.
+ * EMAIL_VERIFICATION=off disables the check; in automated tests it is off unless EMAIL_VERIFICATION=required.
+ */
+function emailVerificationRequired() {
+  const setting = String(process.env.EMAIL_VERIFICATION || '').toLowerCase();
+  if (setting === 'off') return false;
+  if (setting === 'required') return true;
+  return process.env.NODE_ENV !== 'test';
+}
+
+const UNVERIFIED_EMAIL_MESSAGE = 'Please verify your email address before doing that. Check your inbox or resend the verification email.';
+
+function requireVerifiedEmail(req, res, next) {
+  if (!emailVerificationRequired()) return next();
+  if (!req.user) {
+    return res.status(401).json({ success: false, message: 'Not authenticated' });
+  }
+  if (req.user.emailVerified === false) {
+    return res.status(403).json({ success: false, code: 'EMAIL_NOT_VERIFIED', message: UNVERIFIED_EMAIL_MESSAGE });
+  }
+  return next();
+}
+
+async function assertVerifiedEmail(userId) {
+  if (!emailVerificationRequired()) return;
+  const user = userId ? await User.findById(userId).select('emailVerified').lean() : null;
+  if (user && user.emailVerified === false) {
+    const err = new Error(UNVERIFIED_EMAIL_MESSAGE);
+    err.statusCode = 403;
+    err.code = 'EMAIL_NOT_VERIFIED';
+    throw err;
+  }
+}
+
+export { requireAuth, optionalAuth, requireRole, requireStaffType, emailVerificationRequired, requireVerifiedEmail, assertVerifiedEmail };

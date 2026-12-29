@@ -2,7 +2,7 @@ import React from 'react';
 import { BedDouble, House, LandPlot } from 'lucide-react';
 import { STAY_TYPE_LABELS } from '../market/marketUtils';
 import { HOME_TYPES, bedroomsOf } from '../homes/homeFormat';
-import { ZONING, peso, sqm } from '../land/landFormat';
+import { LISTING_TYPES, ZONING, peso, saleTotal, sqm } from '../land/landFormat';
 import { PublicLink } from './PublicLink';
 
 export const placeOf = (listing) => [listing.city, listing.province].filter(Boolean).join(', ');
@@ -12,17 +12,33 @@ export const ListingPhoto = ({ src, alt = '', className, icon: Icon = LandPlot }
   ? <img src={src} alt={alt} loading="lazy" className={`object-cover ${className}`} />
   : <div className={`flex items-center justify-center bg-surface-hover text-ink-muted ${className}`}><Icon className="h-8 w-8" aria-hidden="true" /></div>);
 
-export const ListingCard = ({ listing, onNavigate }) => (
-  <PublicLink href={`/land/${listing.id}`} onNavigate={onNavigate} className="card group flex h-full flex-col overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2">
-    <ListingPhoto src={listing.photos[0]} className="aspect-[16/10] w-full" />
-    <div className="flex flex-1 flex-col gap-2 p-4">
-      <h3 className="title-card group-hover:underline">{listing.headline}</h3>
-      <p className="text-sm text-ink-muted">{placeOf(listing)}</p>
-      <p className="text-sm">{sqm(listing.areaSqm)} · {ZONING[listing.zoning]}</p>
-      <p className="mt-auto pt-2 text-sm"><span className="text-base font-semibold text-ink-strong">{monthlyRent(listing) || 'Ask for price'}</span>{listing.askingRate && ` a month (${peso(listing.askingRate)} per sqm)`}</p>
-    </div>
-  </PublicLink>
-);
+export const ListingCard = ({ listing, onNavigate }) => {
+  const type = listing.listingType || 'rent';
+  const [typeLabel, typeBadge] = LISTING_TYPES[type] || LISTING_TYPES.rent;
+  const rent = monthlyRent(listing);
+  const sale = saleTotal(listing);
+  return (
+    <PublicLink href={`/land/${listing.id}`} onNavigate={onNavigate} className="card group flex h-full flex-col overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2">
+      <div className="relative">
+        <ListingPhoto src={listing.photos[0]} className="aspect-[16/10] w-full" />
+        <span className={`badge ${typeBadge} absolute left-3 top-3`}>{typeLabel}</span>
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <h3 className="title-card group-hover:underline">{listing.headline}</h3>
+        <p className="text-sm text-ink-muted">{placeOf(listing)}</p>
+        <p className="text-sm">{sqm(listing.areaSqm)} · {ZONING[listing.zoning]}</p>
+        <div className="mt-auto space-y-0.5 pt-2 text-sm">
+          {(type === 'sale' || type === 'rent_or_sale') && (
+            <p><span className="text-base font-semibold text-ink-strong">{sale || 'Ask for sale price'}</span>{sale && (listing.negotiable ? ' (Negotiable)' : '')}</p>
+          )}
+          {(type === 'rent' || type === 'rent_or_sale') && (
+            <p><span className="text-base font-semibold text-ink-strong">{rent || 'Ask for rent'}</span>{listing.askingRate && ` a month (${peso(listing.askingRate)}/sqm)`}</p>
+          )}
+        </div>
+      </div>
+    </PublicLink>
+  );
+};
 
 export const HomeCard = ({ listing, onNavigate }) => (
   <PublicLink href={`/homes/${listing.id}`} onNavigate={onNavigate} className="card group flex h-full flex-col overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2">

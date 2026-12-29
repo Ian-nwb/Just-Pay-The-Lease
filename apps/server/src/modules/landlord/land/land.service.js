@@ -34,7 +34,11 @@ export const formatLease = (lease, today) => ({
 });
 
 const formatSite = ({ _id, owner, __v, createdAt, updatedAt, ...site }) => ({ id: String(_id), ...site });
-const formatParcel = ({ _id, site, label, areaSqm, notes, listing }) => ({ id: String(_id), siteId: String(site), label, areaSqm, notes, listing: formatListing({ listing }) });
+const formatParcel = ({ _id, site, label, areaSqm, notes, soldAt, soldPrice, buyerName, listing }) => ({
+  id: String(_id), siteId: String(site), label, areaSqm, notes,
+  soldAt: asDate(soldAt), soldPrice: soldPrice ?? null, buyerName: buyerName || '',
+  listing: formatListing({ listing }),
+});
 const formatBusiness = ({ _id, owner, __v, createdAt, updatedAt, ...business }) => ({ id: String(_id), ...business });
 
 /** What needs attention soon. Expired permits and unreturned deposits stay listed until they are handled. */
@@ -373,6 +377,7 @@ export async function createLease(owner, body) {
     findOwned(LandParcel, owner, body?.parcelId, 'Parcel', { status: 'active' }),
     findOwned(BusinessTenant, owner, body?.businessId, 'Company'),
   ]);
+  if (parcel.soldAt) throw new LandError(`${parcel.label} is marked as sold, so it can’t be leased.`, 409);
   const inquiry = body.inquiryId ? await findOwned(LandInquiry, owner, body.inquiryId, 'Inquiry', { lease: null }) : null;
   const terms = readTerms(body, parcel.areaSqm);
   await reserveParcel(parcel, terms);

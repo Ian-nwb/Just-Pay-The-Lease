@@ -121,23 +121,24 @@ export async function sendStaffInviteEmail({ email, name, landlordName, password
   }
 }
 
-/** Tell a landowner that a company asked about one of their listings. Replies go to the company. */
-export async function sendLandInquiryEmail({ to, name, parcelLabel, companyName, contactName, email, phone, intendedUse, message }) {
+/** Tell a landowner that someone asked about one of their listings. Replies go to the sender. */
+export async function sendLandInquiryEmail({ to, name, parcelLabel, companyName, contactName, email, phone, intendedUse, message, intent = 'rent' }) {
   const clientUrl = ((process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0]).replace(/\/$/, '');
   if (process.env.NODE_ENV !== 'test' && (!process.env.SMTP_USER || !process.env.SMTP_PASS)) {
     return { success: false, error: 'Email delivery is not configured.' };
   }
   const safe = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-  const rows = [['Company', companyName], ['Contact', contactName], ['Email', email], ['Phone', phone], ['Planned use', intendedUse], ['Message', message]]
+  const isBuy = intent === 'buy';
+  const rows = [['Inquiry type', isBuy ? 'Purchase (Buy)' : 'Lease (Rent)'], ['Company / Buyer', companyName], ['Contact', contactName], ['Email', email], ['Phone', phone], ['Planned use', intendedUse], ['Message', message]]
     .filter(([, value]) => value)
     .map(([label, value]) => `<p><strong>${label}:</strong> ${safe(value).replace(/\n/g, '<br>')}</p>`).join('');
-  const html = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1e293b;line-height:1.6"><h2>New inquiry for ${safe(parcelLabel)}</h2><p>Hello <strong>${safe(name)}</strong>, a company is interested in your land.</p><div style="padding:16px;background:#f1f5f9;border-radius:10px">${rows}</div><p>Reply to this email to answer them, or open <a href="${clientUrl}/dashboard-land">Land in JPTL</a>. JPTL has not checked who they are.</p></div>`;
+  const html = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1e293b;line-height:1.6"><h2>New ${isBuy ? 'purchase ' : ''}inquiry for ${safe(parcelLabel)}</h2><p>Hello <strong>${safe(name)}</strong>, someone is interested in ${isBuy ? 'buying' : 'leasing'} your land.</p><div style="padding:16px;background:#f1f5f9;border-radius:10px">${rows}</div><p>Reply to this email to answer them, or open <a href="${clientUrl}/dashboard-land">Land in JPTL</a>. JPTL has not checked who they are.</p></div>`;
   try {
     const info = await getTransporter().sendMail({
       from: process.env.SMTP_FROM || '"JPTL Property Management" <noreply@jptl.com>',
       to,
       replyTo: email,
-      subject: 'New inquiry for your land',
+      subject: isBuy ? 'New purchase inquiry for your land' : 'New inquiry for your land',
       html,
     });
     return { success: true, messageId: info.messageId };

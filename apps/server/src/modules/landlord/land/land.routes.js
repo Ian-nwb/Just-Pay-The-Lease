@@ -28,6 +28,8 @@ router.delete('/parcels/:id', handle((owner, req) => land.removeParcel(owner, re
 
 const photoUpload = singleUpload('photo', 8);
 router.put('/parcels/:id/listing', handle((owner, req) => listings.saveListing(owner, req.params.id, req.body)));
+router.post('/parcels/:id/sold', handle((owner, req) => listings.markParcelSold(owner, req.params.id, req.body)));
+router.delete('/parcels/:id/sold', handle((owner, req) => listings.unmarkParcelSold(owner, req.params.id)));
 router.post('/parcels/:id/photos', strictActionLimiter, photoUpload, handle((owner, req) => listings.addPhoto(owner, req.params.id, req.file), 201));
 router.delete('/parcels/:id/photos/:photoId', handle((owner, req) => listings.removePhoto(owner, req.params.id, req.params.photoId)));
 

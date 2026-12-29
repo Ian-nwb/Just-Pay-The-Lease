@@ -15,6 +15,13 @@ const userSchema = new Schema(
     middleName: { type: String, trim: true, default: '' },
     lastName: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    // Existing accounts default to verified so nobody is locked out; new self-signups set this to false.
+    emailVerified: { type: Boolean, default: true },
+    emailVerifiedAt: { type: Date, default: null },
+    emailVerificationToken: { type: String, select: false },
+    emailVerificationCode: { type: String, select: false },
+    emailVerificationExpires: { type: Date, select: false },
+    emailVerificationSentAt: { type: Date, select: false },
     phone: { type: String, trim: true, default: '' },
     company: { type: String, trim: true, default: '' },
     officePhone: { type: String, trim: true, default: '' },
@@ -105,6 +112,17 @@ userSchema.methods.createPasswordResetToken = function () {
   this.passwordResetToken = crypto.createHash('sha256').update(rawToken).digest('hex');
   this.passwordResetExpires = Date.now() + 30 * 60 * 1000; // 30 minutes
   return rawToken;
+};
+
+// Generate a 24-hour email verification token + 6-digit code, storing only their SHA-256 hashes.
+userSchema.methods.createEmailVerification = function () {
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  const code = String(crypto.randomInt(100000, 1000000));
+  this.emailVerificationToken = crypto.createHash('sha256').update(rawToken).digest('hex');
+  this.emailVerificationCode = crypto.createHash('sha256').update(code).digest('hex');
+  this.emailVerificationExpires = Date.now() + 24 * 60 * 60 * 1000; // 24 hours
+  this.emailVerificationSentAt = new Date();
+  return { rawToken, code };
 };
 
 const User = mongoose.model('User', userSchema);

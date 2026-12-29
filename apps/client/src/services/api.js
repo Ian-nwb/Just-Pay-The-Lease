@@ -259,6 +259,9 @@ export const authApi = {
   /** Self-service tenant account (Market). Sign in with login() afterwards. */
   signupTenant: (data) => api.post('/auth/signup/tenant', data),
 
+  verifyEmail: (data) => api.post('/auth/verify-email', data),
+  resendVerification: () => api.post('/auth/resend-verification'),
+
   /** Multi-role accounts: a new session in another role, or add hosting to this account. */
   switchRole: async (role) => {
     const res = await api.post('/auth/switch-role', { role });
@@ -434,6 +437,8 @@ export const landApi = {
   withdrawSigning: (id) => api.delete(`/landlord/land/documents/${id}/signing`),
   signDocument: (id, data) => api.post(`/landlord/land/documents/${id}/sign`, data),
   saveListing: (parcelId, data) => api.put(`/landlord/land/parcels/${parcelId}/listing`, data),
+  markParcelSold: (parcelId, data) => api.post(`/landlord/land/parcels/${parcelId}/sold`, data),
+  unmarkParcelSold: (parcelId) => api.delete(`/landlord/land/parcels/${parcelId}/sold`),
   addListingPhoto: (parcelId, file) => {
     const body = new FormData();
     body.append('photo', file);

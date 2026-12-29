@@ -1,7 +1,7 @@
 import express from 'express';
 import multer from 'multer';
 import * as authController from './auth.controller.js';
-import { requireAuth } from '../../shared/middleware/auth.middleware.js';
+import { requireAuth, optionalAuth } from '../../shared/middleware/auth.middleware.js';
 import { authLimiter } from '../../shared/middleware/rateLimiter.middleware.js';
 
 const avatarUpload = multer({
@@ -327,5 +327,7 @@ router.post('/forgot-password', authLimiter, authController.forgotPassword);
  *         description: Invalid or expired token
  */
 router.post('/reset-password', authController.resetPassword);
+router.post('/verify-email', optionalAuth, authLimiter, authController.verifyEmail);
+router.post('/resend-verification', requireAuth, authLimiter, authController.resendVerification);
 
 export default router;

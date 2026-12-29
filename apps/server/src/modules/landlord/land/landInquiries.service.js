@@ -1,5 +1,5 @@
 import User from '../../../shared/models/user.model.js';
-import { BusinessTenant, INQUIRY_STAGES, LandInquiry, LandParcel } from '../../../shared/models/land.model.js';
+import { BusinessTenant, INQUIRY_INTENTS, INQUIRY_STAGES, LandInquiry, LandParcel } from '../../../shared/models/land.model.js';
 import { createNotification } from '../../../shared/services/notification.service.js';
 import { calendarDateAsUTCDate } from '../../../shared/utils/propertyDatePolicy.js';
 import { sendLandInquiryEmail } from '../../../shared/utils/mailer.js';
@@ -14,6 +14,7 @@ export const formatInquiry = (inquiry) => ({
   businessId: inquiry.business ? String(inquiry.business) : null,
   leaseId: inquiry.lease ? String(inquiry.lease) : null,
   source: inquiry.source,
+  intent: inquiry.intent || 'rent',
   companyName: inquiry.companyName,
   contactName: inquiry.contactName,
   email: inquiry.email,
@@ -30,14 +31,18 @@ export const formatInquiry = (inquiry) => ({
 
 export const listInquiries = async (owner) => (await LandInquiry.find({ owner }).sort({ createdAt: -1 }).lean()).map(formatInquiry);
 
-function readInquiry(body, { emailRequired }) {
+function readInquiry(body, { emailRequired, defaultIntent = 'rent' }) {
   const email = text(body.email, 'Email', { required: emailRequired, max: 254 }).toLowerCase();
   if (email && !EMAIL.test(email)) throw new LandError('Enter a valid email.');
   const phone = text(body.phone, 'Phone', { max: 40 });
   if (!email && !phone) throw new LandError('Enter an email or a phone number.');
+  const intent = choice(body.intent, 'inquiry type', INQUIRY_INTENTS, defaultIntent);
+  const contactName = text(body.contactName, 'Contact person', { required: true, max: 120 });
+  const rawCompany = text(body.companyName, 'Company or brand', { required: intent === 'rent', max: 200 });
   return {
-    companyName: text(body.companyName, 'Company or brand', { required: true, max: 200 }),
-    contactName: text(body.contactName, 'Contact person', { required: true, max: 120 }),
+    intent,
+    companyName: rawCompany || contactName,
+    contactName,
     email,
     phone,
     intendedUse: text(body.intendedUse, 'Planned use', { max: 300 }),
@@ -47,27 +52,40 @@ function readInquiry(body, { emailRequired }) {
 
 /** Sent from a public listing by someone without an account. */
 export async function receiveInquiry(parcel, body = {}) {
-  const inquiry = await LandInquiry.create({ owner: parcel.owner, parcel: parcel._id, source: 'listing', ...readInquiry(body, { emailRequired: true }) });
+  const listingType = parcel.listing?.listingType || 'rent';
+  const defaultIntent = listingType === 'sale' ? 'buy' : 'rent';
+  const parsed = readInquiry(body, { emailRequired: true, defaultIntent });
+  if (listingType === 'rent' && parsed.intent === 'buy') throw new LandError('This land is listed for rent only.');
+  if (listingType === 'sale' && parsed.intent === 'rent') throw new LandError('This land is listed for sale only.');
+  const inquiry = await LandInquiry.create({ owner: parcel.owner, parcel: parcel._id, source: 'listing', ...parsed });
   await createNotification({
-    userId: parcel.owner, type: 'lease', refModel: 'LandInquiry', refId: inquiry._id, title: 'New land inquiry',
-    body: `${inquiry.companyName} is interested in ${parcel.label}.`,
+    userId: parcel.owner, type: 'lease', refModel: 'LandInquiry', refId: inquiry._id,
+    title: inquiry.intent === 'buy' ? 'New land purchase inquiry' : 'New land inquiry',
+    body: `${inquiry.companyName} wants to ${inquiry.intent === 'buy' ? 'buy' : 'lease'} ${parcel.label}.`,
   });
   // The inquiry is already saved, so a failed email must not look like a failed inquiry.
   const owner = await User.findById(parcel.owner).select('email firstName').lean();
-  const { companyName, contactName, email, phone, intendedUse, message } = inquiry;
-  const delivery = await sendLandInquiryEmail({ to: owner.email, name: owner.firstName, parcelLabel: parcel.label, companyName, contactName, email, phone, intendedUse, message });
+  const { companyName, contactName, email, phone, intendedUse, message, intent } = inquiry;
+  const delivery = await sendLandInquiryEmail({ to: owner.email, name: owner.firstName, parcelLabel: parcel.label, companyName, contactName, email, phone, intendedUse, message, intent });
   if (!delivery.success) console.warn('Land inquiry email not sent:', delivery.error);
 }
 
 /** Written down by the owner, for example after a phone call. */
 export async function createInquiry(owner, body = {}) {
   const parcel = await findOwned(LandParcel, owner, body.parcelId, 'Parcel', { status: 'active' });
-  const inquiry = await LandInquiry.create({ owner, parcel: parcel._id, source: 'manual', ...readInquiry(body, { emailRequired: false }) });
+  const defaultIntent = parcel.listing?.listingType === 'sale' ? 'buy' : 'rent';
+  const inquiry = await LandInquiry.create({ owner, parcel: parcel._id, source: 'manual', ...readInquiry(body, { emailRequired: false, defaultIntent }) });
   await audit(owner, 'LAND_INQUIRY_CREATED', 'LandInquiry', inquiry._id, inquiry.companyName);
   return formatInquiry(inquiry.toObject());
 }
 
-function readOffer(body = {}) {
+function readOffer(body = {}, intent = 'rent') {
+  if (intent === 'buy') {
+    return {
+      salePrice: number(body.salePrice, 'Purchase price offered', { min: 1, max: 1e12 }),
+      paymentTerms: text(body.paymentTerms, 'Payment terms', { max: 300 }),
+    };
+  }
   const optional = (key, label, limits) => number(body[key], label, { ...limits, fallback: null });
   return {
     rentBasis: choice(body.rentBasis, 'rent type', ['fixed', 'per_sqm'], 'per_sqm'),
@@ -80,17 +98,18 @@ function readOffer(body = {}) {
   };
 }
 
-/** Move an inquiry along. "Won" is set only by creating its lease. */
+/** Move an inquiry along. "Won" is set only by creating its lease or marking the parcel sold. */
 export async function updateInquiry(owner, id, body = {}) {
   const inquiry = await findOwned(LandInquiry, owner, id, 'Inquiry');
   const stage = choice(body.stage, 'stage', INQUIRY_STAGES.filter((value) => value !== 'won'));
+  const intent = inquiry.intent || 'rent';
   const changes = {
     stage,
     visitOn: body.visitOn ? calendarDateAsUTCDate(date(body.visitOn, 'visit date')) : null,
     lostReason: stage === 'lost' ? text(body.lostReason, 'Reason', { required: true, max: 300 }) : '',
   };
   if (stage === 'visit' && !changes.visitOn) throw new LandError('Enter the visit date.');
-  if (stage === 'offer' || body.offer?.rentRate) changes.offer = readOffer(body.offer);
+  if (stage === 'offer' || (intent === 'buy' ? body.offer?.salePrice : body.offer?.rentRate)) changes.offer = readOffer(body.offer, intent);
   const updated = await LandInquiry.findOneAndUpdate({ _id: inquiry._id, lease: null }, { $set: changes }, { returnDocument: 'after' }).lean();
   if (!updated) throw new LandError('This inquiry already became a lease.', 409);
   await audit(owner, 'LAND_INQUIRY_UPDATED', 'LandInquiry', inquiry._id, stage);

@@ -1,5 +1,5 @@
 import User from '../../shared/models/user.model.js';
-import { LandParcel, LandSite, ZONING_TYPES } from '../../shared/models/land.model.js';
+import { LISTING_TYPES, LandParcel, LandSite, ZONING_TYPES } from '../../shared/models/land.model.js';
 import { receiveInquiry } from '../landlord/land/landInquiries.service.js';
 import { LandError, choice, number, requireId, text } from '../landlord/land/landInput.js';
 
@@ -10,9 +10,14 @@ function publicListing(parcel, site, owner) {
   const { listing } = parcel;
   return {
     id: String(parcel._id),
+    listingType: listing.listingType || 'rent',
     headline: listing.headline,
     description: listing.description,
     askingRate: listing.askingRate,
+    salePrice: listing.salePrice ?? null,
+    salePriceBasis: listing.salePriceBasis || 'total',
+    negotiable: listing.negotiable ?? true,
+    titleStatus: listing.titleStatus || 'clean_title',
     areaSqm: parcel.areaSqm,
     zoning: site.zoning,
     roadFrontageM: site.roadFrontageM,
@@ -26,7 +31,7 @@ function publicListing(parcel, site, owner) {
   };
 }
 
-const LIVE = { status: 'active', 'listing.published': true };
+const LIVE = { status: 'active', 'listing.published': true, soldAt: null };
 
 export async function searchListings(query = {}) {
   const search = text(query.q, 'Search', { max: 100 });
@@ -34,12 +39,24 @@ export async function searchListings(query = {}) {
   const page = number(query.page, 'Page', { min: 1, max: 1000, integer: true, fallback: 1 });
   const minSqm = number(query.minSqm, 'Smallest area', { fallback: 0 });
   const maxSqm = number(query.maxSqm, 'Largest area', { fallback: 1e10 });
+  const parcelMatch = { ...LIVE, areaSqm: { $gte: minSqm, $lte: maxSqm } };
+  const typeParam = query.type || query.listingType;
+  if (typeParam) {
+    const requested = choice(typeParam, 'listing type', LISTING_TYPES);
+    if (requested === 'rent') {
+      parcelMatch.$or = [{ 'listing.listingType': { $in: ['rent', 'rent_or_sale'] } }, { 'listing.listingType': { $exists: false } }];
+    } else if (requested === 'sale') {
+      parcelMatch['listing.listingType'] = { $in: ['sale', 'rent_or_sale'] };
+    } else {
+      parcelMatch['listing.listingType'] = 'rent_or_sale';
+    }
+  }
   const siteFilter = { 'site.status': 'active' };
   if (query.zoning) siteFilter['site.zoning'] = choice(query.zoning, 'zoning', ZONING_TYPES);
   if (search) siteFilter.$or = ['site.city', 'site.province', 'listing.headline'].map((field) => ({ [field]: pattern }));
 
   const [result] = await LandParcel.aggregate([
-    { $match: { ...LIVE, areaSqm: { $gte: minSqm, $lte: maxSqm } } },
+    { $match: parcelMatch },
     { $lookup: { from: LandSite.collection.name, localField: 'site', foreignField: '_id', as: 'site' } },
     { $unwind: '$site' },
     { $match: siteFilter },

@@ -76,15 +76,25 @@ People can only sign in with an email and password today.
 - [ ] **New accounts** start as a renter, like email sign-up.
 - [ ] **Staff and superadmin** keep email, password and two-step sign-in. No Google sign-in for them.
 
-## 2. Stripe payments
+## 2. Membership payments (Professional — ₱500/mo)
 
-Nobody can pay for Professional (₱500 a month) in the app yet. Until this is done, everyone starts on Starter, and a superadmin turns on Professional by hand after a manual payment.
+Nobody can pay for Professional (₱500 a month) in the app yet. Until this is done, everyone starts on Starter, and a superadmin turns on Professional by hand after a manual payment. This is for the JPTL membership only (landlords keep their own separate QR/bank details for tenant rent).
 
-- [ ] **Check Stripe can take the business:** Stripe doesn't sign up businesses registered only in the Philippines. Decide between a company Stripe supports (for example Singapore or the US) and a local provider such as PayMongo, whose subscription code is already built and switched off (see `docs/on-hold.md`).
-- [ ] **Upgrade button in Settings:** hosts on the free Starter plan see "Upgrade to Professional" in Settings (and when they reach a Starter limit). It opens Stripe Checkout, the payment goes to the JPTL Stripe account, and the account is upgraded automatically once Stripe confirms the payment (webhook). Nothing changes if the payment fails or is cancelled.
+**📌 Pinned options (no DTI required, ₱0/month fixed fee — percentage cut only):**
+
+- [ ] **Polar (`polar.sh`):** Merchant of Record built for SaaS subscriptions + webhooks, accepts PH individuals (no DTI), handles VAT/tax, pays out to PH bank via Stripe Connect. Fee: 5% + $0.50 (+1.5% non-US card) ≈ ₱60–₱65 per ₱500 sub. Hosts pay via PH debit/credit cards (including GCash/Maya virtual cards), Apple Pay, or Google Pay.
+- [ ] **PayPal Subscriptions API:** Accepts PH individuals (no DTI), native PHP billing, automatic webhooks, withdraws to PH bank or GCash. Fee: 3.4% + ₱15 ≈ ₱32 per ₱500 sub. Hosts pay via PayPal or debit/credit cards.
+
+**Later (requires business registration):**
+
+- [ ] **PayMongo or Stripe:** PayMongo requires DTI + BIR for live API keys (subscription code is already built and switched off). Stripe doesn't sign up businesses registered only in the Philippines (requires a supported foreign entity such as Singapore or the US).
+
+**Shared implementation steps (whichever provider is picked):**
+
+- [ ] **Upgrade button in Settings:** hosts on the free Starter plan see "Upgrade to Professional" in Settings (and when they reach a Starter limit). It opens hosted checkout, and the account is upgraded automatically once the provider confirms payment via webhook. Nothing changes if the payment fails or is cancelled.
 - [ ] **Monthly billing:** renewals, failed card retries, cancel at the end of the period, then back to Starter.
 - [ ] **Receipts and billing page:** past invoices and the next charge date in Settings.
-- [ ] **Settings:** `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and the Professional price ID on the API.
+- [ ] **Settings:** provider API key, webhook secret, and the Professional plan/price ID on the API only.
 
 ## 3. Real-time notifications
 
@@ -103,18 +113,20 @@ Today only workspace Messages and home inquiries update live. The landlord dashb
 
 Today anyone can sign up with any email, even one they don't own. Email verification is enough for now; add the rest only if fake accounts become a problem.
 
-- [ ] **Email verification:** after sign-up, JPTL emails a link (or a 6-digit code) that expires in 24 hours. Until the email is confirmed, the account can browse the Market but can't message, book, post or list. A banner offers **Resend email**.
-- [ ] **Hosts too:** "List your property" and landlord sign-up need a confirmed email before a listing goes public.
-- [ ] **Existing accounts:** mark current accounts as confirmed, so nobody is locked out.
-- [ ] **Limits:** at most a few sign-ups and resend emails per IP and per email each hour (the rate limiter is already in place).
+- [x] **Email verification:** after sign-up, JPTL emails a link (or a 6-digit code) that expires in 24 hours. Until the email is confirmed, the account can browse the Market but can't message, book, post or list. A banner offers **Resend email**.
+- [x] **Hosts too:** "List your property" and landlord sign-up need a confirmed email before a listing goes public.
+- [x] **Existing accounts:** mark current accounts as confirmed, so nobody is locked out.
+- [x] **Limits:** at most a few sign-ups and resend emails per IP and per email each hour (the rate limiter is already in place).
 - [ ] **Later, if needed:** a phone number check by SMS code for hosts, and the "Verified host" badge from Part two.
-- [ ] **Settings:** uses the email settings already in the API (`SMTP_*`); no new keys.
+- [x] **Settings:** uses the email settings already in the API (`SMTP_*`); no new keys.
 
-## 5. Landlord assistant (AI with Ollama, its own service)
+## 5. Landlord assistant (MongoDB query & AI assistant)
 
-A chat box in the landlord dashboard where a landlord asks plain questions about their own places and gets answers from their real data: "How much is still unpaid this month?", "Which units are vacant?", "How many guests are staying this weekend?", "What's the water bill for Bayview?". It only reads; it never changes anything.
+A chat/ask box in the landlord dashboard where a landlord asks plain questions about their own places and gets answers from their real data: "How many tenants do I have?", "How much will I gain this month?", "How much is still unpaid this month?", "Which units are vacant?", "How many guests are staying this weekend?", "What's the water bill for Bayview?". It only reads; it never changes anything.
 
-**Pinned choice: free and open source.** The model runs on **Ollama** (open-source, no per-question cost) with an open model, instead of a paid AI API.
+### Option A: AI with Ollama + MongoDB Atlas RAG (its own service)
+
+**Pinned choice (if using an LLM): free and open source.** The model runs on **Ollama** (open-source, no per-question cost) with an open model, instead of a paid AI API.
 
 **Two parts**
 
@@ -157,6 +169,20 @@ Tools answer "how much / how many". Some questions are answered by writing inste
 - [ ] **Hosts only:** landlords with an approved ID check, on the hosting dashboard. Property managers later, limited to their assigned buildings. A daily limit per landlord so one account can't tie up the server.
 - [ ] **Before launch:** 30–50 real questions with known answers from seeded data, checked automatically, to choose the model and catch wrong answers after changes.
 - [ ] **Settings:** `OLLAMA_URL` and `OLLAMA_SECRET` on the assistant service, the chat and embedding model names (`ASSISTANT_MODEL`, `EMBEDDING_MODEL`), and the main API's URL.
+
+### Option B: Direct MongoDB query router (no Ollama, no LLM — ₱0 forever)
+
+For live database questions ("How many tenants do I have?", "How much will I gain this month?", "Who hasn't paid yet?", "Which units are vacant?", "Open tickets?"), skip Ollama, LLMs, and vector embeddings completely.
+
+- [ ] **Intent + filter parser in the main API:** match plain-English (and Taglish) questions plus month/property filters to read-only MongoDB aggregations scoped strictly to the signed-in landlord (`req.user.id`).
+- [ ] **Live DB intents:**
+  - Active tenant count & breakdown by property
+  - Monthly expected gain / collected rent vs. remaining due vs. expenses
+  - Unpaid and overdue tenants with balances
+  - Vacant units & occupancy rate
+  - Open maintenance tickets, upcoming Quick Stay guests, utility bills, and expiring leases
+- [ ] **Structured response cards:** return exact live numbers and direct links to the relevant dashboard page (Rent Roll, Tenants, Tickets, Stays). If a question doesn't match a known intent, show clickable suggested questions instead of guessing.
+- [ ] **Zero extra infra:** runs inside `apps/server`, uses no extra RAM or external service, works identically in local dev and production, instant responses, and zero hallucinations. Can later feed into Option A if an LLM is ever added.
 
 # Part two: business (non-code)
 

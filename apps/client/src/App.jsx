@@ -6,6 +6,7 @@ import { notificationApi, systemApi } from './services/api';
 import { DashboardSkeleton, TenantPortalSkeleton } from './components/ui/SkeletonLoader';
 import { MARKET_PATH, dashboardFor, homeFor } from './utils/roles';
 import { HostVerificationGate } from './components/common/HostVerificationGate';
+import { EmailVerificationBanner } from './components/common/EmailVerificationBanner';
 
 // Dynamic route-level code splitting via React.lazy
 const StaysPage = lazy(() => import('./pages/StaysPage').then(m => ({ default: m.StaysPage })));
@@ -26,6 +27,7 @@ const LegalPage = lazy(() => import('./pages/LegalPage').then(m => ({ default: m
 const CompanyPortalPage = lazy(() => import('./pages/CompanyPortalPage').then(m => ({ default: m.CompanyPortalPage })));
 const TenantPortalPage = lazy(() => import('./pages/TenantPortalPage').then(m => ({ default: m.TenantPortalPage })));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage').then(m => ({ default: m.ForgotPasswordPage })));
+const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage').then(m => ({ default: m.VerifyEmailPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 const MarketPage = lazy(() => import('./pages/MarketPage').then(m => ({ default: m.MarketPage })));
 
@@ -154,7 +156,7 @@ export const isLandlordRoute = (path) => {
 export const isStaffRoute = (path) => Boolean(path && path.toLowerCase().split('?')[0].replace(/\/$/, '') === '/staff');
 
 /** Open to everyone, signed in or not. */
-const isOpenPage = (path) => /^\/(land|homes|inquiry|privacy|terms|download)(\/|$)/.test(path);
+const isOpenPage = (path) => /^\/(land|homes|inquiry|privacy|terms|download|verify-email)(\/|$)/.test(path);
 
 export const isCompanyRoute = (path) => Boolean(path && path.toLowerCase().split('?')[0].replace(/\/$/, '') === '/company');
 
@@ -365,6 +367,9 @@ function AppRouter() {
   // 4. Render matched route wrapped in Suspense for route code splitting
   return (
     <Suspense fallback={<RouteLoadingFallback currentPath={currentPath} />}>
+      {isAuthenticated && !currentPath.startsWith('/verify-email') && (
+        <EmailVerificationBanner onNavigate={navigate} />
+      )}
       {DevPreviewPage && isAuthenticated && currentPath !== '/preview' && (
         <button
           type="button"
@@ -376,6 +381,7 @@ function AppRouter() {
       )}
       {(() => {
         if (DevPreviewPage && currentPath === '/preview') return <DevPreviewPage onNavigate={navigate} />;
+        if (currentPath === '/verify-email' || currentPath.startsWith('/verify-email')) return <VerifyEmailPage onNavigate={navigate} />;
         if (currentPath === '/land' || currentPath === '/land/') return <ListingsPage onNavigate={navigate} />;
         if (currentPath.startsWith('/land/')) return <ListingPage id={currentPath.split('/')[2]} onNavigate={navigate} />;
         if (currentPath === '/homes' || currentPath === '/homes/') return <HomesPage onNavigate={navigate} />;

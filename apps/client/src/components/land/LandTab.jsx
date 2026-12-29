@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { landApi } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { ConfirmationModal } from '../common/ConfirmationModal';
-import { LandDialog } from './LandDialog';
+import { Field, FormFooter, LandDialog, useLandForm } from './LandDialog';
 import { LeaseBadge, LeaseFacts } from './LeaseFacts';
 import { BillDetail, BillList } from './LandBills';
 import { LandPermits } from './LandPermits';
@@ -14,7 +14,7 @@ import { ListingForm } from './LandListingForm';
 import { LandLeaseNote } from './LandLeaseNote';
 import { LandLogins } from './LandLogins';
 import { BusinessForm, DepositForm, EndLeaseForm, LeaseForm, ParcelForm, SiteForm } from './LandForms';
-import { UTILITIES, ZONING, day, isOpenLease, permitName, peso, sqm, tin } from './landFormat';
+import { LISTING_TYPES, UTILITIES, ZONING, day, isOpenLease, permitName, peso, sqm, tin } from './landFormat';
 
 const VIEWS = [['sites', 'Sites'], ['inquiries', 'Inquiries'], ['leases', 'Leases'], ['bills', 'Bills'], ['companies', 'Companies']];
 const KEY_DATES = { lease_start: 'Lease starts', rent_increase: 'Rent increases', renewal_notice: 'Renewal notice due', lease_end: 'Lease ends', permit_expiry: 'Permit expires', deposit_return: 'Deposit to settle' };
@@ -166,6 +166,7 @@ export const LandTab = () => {
             open={setDialog}
             onRemoveSite={() => setConfirming({ title: `Remove ${site.name}?`, description: 'Its parcels are removed too. Past leases stay in your records.', confirmText: 'Remove site', run: () => landApi.removeSite(site.id), success: 'Site removed.' })}
             onRemoveParcel={(parcel) => setConfirming({ title: `Remove ${parcel.label}?`, description: 'Its area becomes free to split again. Past leases stay in your records.', confirmText: 'Remove parcel', run: () => landApi.removeParcel(parcel.id), success: 'Parcel removed.' })}
+            onUnmarkSold={(parcel) => setConfirming({ title: `Unmark ${parcel.label} as sold?`, description: 'The parcel will become available to list or lease again.', confirmText: 'Unmark sold', run: () => landApi.unmarkParcelSold(parcel.id), success: `${parcel.label} is available again.` })}
           />
         ))}</div>)}
 
@@ -237,14 +238,20 @@ export const LandTab = () => {
       {openInquiry && !confirming && (
         <InquiryDetail
           inquiry={openInquiry}
-          canLease={sites.some((site) => site.parcels.some((parcel) => parcel.id === openInquiry.parcelId))}
+          canLease={sites.some((site) => site.parcels.some((parcel) => parcel.id === openInquiry.parcelId && !parcel.soldAt))}
           reload={load}
           onClose={close}
           onLease={(businessId) => leaseInquiry(openInquiry, businessId)}
+          onMarkSold={() => {
+            const site = sites.find((s) => s.parcels.some((p) => p.id === openInquiry.parcelId));
+            const parcel = site?.parcels.find((p) => p.id === openInquiry.parcelId);
+            if (parcel) setDialog({ type: 'sold', site, parcel, inquiry: openInquiry });
+          }}
           onOpenLease={(leaseId) => setDialog({ type: 'detail', leaseId })}
           onDelete={() => setConfirming({ title: `Delete the inquiry from ${openInquiry.companyName}?`, description: 'Their contact details and your notes are deleted for good. A lease made from it stays.', confirmText: 'Delete inquiry', run: () => landApi.removeInquiry(openInquiry.id), success: 'Inquiry deleted.' })}
         />
       )}
+      {dialog?.type === 'sold' && <SoldForm site={dialog.site} parcel={dialog.parcel} inquiry={dialog.inquiry} onClose={close} onSaved={saved} />}
       {openBill && (
         <BillDetail
           bill={openBill}
@@ -290,7 +297,7 @@ export const LandTab = () => {
   );
 };
 
-const SiteCard = ({ site, documentCount, leases, open, onRemoveSite, onRemoveParcel }) => {
+const SiteCard = ({ site, documentCount, leases, open, onRemoveSite, onRemoveParcel, onUnmarkSold }) => {
   const free = Math.round((site.areaSqm - site.allocatedSqm) * 100) / 100;
   const utilities = Object.entries(UTILITIES).filter(([key]) => site.utilities?.[key]).map(([, label]) => label);
   const leaseOn = (parcel, state) => leases.find((lease) => lease.parcelId === parcel.id && lease.state === state);
@@ -320,17 +327,35 @@ const SiteCard = ({ site, documentCount, leases, open, onRemoveSite, onRemovePar
       <ul className="divide-y divide-line rounded-lg border border-line">
         {site.parcels.map((parcel) => {
           const lease = leaseOn(parcel, 'active') || leaseOn(parcel, 'upcoming');
+          const [typeLabel, typeBadge] = LISTING_TYPES[parcel.listing.listingType || 'rent'] || LISTING_TYPES.rent;
           return (
             <li key={parcel.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-2.5 text-sm">
               <div className="min-w-0">
-                <p className="font-medium text-ink-strong">{parcel.label} <span className="font-normal text-ink-muted">· {sqm(parcel.areaSqm)}</span></p>
-                {lease
-                  ? <button type="button" onClick={() => open({ type: 'detail', leaseId: lease.id })} className="btn-link">{lease.businessName} · {lease.state === 'upcoming' ? `from ${day(lease.startDate)}` : `until ${day(lease.occupiedUntil)}`}</button>
-                  : <p className="text-ink-muted">{parcel.listing.published ? <a href={`/land/${parcel.id}`} target="_blank" rel="noreferrer" className="btn-link">Listed publicly</a> : 'Available, not listed'}</p>}
+                <p className="font-medium text-ink-strong">
+                  {parcel.label} <span className="font-normal text-ink-muted">· {sqm(parcel.areaSqm)}</span>
+                  {parcel.soldAt && <span className="badge badge-success ml-2">Sold</span>}
+                  {!parcel.soldAt && parcel.listing.published && <span className={`badge ${typeBadge} ml-2`}>{typeLabel}</span>}
+                </p>
+                {parcel.soldAt ? (
+                  <p className="text-ink-muted">
+                    Sold{parcel.buyerName ? ` to ${parcel.buyerName}` : ''}{parcel.soldPrice ? ` for ${peso(parcel.soldPrice)}` : ''} on {day(parcel.soldAt)}
+                  </p>
+                ) : lease ? (
+                  <button type="button" onClick={() => open({ type: 'detail', leaseId: lease.id })} className="btn-link">{lease.businessName} · {lease.state === 'upcoming' ? `from ${day(lease.startDate)}` : `until ${day(lease.occupiedUntil)}`}</button>
+                ) : (
+                  <p className="text-ink-muted">{parcel.listing.published ? <a href={`/land/${parcel.id}`} target="_blank" rel="noreferrer" className="btn-link">Listed publicly</a> : 'Available, not listed'}</p>
+                )}
               </div>
               <div className="flex items-center gap-1">
-                {!lease && <button type="button" onClick={() => open({ type: 'listing', parcelId: parcel.id })} className="btn btn-secondary btn-sm">{parcel.listing.published ? 'Edit listing' : 'List it'}</button>}
-                {!lease && <button type="button" onClick={() => open({ type: 'lease', parcelId: parcel.id })} className="btn btn-secondary btn-sm">Lease it</button>}
+                {parcel.soldAt ? (
+                  <button type="button" onClick={() => onUnmarkSold(parcel)} className="btn btn-secondary btn-sm">Unmark sold</button>
+                ) : (
+                  <>
+                    {!lease && <button type="button" onClick={() => open({ type: 'listing', parcelId: parcel.id })} className="btn btn-secondary btn-sm">{parcel.listing.published ? 'Edit listing' : 'List it'}</button>}
+                    {!lease && <button type="button" onClick={() => open({ type: 'lease', parcelId: parcel.id })} className="btn btn-secondary btn-sm">Lease it</button>}
+                    {!lease && <button type="button" onClick={() => open({ type: 'sold', site, parcel })} className="btn btn-secondary btn-sm">Mark sold</button>}
+                  </>
+                )}
                 <button type="button" onClick={() => open({ type: 'parcel', site, parcel })} aria-label={`Edit ${parcel.label}`} className="btn btn-ghost btn-sm btn-icon"><Pencil className="h-4 w-4" /></button>
                 {!lease && <button type="button" onClick={() => onRemoveParcel(parcel)} aria-label={`Remove ${parcel.label}`} className="btn btn-ghost btn-ghost-danger btn-sm btn-icon"><Trash2 className="h-4 w-4" /></button>}
               </div>
@@ -343,6 +368,27 @@ const SiteCard = ({ site, documentCount, leases, open, onRemoveSite, onRemovePar
         </li>
       </ul>
     </article>
+  );
+};
+
+const SoldForm = ({ site, parcel, inquiry, onClose, onSaved }) => {
+  const form = useLandForm({
+    buyerName: inquiry?.companyName || inquiry?.contactName || '',
+    soldPrice: inquiry?.offer?.salePrice || (parcel.listing.salePriceBasis === 'per_sqm' && parcel.listing.salePrice ? Math.round(parcel.listing.salePrice * parcel.areaSqm) : parcel.listing.salePrice) || '',
+  }, async (values) => {
+    await landApi.markParcelSold(parcel.id, { ...values, ...(inquiry ? { inquiryId: inquiry.id } : {}) });
+    await onSaved(`${parcel.label} marked as sold.`);
+  });
+  const { bind } = form;
+  return (
+    <LandDialog title={`Mark ${parcel.label} as sold`} description={`${site.name} · ${sqm(parcel.areaSqm)}`} onClose={onClose}>
+      <form onSubmit={form.submit} className="space-y-4">
+        <p className="text-sm text-ink-muted">This takes the public listing down and prevents new leases on this parcel. You can undo it later if needed.</p>
+        <Field label="Buyer name (optional)" maxLength={200} {...bind('buyerName')} />
+        <Field label="Final sale price (₱, optional)" type="number" min="1" step="0.01" {...bind('soldPrice')} />
+        <FormFooter {...form} label="Mark as sold" onClose={onClose} />
+      </form>
+    </LandDialog>
   );
 };
 

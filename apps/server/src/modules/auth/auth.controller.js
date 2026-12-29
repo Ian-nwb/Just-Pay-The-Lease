@@ -284,5 +284,29 @@ async function resendTwoFactorCode(req, res) {
   catch (err) { return res.status(err.statusCode || 500).json({ success: false, message: err.message }); }
 }
 
+async function verifyEmail(req, res) {
+  try {
+    const result = await authService.verifyEmail({
+      token: req.body?.token,
+      code: req.body?.code,
+      email: req.body?.email,
+      userId: req.user?.id || req.user?._id,
+      activeRole: req.user?.role,
+    });
+    return res.status(200).json({ success: true, message: result.message, user: result.user });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({ success: false, message: err.message });
+  }
+}
+
+async function resendVerification(req, res) {
+  try {
+    const result = await authService.resendVerificationEmail(req.user?.id || req.user?._id);
+    return res.status(200).json({ success: true, message: result.message });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({ success: false, message: err.message });
+  }
+}
+
 export { verifyTwoFactorLogin, twoFactorStatus, twoFactorSetup, twoFactorEnable, twoFactorDisable, twoFactorEmailSetup, twoFactorEmailEnable, twoFactorEmailDisableCode, resendTwoFactorCode };
-export { signupLandlord, signupTenant, switchRole, startHosting, stopHosting, login, loginSuperadmin, getMe, logout, changePassword, forgotPassword, resetPassword, updateProfile, uploadAvatar, removeAvatar };
+export { signupLandlord, signupTenant, switchRole, startHosting, stopHosting, login, loginSuperadmin, getMe, logout, changePassword, forgotPassword, resetPassword, verifyEmail, resendVerification, updateProfile, uploadAvatar, removeAvatar };

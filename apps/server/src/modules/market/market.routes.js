@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import multer from 'multer';
-import { requireAuth, optionalAuth, requireRole } from '../../shared/middleware/auth.middleware.js';
+import { requireAuth, optionalAuth, requireRole, requireVerifiedEmail } from '../../shared/middleware/auth.middleware.js';
 import { strictActionLimiter } from '../../shared/middleware/rateLimiter.middleware.js';
 import { MEMBER_ROLES, BOOKER_ROLES, MAX_IMAGE_BYTES, IMAGE_MIME_TYPES, MarketError, isHost, canUseChat, marketHostId } from './market.shared.js';
 import { MAX_POST_PHOTOS } from './posts.service.js';
@@ -56,7 +56,7 @@ router.get('/posts/mine', ...host, c.listMyPosts);
 router.get('/posts/:id', optionalAuth, c.getPost);
 // Places a member searches, for their For you feed. Guests are ignored.
 router.post('/activity', optionalAuth, c.recordActivity);
-router.post('/posts', ...host, strictActionLimiter, acceptPhotos('photos', MAX_POST_PHOTOS), c.createPost);
+router.post('/posts', ...host, requireVerifiedEmail, strictActionLimiter, acceptPhotos('photos', MAX_POST_PHOTOS), c.createPost);
 router.patch('/posts/:id', ...host, acceptPhotos('photos', MAX_POST_PHOTOS), c.updatePost);
 router.delete('/posts/:id', ...host, c.deletePost);
 router.post('/posts/:id/vote', ...member, c.votePost);
@@ -73,18 +73,18 @@ router.post('/bookmarks/:postId', ...member, c.togglePostBookmark);
 router.get('/stays', optionalAuth, c.searchStays);
 router.get('/stays/mine', ...host, c.listMyStays);
 router.get('/stays/:id', optionalAuth, c.getStay);
-router.post('/stays', ...host, strictActionLimiter, acceptPhotos('photos', MAX_STAY_PHOTOS), c.createStay);
+router.post('/stays', ...host, requireVerifiedEmail, strictActionLimiter, acceptPhotos('photos', MAX_STAY_PHOTOS), c.createStay);
 router.patch('/stays/:id', ...host, acceptPhotos('photos', MAX_STAY_PHOTOS), c.updateStay);
 router.delete('/stays/:id', ...host, c.archiveStay);
 // Any signed-in account reaches the service, which answers non-tenants with a 403 that explains why.
-router.post('/stays/:id/bookings', requireAuth, strictActionLimiter, c.requestBooking);
+router.post('/stays/:id/bookings', requireAuth, requireVerifiedEmail, strictActionLimiter, c.requestBooking);
 
 // Parking spaces for rent (monthly): hosts list slots from their buildings
 router.get('/parking', optionalAuth, c.searchParking);
 router.get('/parking/mine', ...host, c.listMyParking);
 router.get('/parking/buildings', ...host, c.listMyBuildings);
 router.get('/parking/:id', optionalAuth, c.getParking);
-router.post('/parking', ...host, strictActionLimiter, acceptPhotos('photos', MAX_PARKING_PHOTOS), c.createParking);
+router.post('/parking', ...host, requireVerifiedEmail, strictActionLimiter, acceptPhotos('photos', MAX_PARKING_PHOTOS), c.createParking);
 router.patch('/parking/:id', ...host, acceptPhotos('photos', MAX_PARKING_PHOTOS), c.updateParking);
 router.delete('/parking/:id', ...host, c.archiveParking);
 
@@ -96,9 +96,9 @@ router.patch('/bookings/:id', ...host, c.respondToBooking);
 
 // Direct inquiry chat (text for everyone, photos for hosts; no calls)
 router.get('/chats', ...inbox, c.listChats);
-router.post('/chats', ...member, c.startChat);
+router.post('/chats', ...member, requireVerifiedEmail, c.startChat);
 router.get('/chats/:id/messages', ...inbox, c.getMessages);
-router.post('/chats/:id/messages', ...inbox, acceptPhoto('image'), c.sendMessage);
+router.post('/chats/:id/messages', ...inbox, requireVerifiedEmail, acceptPhoto('image'), c.sendMessage);
 router.post('/chats/:id/read', ...inbox, c.markRead);
 
 // Location suggestions for the listing composers (Philippine cities and municipalities)

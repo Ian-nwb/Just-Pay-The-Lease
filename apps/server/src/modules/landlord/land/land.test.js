@@ -562,6 +562,51 @@ describe('Public listings and inquiries', () => {
     await owner.delete(`/parcels/${parcel.id}`);
     expect((await owner.get('/')).body.data.inquiries[0].parcelLabel).toBe('Parcel A');
   });
+
+  it('supports land for sale, rent-or-sale filtering, buy inquiries, and marking parcels sold', async () => {
+    const { parcel } = await setup();
+    const published = await owner.put(`/parcels/${parcel.id}/listing`, {
+      published: true,
+      listingType: 'sale',
+      headline: 'Prime Commercial Lot for Sale',
+      salePrice: 12000000,
+      salePriceBasis: 'total',
+      negotiable: true,
+      titleStatus: 'clean_title',
+    });
+    expect(published.status).toBe(200);
+    expect(published.body.data).toMatchObject({ listingType: 'sale', salePrice: 12000000, salePriceBasis: 'total', titleStatus: 'clean_title' });
+
+    expect((await request(app).get('/api/listings?type=sale')).body.data.total).toBe(1);
+    expect((await request(app).get('/api/listings?type=rent')).body.data.total).toBe(0);
+
+    // Individual buyer can inquire without a companyName; lease inquiry on a sale-only lot is rejected.
+    expect((await request(app).post(`/api/listings/${parcel.id}/inquiries`).send({ intent: 'rent', companyName: 'Co', contactName: 'Ana', email: 'ana@example.com' })).status).toBe(400);
+    const buyInq = await request(app).post(`/api/listings/${parcel.id}/inquiries`).send({ intent: 'buy', contactName: 'Marco Reyes', email: 'marco@example.com', message: 'Cash buyer' });
+    expect(buyInq.status).toBe(201);
+
+    const portfolio = (await owner.get('/')).body.data;
+    expect(portfolio.inquiries[0]).toMatchObject({ intent: 'buy', companyName: 'Marco Reyes', stage: 'new' });
+    const inqId = portfolio.inquiries[0].id;
+
+    // Record a purchase offer on the buy inquiry.
+    const offerRes = await owner.put(`/inquiries/${inqId}`, { stage: 'offer', offer: { salePrice: 11500000, paymentTerms: 'Cash' } });
+    expect(offerRes.status).toBe(200);
+    expect(offerRes.body.data.offer).toMatchObject({ salePrice: 11500000, paymentTerms: 'Cash' });
+
+    // Marking the parcel sold unpublishes it, closes the winning inquiry, and blocks re-publishing.
+    const soldRes = await owner.post(`/parcels/${parcel.id}/sold`, { buyerName: 'Marco Reyes', soldPrice: 11500000, inquiryId: inqId });
+    expect(soldRes.status).toBe(200);
+    expect(soldRes.body.data).toMatchObject({ buyerName: 'Marco Reyes', soldPrice: 11500000 });
+    expect((await request(app).get('/api/listings?type=sale')).body.data.total).toBe(0);
+    expect((await owner.put(`/parcels/${parcel.id}/listing`, { published: true, listingType: 'sale', headline: 'Again' })).status).toBe(409);
+
+    // Unmarking sold makes it available again.
+    expect((await owner.delete(`/parcels/${parcel.id}/sold`)).status).toBe(200);
+    expect((await owner.put(`/parcels/${parcel.id}/listing`, { published: true, listingType: 'rent_or_sale', headline: 'Rent or Buy Lot', askingRate: 120, salePrice: 12000000 })).status).toBe(200);
+    expect((await request(app).get('/api/listings?type=sale')).body.data.total).toBe(1);
+    expect((await request(app).get('/api/listings?type=rent')).body.data.total).toBe(1);
+  });
 });
 
 describe('Permits, reminders and demo data', () => {

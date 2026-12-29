@@ -6,6 +6,10 @@ const ref = (model) => ({ type: Schema.Types.ObjectId, ref: model, required: tru
 /* Land is kept apart from Property/Unit/Lease, which describe homes let to one resident. */
 
 export const ZONING_TYPES = ['commercial', 'industrial', 'agricultural', 'residential', 'mixed_use', 'institutional', 'other'];
+export const LISTING_TYPES = ['rent', 'sale', 'rent_or_sale'];
+export const SALE_PRICE_BASES = ['total', 'per_sqm'];
+export const TITLE_STATUSES = ['clean_title', 'tax_declaration', 'mortgaged', 'other'];
+export const INQUIRY_INTENTS = ['rent', 'buy'];
 export const PAYMENT_METHODS = ['bank_transfer', 'check', 'cash', 'e_wallet', 'other'];
 export const PERMIT_TYPES = ['business_permit', 'fire_safety', 'locational_clearance', 'building_permit', 'occupancy_permit', 'ecc', 'insurance', 'other'];
 export const INQUIRY_STAGES = ['new', 'contacted', 'visit', 'offer', 'won', 'lost'];
@@ -38,7 +42,7 @@ const landSiteSchema = new Schema({
 }, { timestamps: true });
 landSiteSchema.index({ owner: 1, status: 1 });
 
-/** The leasable part of a site. `leaseVersion` stops two leases being booked at once. */
+/** The leasable or sellable part of a site. `leaseVersion` stops two leases being booked at once. */
 const landParcelSchema = new Schema({
   owner: ref('User'),
   site: ref('LandSite'),
@@ -47,14 +51,22 @@ const landParcelSchema = new Schema({
   notes: { type: String, default: '' },
   status: { type: String, enum: ['active', 'archived'], default: 'active' },
   leaseVersion: { type: Number, default: 0 },
-  // The public advert. Booking a lease unpublishes it.
+  soldAt: { type: Date, default: null },
+  soldPrice: { type: Number, default: null },
+  buyerName: { type: String, default: '' },
+  // The public advert. Booking a lease or marking sold unpublishes it.
   listing: {
     published: { type: Boolean, default: false },
     blockedReason: { type: String, default: '' }, // set when a superadmin takes the listing down
     publishedAt: { type: Date, default: null },
+    listingType: { type: String, enum: LISTING_TYPES, default: 'rent' },
     headline: { type: String, default: '' },
     description: { type: String, default: '' },
     askingRate: { type: Number, default: null }, // per sqm a month; null means "ask"
+    salePrice: { type: Number, default: null }, // total PHP or per sqm depending on salePriceBasis; null means "ask"
+    salePriceBasis: { type: String, enum: SALE_PRICE_BASES, default: 'total' },
+    negotiable: { type: Boolean, default: true },
+    titleStatus: { type: String, enum: TITLE_STATUSES, default: 'clean_title' },
     showAddress: { type: Boolean, default: true },
     photos: [{ url: { type: String, required: true }, publicId: { type: String, required: true } }],
   },
@@ -185,13 +197,14 @@ landPaymentProofSchema.index({ bill: 1 }, { unique: true, partialFilterExpressio
 landPaymentProofSchema.index({ owner: 1, status: 1 });
 landPaymentProofSchema.index({ business: 1 });
 
-/** A company interested in a parcel, from first contact to a signed lease. */
+/** A company or buyer interested in a parcel, from first contact to a signed lease or sale. */
 const landInquirySchema = new Schema({
   owner: ref('User'),
   parcel: ref('LandParcel'),
   business: { type: Schema.Types.ObjectId, ref: 'BusinessTenant', default: null },
   lease: { type: Schema.Types.ObjectId, ref: 'LandLease', default: null },
   source: { type: String, enum: ['listing', 'manual'], required: true },
+  intent: { type: String, enum: INQUIRY_INTENTS, default: 'rent' },
   companyName: { type: String, required: true },
   contactName: { type: String, required: true },
   email: { type: String, default: '' },
@@ -201,7 +214,7 @@ const landInquirySchema = new Schema({
   stage: { type: String, enum: INQUIRY_STAGES, default: 'new' },
   visitOn: { type: Date, default: null },
   offer: {
-    type: new Schema({ rentBasis: String, rentRate: Number, termMonths: Number, startDate: Date, escalationPercent: Number, rentFreeMonths: Number, depositAmount: Number }, { _id: false }),
+    type: new Schema({ rentBasis: String, rentRate: Number, termMonths: Number, startDate: Date, escalationPercent: Number, rentFreeMonths: Number, depositAmount: Number, salePrice: Number, paymentTerms: String }, { _id: false }),
     default: null,
   },
   lostReason: { type: String, default: '' },

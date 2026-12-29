@@ -4,7 +4,7 @@ import User, { COMBINABLE_ROLES, rolesOf } from '../../shared/models/user.model.
 import Property from '../../shared/models/property.model.js';
 import { recordLoginSession } from '../../shared/services/sessionMonitor.service.js';
 import { getMaintenanceState } from '../../shared/services/systemState.service.js';
-import { sendPasswordResetEmail } from '../../shared/services/email.service.js';
+import { sendPasswordResetEmail, sendEmailVerificationEmail } from '../../shared/services/email.service.js';
 import { siteUrl } from '../../shared/utils/mailer.js';
 import { isRetiredSharedPassword } from '../../shared/utils/temporaryPassword.js';
 import { uploadAvatarToCloudinary } from '../../shared/config/cloudinary.js';
@@ -93,6 +93,7 @@ function sanitizeUser(user, activeRole = user.role) {
     middleName: user.middleName,
     lastName: user.lastName,
     email: user.email,
+    emailVerified: user.emailVerified !== false,
     phone: user.phone || '',
     company: user.company || '',
     officePhone: user.officePhone || '',
@@ -174,6 +175,24 @@ function normalizeUserPreferences(role, current = {}, incoming = {}) {
   return next;
 }
 
+const VERIFICATION_RESEND_COOLDOWN_MS = 60 * 1000;
+
+async function issueAndSendEmailVerification(user) {
+  const { rawToken, code } = user.createEmailVerification();
+  await user.save({ validateBeforeSave: false });
+  const verifyUrl = `${siteUrl()}/verify-email?token=${encodeURIComponent(rawToken)}`;
+  try {
+    await sendEmailVerificationEmail({
+      to: user.email,
+      firstName: user.firstName,
+      verifyUrl,
+      code,
+    });
+  } catch (err) {
+    console.warn(`⚠️ [EmailVerification] Could not send verification email to ${user.email}:`, err.message);
+  }
+}
+
 async function signupLandlord({ firstName, middleName, lastName, email, phone, password, timezone = 'Asia/Manila' }) {
   const state = await getMaintenanceState();
   if (state.enabled) {
@@ -200,6 +219,7 @@ async function signupLandlord({ firstName, middleName, lastName, email, phone, p
     middleName: middleName?.trim() || '',
     lastName: lastName.trim(),
     email: normalizedEmail,
+    emailVerified: false,
     phone: phone?.trim() || '',
     timezone,
     password: password,
@@ -207,6 +227,7 @@ async function signupLandlord({ firstName, middleName, lastName, email, phone, p
     selfRegistered: true,
   });
 
+  await issueAndSendEmailVerification(user);
   return sanitizeUser(user);
 }
 
@@ -231,6 +252,7 @@ async function signupTenant({ firstName, middleName, lastName, email, phone, pas
     middleName: middleName?.trim() || '',
     lastName: lastName.trim(),
     email: normalizedEmail,
+    emailVerified: false,
     phone: phone?.trim() || '',
     password,
     role: 'tenant',
@@ -239,6 +261,7 @@ async function signupTenant({ firstName, middleName, lastName, email, phone, pas
     selfRegistered: true,
   });
 
+  await issueAndSendEmailVerification(user);
   return sanitizeUser(user);
 }
 
@@ -632,4 +655,79 @@ async function removeAvatarService(userId, activeRole) {
   };
 }
 
-export { signupLandlord, signupTenant, switchRole, startHosting, stopHosting, login, loginSuperadmin, completeTwoFactorLogin, resendTwoFactorCode, getUserById, changePasswordService, forgotPassword, resetPassword, updateProfileService, updateAvatarService, removeAvatarService, AuthError };
+/**
+ * Confirm an account's email using either the 24-hour link token or the 6-digit code.
+ */
+async function verifyEmail({ token, code, email, userId, activeRole } = {}) {
+  const cleanToken = typeof token === 'string' ? token.trim() : '';
+  const cleanCode = typeof code === 'string' ? code.replace(/\s+/g, '') : '';
+
+  if (!cleanToken && !cleanCode) {
+    throw new AuthError('Provide a verification link token or 6-digit code.', 400);
+  }
+
+  let user = null;
+  const selectFields = '+emailVerificationToken +emailVerificationCode +emailVerificationExpires';
+
+  if (cleanToken) {
+    const hashed = crypto.createHash('sha256').update(cleanToken).digest('hex');
+    user = await User.findOne({
+      emailVerificationToken: hashed,
+      emailVerificationExpires: { $gt: new Date() },
+    }).select(selectFields);
+  } else {
+    if (!/^\d{6}$/.test(cleanCode)) {
+      throw new AuthError('Enter the 6-digit verification code from your email.', 400);
+    }
+    const hashedCode = crypto.createHash('sha256').update(cleanCode).digest('hex');
+    const lookup = userId
+      ? { _id: userId }
+      : (email?.trim() ? { email: email.trim().toLowerCase() } : null);
+    if (!lookup) {
+      throw new AuthError('Sign in or provide your email address along with the 6-digit code.', 400);
+    }
+    user = await User.findOne({
+      ...lookup,
+      emailVerificationCode: hashedCode,
+      emailVerificationExpires: { $gt: new Date() },
+    }).select(selectFields);
+  }
+
+  if (!user) {
+    throw new AuthError('Verification link or code is invalid or has expired.', 400);
+  }
+
+  user.emailVerified = true;
+  user.emailVerifiedAt = new Date();
+  user.emailVerificationToken = undefined;
+  user.emailVerificationCode = undefined;
+  user.emailVerificationExpires = undefined;
+  await user.save({ validateBeforeSave: false });
+
+  return {
+    message: 'Your email address has been verified.',
+    user: sanitizeUser(user, activeRole),
+  };
+}
+
+/**
+ * Resend the verification email for the signed-in account, with a 60-second cooldown.
+ */
+async function resendVerificationEmail(userId) {
+  const user = await User.findById(userId).select('+emailVerificationSentAt');
+  if (!user) {
+    throw new AuthError('User not found', 404);
+  }
+  if (user.emailVerified !== false) {
+    return { message: 'Your email address is already verified.' };
+  }
+  if (user.emailVerificationSentAt && Date.now() - user.emailVerificationSentAt.getTime() < VERIFICATION_RESEND_COOLDOWN_MS) {
+    const waitSec = Math.ceil((VERIFICATION_RESEND_COOLDOWN_MS - (Date.now() - user.emailVerificationSentAt.getTime())) / 1000);
+    throw new AuthError(`Please wait ${waitSec} seconds before requesting another verification email.`, 429);
+  }
+
+  await issueAndSendEmailVerification(user);
+  return { message: `Verification email sent to ${user.email}.` };
+}
+
+export { signupLandlord, signupTenant, switchRole, startHosting, stopHosting, login, loginSuperadmin, completeTwoFactorLogin, resendTwoFactorCode, getUserById, changePasswordService, forgotPassword, resetPassword, verifyEmail, resendVerificationEmail, updateProfileService, updateAvatarService, removeAvatarService, AuthError };

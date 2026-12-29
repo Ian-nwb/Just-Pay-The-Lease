@@ -194,3 +194,65 @@ describe('Mobile logins', () => {
     expect((await me(again.body.token)).status).toBe(200);
   });
 });
+
+describe('Email verification', () => {
+  const prevSetting = process.env.EMAIL_VERIFICATION;
+
+  afterEach(() => {
+    if (prevSetting === undefined) delete process.env.EMAIL_VERIFICATION;
+    else process.env.EMAIL_VERIFICATION = prevSetting;
+  });
+
+  it('marks new self-signups unverified, gates Market actions when required, and verifies via 6-digit code', async () => {
+    process.env.EMAIL_VERIFICATION = 'required';
+    const email = 'verify.me@example.com';
+    const password = 'Password123!';
+
+    const signup = await request(app).post('/api/auth/signup/tenant').send({ firstName: 'New', lastName: 'Renter', email, password });
+    expect(signup.status).toBe(201);
+    expect(signup.body.user.emailVerified).toBe(false);
+
+    const loggedIn = await request(app).post('/api/auth/login').send({ email, password });
+    expect(loggedIn.status).toBe(200);
+    expect(loggedIn.body.user.emailVerified).toBe(false);
+    const token = loggedIn.body.token;
+
+    // Unverified account is blocked from starting a Market chat when EMAIL_VERIFICATION=required.
+    const blocked = await request(app).post('/api/market/chats').set('Authorization', `Bearer ${token}`).send({ hostId: '000000000000000000000001' });
+    expect(blocked.status).toBe(403);
+    expect(blocked.body.code).toBe('EMAIL_NOT_VERIFIED');
+
+    // Immediate resend hits the 60-second cooldown.
+    const tooSoon = await request(app).post('/api/auth/resend-verification').set('Authorization', `Bearer ${token}`);
+    expect(tooSoon.status).toBe(429);
+
+    // Issue a fresh known token/code via the model method and verify by code.
+    const doc = await User.findOne({ email });
+    const { code } = doc.createEmailVerification();
+    await doc.save({ validateBeforeSave: false });
+
+    const verified = await request(app).post('/api/auth/verify-email').set('Authorization', `Bearer ${token}`).send({ code });
+    expect(verified.status).toBe(200);
+    expect(verified.body.user.emailVerified).toBe(true);
+
+    const meRes = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${token}`);
+    expect(meRes.status).toBe(200);
+    expect(meRes.body.user.emailVerified).toBe(true);
+  });
+
+  it('verifies via link token and keeps existing accounts verified by default', async () => {
+    const existing = await User.create({ firstName: 'Old', lastName: 'User', email: 'existing.verified@example.com', password: 'Password123!', role: 'landlord', status: 'active' });
+    expect(existing.emailVerified).toBe(true);
+
+    const fresh = await User.create({ firstName: 'Link', lastName: 'User', email: 'link.verify@example.com', password: 'Password123!', role: 'landlord', status: 'active', emailVerified: false });
+    const { rawToken } = fresh.createEmailVerification();
+    await fresh.save({ validateBeforeSave: false });
+
+    const bad = await request(app).post('/api/auth/verify-email').send({ token: 'wrong-token' });
+    expect(bad.status).toBe(400);
+
+    const ok = await request(app).post('/api/auth/verify-email').send({ token: rawToken });
+    expect(ok.status).toBe(200);
+    expect(ok.body.user.emailVerified).toBe(true);
+  });
+});

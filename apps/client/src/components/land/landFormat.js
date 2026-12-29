@@ -53,7 +53,27 @@ export const INQUIRY_STAGE = {
   contacted: ['Contacted', 'badge-neutral'],
   visit: ['Site visit', 'badge-warning'],
   offer: ['Offer', 'badge-warning'],
-  won: ['Leased', 'badge-success'],
+  won: ['Won', 'badge-success'],
   lost: ['Lost', 'badge-neutral'],
+};
+export const LISTING_TYPES = {
+  rent: ['For rent', 'badge-info'],
+  sale: ['For sale', 'badge-success'],
+  rent_or_sale: ['Rent or sale', 'badge-warning'],
+};
+export const TITLE_STATUSES = {
+  clean_title: 'Clean title (TCT / OCT)',
+  tax_declaration: 'Tax declaration',
+  mortgaged: 'Mortgaged / encumbered',
+  other: 'Other / ask owner',
+};
+export const INQUIRY_INTENTS = {
+  rent: ['Lease', 'badge-info'],
+  buy: ['Buy', 'badge-success'],
+};
+export const saleTotal = (listing) => {
+  if (!listing?.salePrice) return null;
+  const total = listing.salePriceBasis === 'per_sqm' ? Math.round(listing.salePrice * listing.areaSqm) : listing.salePrice;
+  return peso(total);
 };
 export const DOCUMENTS = { contract: 'Lease contract', notarized_contract: 'Notarized contract', title: 'Land title', tax_declaration: 'Tax declaration', permit: 'Permit', plan: 'Lot or site plan', other: 'Other' };
