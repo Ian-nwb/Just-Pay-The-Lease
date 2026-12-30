@@ -490,6 +490,8 @@ export const landApi = {
 
 export const landlordApi = {
   getDashboard: () => api.get('/landlord/dash'),
+  askAssistant: (question) => api.post('/landlord/assistant/ask', { question }),
+  getAssistantSuggestions: () => api.get('/landlord/assistant/suggestions'),
   
   /** Singular consolidated endpoint – 1 HTTP call for all dashboard data */
   getDashInit: () => {

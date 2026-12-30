@@ -42,6 +42,7 @@ import vehicleRoutes from './src/modules/tenant/vehicle/vehicle.routes.js';
 import workspaceMessageRoutes from './src/modules/workspace/messages.routes.js';
 import marketRoutes from './src/modules/market/market.routes.js';
 import landlordExpenseRoutes from './src/modules/landlord/expenses/expenses.routes.js';
+import landlordAssistantRoutes from './src/modules/landlord/assistant/assistant.routes.js';
 import landlordInventoryRoutes from './src/modules/landlord/inventory/inventory.routes.js';
 import tenantInventoryRoutes from './src/modules/tenant/inventory/inventory.routes.js';
 import { landlordEvictionsRouter, tenantEvictionsRouter } from './src/modules/landlord/evictions/evictions.routes.js';
@@ -138,6 +139,7 @@ app.use('/api/landlord/rentroll', landlordRentRollRoutes);
 app.use('/api/landlord/payment-options', landlordPaymentOptionsRoutes);
 app.use('/api/landlord/inventory', landlordInventoryRoutes);
 app.use('/api/landlord/expenses', landlordExpenseRoutes);
+app.use('/api/landlord/assistant', landlordAssistantRoutes);
 
 // Tenant routes
 app.use('/api/tenant/dash', tenantDashRoutes);

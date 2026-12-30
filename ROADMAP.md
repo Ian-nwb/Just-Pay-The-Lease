@@ -174,15 +174,15 @@ Tools answer "how much / how many". Some questions are answered by writing inste
 
 For live database questions ("How many tenants do I have?", "How much will I gain this month?", "Who hasn't paid yet?", "Which units are vacant?", "Open tickets?"), skip Ollama, LLMs, and vector embeddings completely.
 
-- [ ] **Intent + filter parser in the main API:** match plain-English (and Taglish) questions plus month/property filters to read-only MongoDB aggregations scoped strictly to the signed-in landlord (`req.user.id`).
-- [ ] **Live DB intents:**
+- [x] **Intent + filter parser in the main API:** match plain-English (and Taglish) questions plus month/property filters to read-only MongoDB aggregations scoped strictly to the signed-in landlord (`req.user.id`).
+- [x] **Live DB intents:**
   - Active tenant count & breakdown by property
   - Monthly expected gain / collected rent vs. remaining due vs. expenses
   - Unpaid and overdue tenants with balances
   - Vacant units & occupancy rate
   - Open maintenance tickets, upcoming Quick Stay guests, utility bills, and expiring leases
-- [ ] **Structured response cards:** return exact live numbers and direct links to the relevant dashboard page (Rent Roll, Tenants, Tickets, Stays). If a question doesn't match a known intent, show clickable suggested questions instead of guessing.
-- [ ] **Zero extra infra:** runs inside `apps/server`, uses no extra RAM or external service, works identically in local dev and production, instant responses, and zero hallucinations. Can later feed into Option A if an LLM is ever added.
+- [x] **Structured response cards:** return exact live numbers and direct links to the relevant dashboard page (Rent Roll, Tenants, Tickets, Stays). If a question doesn't match a known intent, show clickable suggested questions instead of guessing.
+- [x] **Zero extra infra:** runs inside `apps/server`, uses no extra RAM or external service, works identically in local dev and production, instant responses, and zero hallucinations. Can later feed into Option A if an LLM is ever added.
 
 # Part two: business (non-code)
 

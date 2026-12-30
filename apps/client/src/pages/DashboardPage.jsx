@@ -39,6 +39,7 @@ import { AddPropertyOrUnitModal } from '../components/dashboard/AddPropertyOrUni
 import { MobileNavBar } from '../components/common/MobileNavBar';
 import { MobileNavDrawer } from '../components/common/MobileNavDrawer';
 import { ConfirmationModal } from '../components/common/ConfirmationModal';
+import { LandlordAskWidget } from '../components/dashboard/LandlordAskWidget';
 import { LayoutDashboard, FileCheck, Settings, CalendarClock, ShieldAlert, LandPlot, Globe } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { subscribeLive } from '../services/liveStream';
@@ -1740,6 +1741,7 @@ export const DashboardPage = ({ currentPath = window.location.pathname, onNaviga
         toggleTheme={toggleTheme}
       />
 
+      <LandlordAskWidget onNavigate={onNavigate} />
       {activeView !== 'messages' && <FloatingWorkspaceMessages />}
 
     </div>
