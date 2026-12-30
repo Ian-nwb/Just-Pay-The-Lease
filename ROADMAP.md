@@ -105,7 +105,7 @@ Today only workspace Messages and home inquiries update live. The landlord dashb
 - [x] **One live connection per signed-in person** that sends a small "this changed" signal: new notification, ticket update, payment, booking or Market message.
 - [x] **Reload only what changed** instead of the whole dashboard, so open forms are never reset.
 - [x] **Slow safety check** every few minutes in case the connection dropped, and reconnect automatically (Render's free plan sleeps).
-- [x] **Valkey (Redis) pub/sub** so events reach people on any server once the API runs on more than one instance. Settings: `VALKEY_URL` on the API. Without it, one instance works as today.
+- [x] **Valkey (Redis) pub/sub** so events reach people on any server once the API runs on more than one instance. Settings: `VALKEY_URL` on the API (e.g. **Aiven for Valkey** free tier, `rediss://...`). Without it, one instance works as today.
 - [x] **Replace the 3-second compliance query** with the same signal.
 - [x] Alerts when the app is closed stay as they are: web push for browsers, Firebase for the phone app (steps in [TODO.md](TODO.md)).
 
