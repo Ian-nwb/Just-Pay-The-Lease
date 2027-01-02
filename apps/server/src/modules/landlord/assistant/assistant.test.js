@@ -94,6 +94,60 @@ describe('Landlord Assistant (No-LLM MongoDB Query Router)', () => {
     expect(tickets.body.data.metrics[0].value).toBe('1');
   });
 
+  it('lists actual tenant names when asked to list tenants', async () => {
+    const res = await request(app).post('/api/landlord/assistant/ask').set('Authorization', `Bearer ${tokenA}`).send({ question: 'list all tenant names' }).expect(200);
+    expect(res.body.data.intent).toBe('tenants');
+    const labels = res.body.data.items.map((i) => i.label);
+    expect(labels).toEqual(expect.arrayContaining(['Carlo Reyes', 'Dana Lim']));
+    expect(labels).not.toContain('Eli Go');
+  });
+
+  it('answers who paid rent, expenses, properties, and all/occupied units', async () => {
+    const paid = await request(app).post('/api/landlord/assistant/ask').set('Authorization', `Bearer ${tokenA}`).send({ question: 'Who paid rent this month?' }).expect(200);
+    expect(paid.body.data.intent).toBe('paid_rent');
+    expect(paid.body.data.metrics[0].value).toBe('₱17,000');
+    expect(paid.body.data.items.map((i) => i.label).join(' ')).toContain('Carlo Reyes');
+
+    const expenses = await request(app).post('/api/landlord/assistant/ask').set('Authorization', `Bearer ${tokenA}`).send({ question: 'List my expenses this month' }).expect(200);
+    expect(expenses.body.data.intent).toBe('expenses');
+    expect(expenses.body.data.metrics[0].value).toBe('₱3,000');
+    expect(expenses.body.data.items[0].label).toBe('Plumbing repair');
+
+    const props = await request(app).post('/api/landlord/assistant/ask').set('Authorization', `Bearer ${tokenA}`).send({ question: 'List all properties' }).expect(200);
+    expect(props.body.data.intent).toBe('properties');
+    expect(props.body.data.items[0]).toEqual({ label: 'Bayview Suites', value: '2/3 occupied' });
+
+    const allUnits = await request(app).post('/api/landlord/assistant/ask').set('Authorization', `Bearer ${tokenA}`).send({ question: 'List all units' }).expect(200);
+    expect(allUnits.body.data.intent).toBe('vacant_units');
+    expect(allUnits.body.data.items).toHaveLength(3);
+
+    const occupiedUnits = await request(app).post('/api/landlord/assistant/ask').set('Authorization', `Bearer ${tokenA}`).send({ question: 'Show occupied units' }).expect(200);
+    expect(occupiedUnits.body.data.intent).toBe('vacant_units');
+    expect(occupiedUnits.body.data.items).toHaveLength(2);
+    expect(occupiedUnits.body.data.items.map((i) => i.value).join(' ')).toContain('Carlo Reyes');
+  });
+
+  it('handles "who is living in ..." for a specific unit, vacant unit, partial property name, and tenant lookup', async () => {
+    const unitOccupied = await request(app).post('/api/landlord/assistant/ask').set('Authorization', `Bearer ${tokenA}`).send({ question: 'who is living in unit 101?' }).expect(200);
+    expect(unitOccupied.body.data.intent).toBe('unit_lookup');
+    expect(unitOccupied.body.data.answer).toContain('Carlo Reyes');
+    expect(unitOccupied.body.data.answer).toContain('Unit 101');
+
+    const unitShort = await request(app).post('/api/landlord/assistant/ask').set('Authorization', `Bearer ${tokenA}`).send({ question: 'sino nakatira sa 103?' }).expect(200);
+    expect(unitShort.body.data.intent).toBe('unit_lookup');
+    expect(unitShort.body.data.answer).toContain('vacant');
+
+    const partialProp = await request(app).post('/api/landlord/assistant/ask').set('Authorization', `Bearer ${tokenA}`).send({ question: 'who is living in bayview?' }).expect(200);
+    expect(partialProp.body.data.intent).toBe('tenants');
+    expect(partialProp.body.data.items.map((i) => i.label)).toEqual(expect.arrayContaining(['Carlo Reyes', 'Dana Lim']));
+
+    const tenantLookup = await request(app).post('/api/landlord/assistant/ask').set('Authorization', `Bearer ${tokenA}`).send({ question: 'did Dana pay?' }).expect(200);
+    expect(tenantLookup.body.data.intent).toBe('tenant_lookup');
+    expect(tenantLookup.body.data.title).toBe('Dana Lim');
+    expect(tenantLookup.body.data.answer).toContain('Unit 102');
+    expect(tenantLookup.body.data.answer).toContain('₱10,000');
+  });
+
   it('returns helpful suggestions for unrecognized questions instead of guessing', async () => {
     const res = await request(app).post('/api/landlord/assistant/ask').set('Authorization', `Bearer ${tokenA}`).send({ question: 'What is the weather on Mars?' }).expect(200);
     expect(res.body.data.matched).toBe(false);

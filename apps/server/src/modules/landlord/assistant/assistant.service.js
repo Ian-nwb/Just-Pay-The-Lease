@@ -11,6 +11,7 @@ import { propertyToday } from '../../../shared/utils/propertyDatePolicy.js';
 
 export const SUGGESTED_QUESTIONS = [
   'How many tenants do I have?',
+  'List all tenant names',
   'How much will I gain this month?',
   'Who hasn’t paid rent yet?',
   'Which units are vacant?',
@@ -21,6 +22,12 @@ export const SUGGESTED_QUESTIONS = [
 ];
 
 const peso = (n) => `₱${Math.round(Number(n || 0)).toLocaleString('en-PH')}`;
+const wantsList = (q) => /\b(list|names?|who|sino|show|display|everyone|all|directory)\b/i.test(q);
+const wantsAll = (q) => /\b(all|every|lahat|complete|full)\b/i.test(q);
+const itemLimit = (q, fallback = 10) => (wantsAll(q) ? 50 : fallback);
+const fullName = (user, fallback = 'Tenant') => (
+  user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email || fallback : fallback
+);
 
 const MONTHS = [
   ['january', 'jan', 'enero'],
@@ -77,11 +84,94 @@ function formatMonthWindow(year, month) {
   };
 }
 
-/** Match a specific property name mentioned in the question, if any. */
+const GENERIC_PROP_WORDS = new Set([
+  'suites', 'suite', 'tower', 'towers', 'residences', 'residence', 'heights',
+  'condo', 'condominium', 'apartments', 'apartment', 'building', 'bldg',
+  'plaza', 'manor', 'court', 'place', 'homes', 'home', 'village', 'park',
+  'gardens', 'garden', 'terrace', 'view', 'point', 'center', 'centre', 'the',
+]);
+
+const TENANT_NAME_STOPWORDS = new Set([
+  'will', 'may', 'bill', 'bills', 'rent', 'unit', 'units', 'paid', 'pay',
+  'due', 'all', 'who', 'how', 'much', 'list', 'open', 'land', 'stay', 'stays',
+  'this', 'that', 'for', 'from', 'with', 'the', 'and', 'are', 'has', 'have',
+  'not', 'yet', 'last', 'next', 'month', 'year', 'living', 'live', 'lives',
+  'tenant', 'tenants', 'vacant', 'occupied', 'ticket', 'tickets', 'lease',
+  'leases', 'water', 'electric', 'gas', 'internet', 'gain', 'earn', 'income',
+  'profit', 'expense', 'expenses', 'summary', 'report', 'status', 'property',
+  'properties', 'overdue', 'unpaid', 'pending', 'active', 'soon', 'show',
+  'tell', 'about', 'what', 'which', 'where', 'when', 'sino', 'ilan', 'magkano',
+  'nakatira', 'nasa', 'bayad', 'gastos', 'kita', 'bakante',
+]);
+
+function escapeRegex(s) {
+  return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Match a specific property name mentioned in the question (full name first, then distinctive core name). */
 function matchProperty(q, properties) {
   const lower = q.toLowerCase();
   const sorted = [...properties].sort((a, b) => (b.name?.length || 0) - (a.name?.length || 0));
-  return sorted.find((p) => p.name && lower.includes(p.name.toLowerCase())) || null;
+
+  // 1. Exact full property name substring
+  const exact = sorted.find((p) => p.name && lower.includes(p.name.toLowerCase()));
+  if (exact) return exact;
+
+  // 2. Distinctive core name (e.g. "bayview" for "Bayview Suites", "alta vista" for "Alta Vista Tower")
+  for (const p of sorted) {
+    if (!p.name) continue;
+    const words = p.name.toLowerCase().split(/\s+/).filter((w) => w.length >= 3 && !GENERIC_PROP_WORDS.has(w));
+    if (!words.length) continue;
+    const core = words.join(' ');
+    if (core.length >= 3 && new RegExp(`\\b${escapeRegex(core)}\\b`, 'i').test(lower)) {
+      return p;
+    }
+  }
+  return null;
+}
+
+/** Match a specific unit mentioned in the question (e.g. "Unit 101", "room 101", "in 101"). */
+function matchUnit(q, units) {
+  const lower = q.toLowerCase();
+  const sorted = [...units].sort((a, b) => (b.label?.length || 0) - (a.label?.length || 0));
+
+  for (const u of sorted) {
+    if (!u.label) continue;
+    const label = u.label.trim().toLowerCase();
+    if (new RegExp(`\\b${escapeRegex(label)}\\b`, 'i').test(lower)) return u;
+
+    const code = label.replace(/^(unit|room|rm|apt|apartment|suite|lot|#)\s*/i, '').trim();
+    if (code && code !== label && new RegExp(`\\b(?:unit|room|rm|apt|suite|in|sa|for|of|#)\\s*${escapeRegex(code)}\\b`, 'i').test(lower)) {
+      return u;
+    }
+  }
+  return null;
+}
+
+/** Match a specific tenant mentioned by full name or distinctive first/last name. */
+function matchTenantUnit(q, units) {
+  const lower = q.toLowerCase();
+  const occupied = units.filter((u) => u.tenant);
+
+  // 1. Full name match first
+  for (const u of occupied) {
+    const name = fullName(u.tenant, '').toLowerCase();
+    if (name.length >= 4 && new RegExp(`\\b${escapeRegex(name)}\\b`, 'i').test(lower)) {
+      return u;
+    }
+  }
+
+  // 2. Distinctive first or last name (>= 3 chars, not a common/domain word)
+  const matches = [];
+  for (const u of occupied) {
+    const parts = [u.tenant.firstName, u.tenant.lastName]
+      .map((s) => String(s || '').trim().toLowerCase())
+      .filter((s) => s.length >= 3 && !TENANT_NAME_STOPWORDS.has(s));
+    if (parts.some((p) => new RegExp(`\\b${escapeRegex(p)}\\b`, 'i').test(lower))) {
+      matches.push(u);
+    }
+  }
+  return matches.length === 1 ? matches[0] : null;
 }
 
 /** Determine which read-only DB intent best fits the question (English + Taglish). */
@@ -89,24 +179,32 @@ export function detectIntent(question = '') {
   const q = String(question || '').trim().toLowerCase();
   if (!q) return null;
 
-  // Unpaid / overdue rent
+  // Unpaid / overdue rent (must come before paid_rent)
   if (/(unpaid|overdue|haven.?t paid|hasn.?t paid|not paid|di pa bayad|hindi pa.*bayad|utang|balance|past due|late rent|delinquent)/.test(q)) {
     return 'unpaid_rent';
+  }
+  // Paid rent / recent payments
+  if (/(who paid|paid rent|paid tenant|sino.*bayad|nakabayad|already paid|recent payment|list.*payment|\bpayments?\b)/.test(q)) {
+    return 'paid_rent';
+  }
+  // Expenses (when asking specifically about expenses, not net income/gain)
+  if (/(expense|gastos|spent|spending)/.test(q) && !/(gain|earn|income|profit|revenue|kita|kikitain|net|rent)/.test(q)) {
+    return 'expenses';
   }
   // Monthly income / gain / profit / earnings / expenses
   if (/(gain|earn|income|profit|revenue|kita|kikitain|collect|magkano|how much.*(make|get|expect|rent|month)|expense|gastos)/.test(q)) {
     return 'monthly_income';
   }
-  // Tenant count / residents
-  if (/(how many|ilan|count|list|total).*(tenant|resident|renter|occupant|nakatira)|(tenant|resident)s?\b/.test(q)) {
+  // Tenant count / list / residents / "who is living in ..."
+  if (/(how many|ilan|count|list|total|who|sino|names?|show).*(tenant|resident|renter|occupant|nakatira)|(tenant|resident|renter|occupant)s?\b|who('?s|\s+is|\s+are)?\s+(living|staying|renting|occupying|in|at)\b|who\s+(lives|rents|stays|occupies)\b|sino\s*(ang\s*)?(nakatira|nasa|umookupa)|may\s+nakatira\s+ba/.test(q)) {
     return 'tenants';
   }
-  // Vacant units / occupancy
-  if (/(vacant|available|empty|bakante|unoccupied|occupancy|how many units|ilan.*unit|units)/.test(q)) {
+  // Vacant / occupied / all units
+  if (/(vacant|available|empty|bakante|unoccupied|occupancy|occupied|how many units|ilan.*unit|\bunits?\b|\brooms?\b)/.test(q)) {
     return 'vacant_units';
   }
   // Maintenance tickets
-  if (/(ticket|repair|maintenance|issue|broken|sira|fix|technician)/.test(q)) {
+  if (/(ticket|repair|maintenance|issue|broken|sira|fix|technician|leak|plumbing)/.test(q)) {
     return 'tickets';
   }
   // Quick Stays / bookings / guests
@@ -117,13 +215,17 @@ export function detectIntent(question = '') {
   if (/(water|electric|kuryente|tubig|internet|utility|utilities|bill)/.test(q)) {
     return 'utility_bills';
   }
-  // Expiring leases
-  if (/(expir|ending|renewal|renew|matatapos|lease)/.test(q)) {
+  // Leases (expiring, expired, or all active)
+  if (/(expir|ending|renewal|renew|matatapos|moving out|move out|lease)/.test(q)) {
     return 'expiring_leases';
   }
   // Land portfolio
   if (/(land|parcel|lot|lupa|for sale|sold)/.test(q)) {
     return 'land_summary';
+  }
+  // Properties list / count
+  if (/\b(propert(y|ies)|buildings?)\b/.test(q)) {
+    return 'properties';
   }
   // Portfolio overview
   if (/(summary|overview|dashboard|status|report|kamusta|kumusta|portfolio)/.test(q)) {
@@ -148,20 +250,6 @@ export async function askLandlordAssistant(landlordId, question) {
     };
   }
 
-  const intent = detectIntent(clean);
-  if (!intent) {
-    return {
-      matched: false,
-      intent: null,
-      title: 'I didn’t recognize that question',
-      answer: 'I can look up live numbers for your tenants, monthly income, unpaid rent, vacant units, maintenance tickets, Quick Stays, utility bills, expiring leases, and land. Try one of these:',
-      metrics: [],
-      items: [],
-      link: null,
-      suggestions: SUGGESTED_QUESTIONS,
-    };
-  }
-
   const today = propertyToday();
   const month = parseTargetMonth(clean, today);
   const properties = await Property.find({ landlord: landlordId, isActive: { $ne: false } }).select('_id name').lean();
@@ -171,17 +259,153 @@ export async function askLandlordAssistant(landlordId, question) {
   const propNames = new Map(properties.map((p) => [String(p._id), p.name]));
   const scopeLabel = matchedProp ? matchedProp.name : `${properties.length} ${properties.length === 1 ? 'property' : 'properties'}`;
 
+  // Check if the question targets a specific unit or tenant directly (e.g. "who is living in unit 101?", "did Carlo pay?")
+  const scopedUnits = propertyIds.length
+    ? await Unit.find({ property: { $in: propertyIds }, isActive: { $ne: false } })
+        .populate('tenant', 'firstName lastName email')
+        .select('label property status monthlyRent parkingFee tenant')
+        .lean()
+    : [];
+  const matchedUnit = matchUnit(clean, scopedUnits);
+  const matchedTenantUnit = matchedUnit ? null : matchTenantUnit(clean, scopedUnits);
+
+  if (matchedUnit && !/(utility|utilities|water|electric|kuryente|tubig|internet|bill)/.test(clean.toLowerCase())) {
+    const propName = propNames.get(String(matchedUnit.property)) || 'Property';
+    const [unpaidBills, activeLease, openTickets] = await Promise.all([
+      Payment.find({ unit: matchedUnit._id, status: { $in: ['pending', 'partially_paid', 'overdue'] } })
+        .select('amount paidAmount status dueDate')
+        .sort({ dueDate: 1 })
+        .lean(),
+      Lease.findOne({ unit: matchedUnit._id, status: { $in: ['active', 'renewal_pending'] } })
+        .select('leaseEnd status')
+        .lean(),
+      Ticket.countDocuments({ unit: matchedUnit._id, status: { $in: ['submitted', 'acknowledged', 'in_progress'] } }),
+    ]);
+    const unpaidBalance = unpaidBills.reduce((s, p) => s + Math.max(0, Number(p.amount || 0) - Number(p.paidAmount || 0)), 0);
+    const tenantName = matchedUnit.tenant ? fullName(matchedUnit.tenant) : null;
+    const isOccupied = matchedUnit.status === 'occupied' && Boolean(tenantName);
+
+    const items = [];
+    if (tenantName) items.push({ label: 'Tenant', value: tenantName });
+    if (matchedUnit.tenant?.email) items.push({ label: 'Email', value: matchedUnit.tenant.email });
+    if (activeLease?.leaseEnd) {
+      items.push({
+        label: 'Lease ends',
+        value: new Date(activeLease.leaseEnd).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }),
+      });
+    }
+    if (openTickets > 0) items.push({ label: 'Open tickets', value: String(openTickets) });
+
+    return {
+      matched: true,
+      intent: 'unit_lookup',
+      title: `${propName} — ${matchedUnit.label}`,
+      answer: isOccupied
+        ? `${tenantName} is living in ${matchedUnit.label} (${propName}). Monthly rent is ${peso(matchedUnit.monthlyRent)}${unpaidBalance > 0 ? `, with ${peso(unpaidBalance)} currently unpaid` : ', and rent is up to date'}.`
+        : `${matchedUnit.label} (${propName}) is currently ${matchedUnit.status || 'vacant'} at ${peso(matchedUnit.monthlyRent)}/mo.`,
+      metrics: [
+        { label: 'Status', value: isOccupied ? 'Occupied' : (matchedUnit.status || 'Vacant') },
+        { label: 'Monthly rent', value: peso(matchedUnit.monthlyRent) },
+        ...(isOccupied ? [{ label: 'Unpaid balance', value: peso(unpaidBalance) }] : []),
+      ],
+      items,
+      link: { label: isOccupied ? 'Open Tenants' : 'Open Properties', path: isOccupied ? '/dashboard-tenants' : '/dashboard-properties' },
+      suggestions: ['List all tenant names', 'Who hasn’t paid rent yet?', 'Which units are vacant?'],
+    };
+  }
+
+  if (matchedTenantUnit) {
+    const tenantName = fullName(matchedTenantUnit.tenant);
+    const propName = propNames.get(String(matchedTenantUnit.property)) || 'Property';
+    const [unpaidBills, paidThisMonth, activeLease, openTickets] = await Promise.all([
+      Payment.find({ tenant: matchedTenantUnit.tenant._id, property: matchedTenantUnit.property, status: { $in: ['pending', 'partially_paid', 'overdue'] } })
+        .select('amount paidAmount status dueDate')
+        .lean(),
+      Payment.find({
+        tenant: matchedTenantUnit.tenant._id,
+        property: matchedTenantUnit.property,
+        dueDate: { $gte: month.start, $lt: month.end },
+        status: { $in: ['paid', 'partially_paid'] },
+      }).select('amount paidAmount status').lean(),
+      Lease.findOne({ tenant: matchedTenantUnit.tenant._id, unit: matchedTenantUnit._id, status: { $in: ['active', 'renewal_pending'] } })
+        .select('leaseEnd')
+        .lean(),
+      Ticket.countDocuments({ unit: matchedTenantUnit._id, status: { $in: ['submitted', 'acknowledged', 'in_progress'] } }),
+    ]);
+    const unpaidBalance = unpaidBills.reduce((s, p) => s + Math.max(0, Number(p.amount || 0) - Number(p.paidAmount || 0)), 0);
+    const paidAmount = paidThisMonth.reduce((s, p) => s + (p.status === 'paid' ? Number(p.amount || 0) : Number(p.paidAmount || 0)), 0);
+
+    const items = [
+      { label: 'Unit', value: `${propName} · ${matchedTenantUnit.label}` },
+      ...(matchedTenantUnit.tenant.email ? [{ label: 'Email', value: matchedTenantUnit.tenant.email }] : []),
+      ...(activeLease?.leaseEnd ? [{ label: 'Lease ends', value: new Date(activeLease.leaseEnd).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) }] : []),
+      { label: 'Open tickets', value: String(openTickets) },
+    ];
+
+    return {
+      matched: true,
+      intent: 'tenant_lookup',
+      title: tenantName,
+      answer: `${tenantName} lives in ${matchedTenantUnit.label} (${propName}) at ${peso(matchedTenantUnit.monthlyRent)}/mo. ${unpaidBalance > 0 ? `Unpaid balance: ${peso(unpaidBalance)}.` : 'No unpaid balance.'}${paidAmount > 0 ? ` Paid ${peso(paidAmount)} for ${month.label}.` : ''}`,
+      metrics: [
+        { label: 'Monthly rent', value: peso(matchedTenantUnit.monthlyRent) },
+        { label: 'Unpaid balance', value: peso(unpaidBalance) },
+        { label: `Paid (${month.label})`, value: peso(paidAmount) },
+      ],
+      items,
+      link: { label: 'Open Tenants', path: '/dashboard-tenants' },
+      suggestions: ['Who hasn’t paid rent yet?', 'List all tenant names'],
+    };
+  }
+
+  const intent = detectIntent(clean);
+  if (!intent) {
+    return {
+      matched: false,
+      intent: null,
+      title: 'I didn’t recognize that question',
+      answer: 'I can look up live numbers for your tenants, specific units or residents, monthly income, unpaid rent, vacant units, maintenance tickets, Quick Stays, utility bills, expiring leases, and land. Try one of these:',
+      metrics: [],
+      items: [],
+      link: null,
+      suggestions: SUGGESTED_QUESTIONS,
+    };
+  }
+
   if (intent === 'tenants') {
     const units = await Unit.find({ property: { $in: propertyIds }, isActive: { $ne: false }, status: 'occupied', tenant: { $ne: null } })
       .populate('tenant', 'firstName lastName email')
       .select('label property tenant monthlyRent')
       .lean();
-    const byProp = new Map();
-    for (const u of units) {
-      const name = propNames.get(String(u.property)) || 'Property';
-      byProp.set(name, (byProp.get(name) || 0) + 1);
-    }
     const count = units.length;
+    const listNames = wantsList(clean) || Boolean(matchedProp);
+
+    let items;
+    if (listNames) {
+      const sorted = [...units].sort((a, b) => {
+        const pa = propNames.get(String(a.property)) || '';
+        const pb = propNames.get(String(b.property)) || '';
+        return pa.localeCompare(pb) || String(a.label || '').localeCompare(String(b.label || ''));
+      });
+      items = sorted.slice(0, itemLimit(clean, 15)).map((u) => {
+        const propName = propNames.get(String(u.property)) || 'Property';
+        return {
+          label: fullName(u.tenant),
+          value: matchedProp ? u.label : `${propName} · ${u.label}`,
+        };
+      });
+    } else {
+      const byProp = new Map();
+      for (const u of units) {
+        const name = propNames.get(String(u.property)) || 'Property';
+        byProp.set(name, (byProp.get(name) || 0) + 1);
+      }
+      items = [...byProp.entries()].slice(0, itemLimit(clean, 10)).map(([name, c]) => ({
+        label: name,
+        value: `${c} ${c === 1 ? 'tenant' : 'tenants'}`,
+      }));
+    }
+
     return {
       matched: true,
       intent,
@@ -193,12 +417,84 @@ export async function askLandlordAssistant(landlordId, question) {
         { label: 'Active tenants', value: String(count) },
         { label: 'Properties', value: String(scopedProperties.length) },
       ],
-      items: [...byProp.entries()].slice(0, 8).map(([name, c]) => ({
-        label: name,
-        value: `${c} ${c === 1 ? 'tenant' : 'tenants'}`,
-      })),
+      items,
       link: { label: 'Open Tenants', path: '/dashboard-tenants' },
-      suggestions: ['How much will I gain this month?', 'Who hasn’t paid rent yet?', 'Which units are vacant?'],
+      suggestions: listNames
+        ? ['Who hasn’t paid rent yet?', 'How much will I gain this month?', 'Which units are vacant?']
+        : ['List all tenant names', 'Who hasn’t paid rent yet?', 'Which units are vacant?'],
+    };
+  }
+
+  if (intent === 'paid_rent') {
+    const payments = await Payment.find({
+      property: { $in: propertyIds },
+      dueDate: { $gte: month.start, $lt: month.end },
+      status: { $in: ['paid', 'partially_paid'] },
+    })
+      .populate('tenant', 'firstName lastName')
+      .populate('unit', 'label')
+      .sort({ updatedAt: -1 })
+      .limit(100)
+      .lean();
+
+    const rows = payments.map((p) => {
+      const paid = p.status === 'paid' ? Number(p.amount || 0) : Number(p.paidAmount || 0);
+      const unitLabel = p.unit?.label ? ` (${p.unit.label})` : '';
+      return {
+        label: `${fullName(p.tenant)}${unitLabel}`,
+        value: `${peso(paid)}${p.status === 'partially_paid' ? ' · Partial' : ''}`,
+        paid,
+      };
+    }).filter((r) => r.paid > 0);
+
+    const totalCollected = rows.reduce((s, r) => s + r.paid, 0);
+
+    return {
+      matched: true,
+      intent,
+      title: `Payments collected — ${month.label}`,
+      answer: rows.length === 0
+        ? `No rent payments have been recorded for ${month.label}${matchedProp ? ` in ${matchedProp.name}` : ''}.`
+        : `${rows.length} ${rows.length === 1 ? 'payment' : 'payments'} collected totaling ${peso(totalCollected)} for ${month.label}.`,
+      metrics: [
+        { label: 'Total collected', value: peso(totalCollected) },
+        { label: 'Payments', value: String(rows.length) },
+      ],
+      items: rows.slice(0, itemLimit(clean, 12)).map(({ label, value }) => ({ label, value })),
+      link: { label: 'Open Rent Roll', path: '/dashboard-rentroll' },
+      suggestions: ['Who hasn’t paid rent yet?', 'How much will I gain this month?'],
+    };
+  }
+
+  if (intent === 'expenses') {
+    const expenses = await Expense.find({
+      landlord: landlordId,
+      spentOn: { $gte: `${month.key}-01`, $lte: `${month.key}-31` },
+    })
+      .select('description category amount spentOn')
+      .sort({ spentOn: -1 })
+      .limit(100)
+      .lean();
+
+    const total = expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+
+    return {
+      matched: true,
+      intent,
+      title: `Expenses — ${month.label}`,
+      answer: expenses.length === 0
+        ? `No expenses recorded for ${month.label}.`
+        : `${expenses.length} ${expenses.length === 1 ? 'expense' : 'expenses'} totaling ${peso(total)} for ${month.label}.`,
+      metrics: [
+        { label: 'Total expenses', value: peso(total) },
+        { label: 'Entries', value: String(expenses.length) },
+      ],
+      items: expenses.slice(0, itemLimit(clean, 12)).map((e) => ({
+        label: e.description || e.category || 'Expense',
+        value: `${peso(e.amount)}${e.category ? ` · ${e.category}` : ''}`,
+      })),
+      link: { label: 'Open Rent Roll', path: '/dashboard-rentroll' },
+      suggestions: ['How much will I gain this month?', 'What are my utility bills this month?'],
     };
   }
 
@@ -260,19 +556,20 @@ export async function askLandlordAssistant(landlordId, question) {
   }
 
   if (intent === 'unpaid_rent') {
+    const onlyOverdue = /\boverdue\b/i.test(clean) && !/\bunpaid\b/i.test(clean);
     const unpaid = await Payment.find({
       property: { $in: propertyIds },
-      status: { $in: ['pending', 'partially_paid', 'overdue'] },
+      status: onlyOverdue ? 'overdue' : { $in: ['pending', 'partially_paid', 'overdue'] },
     })
       .populate('tenant', 'firstName lastName')
       .populate('unit', 'label')
       .sort({ dueDate: 1 })
-      .limit(50)
+      .limit(100)
       .lean();
 
     const rows = unpaid.map((p) => {
       const balance = Math.max(0, Number(p.amount || 0) - Number(p.paidAmount || 0));
-      const tenantName = p.tenant ? `${p.tenant.firstName || ''} ${p.tenant.lastName || ''}`.trim() : 'Tenant';
+      const tenantName = fullName(p.tenant);
       const unitLabel = p.unit?.label ? ` (${p.unit.label})` : '';
       return {
         label: `${tenantName}${unitLabel}`,
@@ -288,28 +585,50 @@ export async function askLandlordAssistant(landlordId, question) {
     return {
       matched: true,
       intent,
-      title: `Unpaid rent (${scopeLabel})`,
+      title: `${onlyOverdue ? 'Overdue' : 'Unpaid'} rent (${scopeLabel})`,
       answer: rows.length === 0
-        ? `Everyone is caught up! There are no unpaid rent bills${matchedProp ? ` in ${matchedProp.name}` : ''}.`
-        : `${rows.length} unpaid ${rows.length === 1 ? 'bill' : 'bills'} totaling ${peso(totalUnpaid)}${overdueCount ? ` (${overdueCount} overdue)` : ''}.`,
+        ? `Everyone is caught up! There are no ${onlyOverdue ? 'overdue' : 'unpaid'} rent bills${matchedProp ? ` in ${matchedProp.name}` : ''}.`
+        : `${rows.length} ${onlyOverdue ? 'overdue' : 'unpaid'} ${rows.length === 1 ? 'bill' : 'bills'} totaling ${peso(totalUnpaid)}${!onlyOverdue && overdueCount ? ` (${overdueCount} overdue)` : ''}.`,
       metrics: [
-        { label: 'Total unpaid', value: peso(totalUnpaid) },
-        { label: 'Unpaid bills', value: String(rows.length) },
-        { label: 'Overdue', value: String(overdueCount) },
+        { label: onlyOverdue ? 'Total overdue' : 'Total unpaid', value: peso(totalUnpaid) },
+        { label: onlyOverdue ? 'Overdue bills' : 'Unpaid bills', value: String(rows.length) },
+        ...(!onlyOverdue ? [{ label: 'Overdue', value: String(overdueCount) }] : []),
       ],
-      items: rows.slice(0, 8).map(({ label, value }) => ({ label, value })),
+      items: rows.slice(0, itemLimit(clean, 12)).map(({ label, value }) => ({ label, value })),
       link: { label: 'Open Rent Roll', path: '/dashboard-rentroll' },
-      suggestions: ['How much will I gain this month?', 'Which units are vacant?'],
+      suggestions: ['Who paid rent this month?', 'How much will I gain this month?', 'Which units are vacant?'],
     };
   }
 
   if (intent === 'vacant_units') {
+    const showOccupied = /\b(occupied|rented|taken)\b/i.test(clean) && !/\b(vacant|available|empty|bakante|unoccupied)\b/i.test(clean);
+    const showAllUnits = !showOccupied && wantsList(clean) && /\bunits?\b/i.test(clean) && !/\b(vacant|available|empty|bakante|unoccupied)\b/i.test(clean);
+
     const units = await Unit.find({ property: { $in: propertyIds }, isActive: { $ne: false } })
-      .select('label property status monthlyRent')
+      .populate('tenant', 'firstName lastName')
+      .select('label property status monthlyRent tenant')
       .lean();
     const vacant = units.filter((u) => u.status === 'vacant');
     const occupied = units.filter((u) => u.status === 'occupied');
     const rate = units.length ? Math.round((occupied.length / units.length) * 100) : 0;
+
+    let items;
+    if (showOccupied) {
+      items = occupied.slice(0, itemLimit(clean, 15)).map((u) => ({
+        label: `${propNames.get(String(u.property)) || 'Property'} — ${u.label}`,
+        value: `${fullName(u.tenant)} · ${peso(u.monthlyRent)}/mo`,
+      }));
+    } else if (showAllUnits) {
+      items = units.slice(0, itemLimit(clean, 15)).map((u) => ({
+        label: `${propNames.get(String(u.property)) || 'Property'} — ${u.label}`,
+        value: `${u.status} · ${peso(u.monthlyRent)}/mo`,
+      }));
+    } else {
+      items = vacant.slice(0, itemLimit(clean, 12)).map((u) => ({
+        label: `${propNames.get(String(u.property)) || 'Property'} — ${u.label}`,
+        value: `${peso(u.monthlyRent)}/mo`,
+      }));
+    }
 
     return {
       matched: true,
@@ -323,40 +642,39 @@ export async function askLandlordAssistant(landlordId, question) {
         { label: 'Occupied', value: String(occupied.length) },
         { label: 'Occupancy', value: `${rate}%` },
       ],
-      items: vacant.slice(0, 8).map((u) => ({
-        label: `${propNames.get(String(u.property)) || 'Property'} — ${u.label}`,
-        value: `${peso(u.monthlyRent)}/mo`,
-      })),
+      items,
       link: { label: 'Open Properties', path: '/dashboard-properties' },
-      suggestions: ['How many tenants do I have?', 'How much will I gain this month?'],
+      suggestions: ['List all tenant names', 'How much will I gain this month?'],
     };
   }
 
   if (intent === 'tickets') {
     const unitDocs = await Unit.find({ property: { $in: propertyIds }, isActive: { $ne: false } }).select('_id').lean();
     const unitIds = unitDocs.map((u) => u._id);
+    const onlyUrgent = /\b(urgent|high|emergency|critical)\b/i.test(clean);
     const open = await Ticket.find({
       unit: { $in: unitIds },
       status: { $in: ['submitted', 'acknowledged', 'in_progress'] },
+      ...(onlyUrgent ? { priority: { $in: ['high', 'emergency'] } } : {}),
     })
       .select('title priority status unit')
       .sort({ createdAt: -1 })
-      .limit(50)
+      .limit(100)
       .lean();
     const urgent = open.filter((t) => t.priority === 'emergency' || t.priority === 'high').length;
 
     return {
       matched: true,
       intent,
-      title: `Open maintenance tickets (${scopeLabel})`,
+      title: `${onlyUrgent ? 'Urgent' : 'Open'} maintenance tickets (${scopeLabel})`,
       answer: open.length === 0
-        ? `No open maintenance tickets right now${matchedProp ? ` in ${matchedProp.name}` : ''}.`
-        : `You have ${open.length} open ${open.length === 1 ? 'ticket' : 'tickets'}${urgent ? ` (${urgent} high/emergency priority)` : ''}.`,
+        ? `No ${onlyUrgent ? 'urgent ' : ''}open maintenance tickets right now${matchedProp ? ` in ${matchedProp.name}` : ''}.`
+        : `You have ${open.length} ${onlyUrgent ? 'urgent ' : ''}open ${open.length === 1 ? 'ticket' : 'tickets'}${!onlyUrgent && urgent ? ` (${urgent} high/emergency priority)` : ''}.`,
       metrics: [
-        { label: 'Open tickets', value: String(open.length) },
-        { label: 'High / Emergency', value: String(urgent) },
+        { label: onlyUrgent ? 'Urgent tickets' : 'Open tickets', value: String(open.length) },
+        ...(!onlyUrgent ? [{ label: 'High / Emergency', value: String(urgent) }] : []),
       ],
-      items: open.slice(0, 6).map((t) => ({
+      items: open.slice(0, itemLimit(clean, 10)).map((t) => ({
         label: t.title,
         value: `${t.priority} · ${t.status.replace('_', ' ')}`,
       })),
@@ -370,13 +688,15 @@ export async function askLandlordAssistant(landlordId, question) {
     const [pending, upcoming] = await Promise.all([
       StayBookingRequest.find({ hostId: landlordId, status: 'pending' })
         .populate('stayId', 'title')
+        .populate('tenantId', 'firstName lastName')
         .sort({ checkIn: 1 })
-        .limit(20)
+        .limit(50)
         .lean(),
       StayBookingRequest.find({ hostId: landlordId, status: 'approved', checkOut: { $gte: now } })
         .populate('stayId', 'title')
+        .populate('tenantId', 'firstName lastName')
         .sort({ checkIn: 1 })
-        .limit(20)
+        .limit(50)
         .lean(),
     ]);
     const upcomingRevenue = upcoming.reduce((s, b) => s + Number(b.totalPrice || 0), 0);
@@ -391,10 +711,13 @@ export async function askLandlordAssistant(landlordId, question) {
         { label: 'Upcoming stays', value: String(upcoming.length) },
         { label: 'Upcoming total', value: peso(upcomingRevenue) },
       ],
-      items: [...pending, ...upcoming].slice(0, 6).map((b) => ({
-        label: b.stayId?.title || 'Quick Stay',
-        value: `${b.status} · ${b.nights}n · ${peso(b.totalPrice)}`,
-      })),
+      items: [...pending, ...upcoming].slice(0, itemLimit(clean, 10)).map((b) => {
+        const guest = b.tenantId ? fullName(b.tenantId, '') : '';
+        return {
+          label: `${b.stayId?.title || 'Quick Stay'}${guest ? ` · ${guest}` : ''}`,
+          value: `${b.status} · ${b.nights}n · ${peso(b.totalPrice)}`,
+        };
+      }),
       link: { label: 'Open Quick Stays', path: '/stays' },
       suggestions: ['How much will I gain this month?', 'How many open maintenance tickets?'],
     };
@@ -403,10 +726,12 @@ export async function askLandlordAssistant(landlordId, question) {
   if (intent === 'utility_bills') {
     const filter = { landlord: landlordId, status: { $ne: 'void' }, periodKey: month.key };
     if (matchedProp) filter.property = matchedProp._id;
-    const typeMatch = clean.match(/\b(water|electricity|electric|gas|internet)\b/i);
+    const typeMatch = clean.match(/\b(water|tubig|electricity|electric|kuryente|gas|internet)\b/i);
     if (typeMatch) {
       const t = typeMatch[1].toLowerCase();
-      filter.utilityType = t === 'electric' ? 'electricity' : t;
+      if (t === 'electric' || t === 'kuryente') filter.utilityType = 'electricity';
+      else if (t === 'tubig') filter.utilityType = 'water';
+      else filter.utilityType = t;
     }
     const bills = await UtilityBill.find(filter).select('property utilityType totalAmount status').lean();
     const total = bills.reduce((s, b) => s + Number(b.totalAmount || 0), 0);
@@ -422,7 +747,7 @@ export async function askLandlordAssistant(landlordId, question) {
         { label: 'Bills', value: String(bills.length) },
         { label: 'Total amount', value: peso(total) },
       ],
-      items: bills.slice(0, 8).map((b) => ({
+      items: bills.slice(0, itemLimit(clean, 10)).map((b) => ({
         label: `${propNames.get(String(b.property)) || 'Property'} · ${b.utilityType}`,
         value: `${peso(b.totalAmount)} (${b.status})`,
       })),
@@ -433,60 +758,107 @@ export async function askLandlordAssistant(landlordId, question) {
 
   if (intent === 'expiring_leases') {
     const now = new Date();
+    const expiringOnly = /\b(expir|ending|renewal|renew|matatapos|soon)\b/i.test(clean);
     const in60Days = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000);
-    const expiring = await Lease.find({
+    const leases = await Lease.find({
       landlord: landlordId,
       property: { $in: propertyIds },
       status: { $in: ['active', 'renewal_pending'] },
-      leaseEnd: { $gte: now, $lte: in60Days },
+      ...(expiringOnly ? { leaseEnd: { $gte: now, $lte: in60Days } } : {}),
     })
       .populate('tenant', 'firstName lastName')
       .populate('unit', 'label')
       .sort({ leaseEnd: 1 })
-      .limit(20)
+      .limit(100)
       .lean();
 
     return {
       matched: true,
       intent,
-      title: 'Leases expiring within 60 days',
-      answer: expiring.length === 0
-        ? 'No leases are expiring within the next 60 days.'
-        : `${expiring.length} ${expiring.length === 1 ? 'lease expires' : 'leases expire'} within the next 60 days.`,
-      metrics: [{ label: 'Expiring (60d)', value: String(expiring.length) }],
-      items: expiring.slice(0, 8).map((l) => ({
-        label: `${l.tenant ? `${l.tenant.firstName} ${l.tenant.lastName}`.trim() : 'Tenant'}${l.unit?.label ? ` (${l.unit.label})` : ''}`,
-        value: new Date(l.leaseEnd).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }),
+      title: expiringOnly ? 'Leases expiring within 60 days' : `Active leases (${scopeLabel})`,
+      answer: leases.length === 0
+        ? (expiringOnly ? 'No leases are expiring within the next 60 days.' : `No active leases found${matchedProp ? ` in ${matchedProp.name}` : ''}.`)
+        : expiringOnly
+          ? `${leases.length} ${leases.length === 1 ? 'lease expires' : 'leases expire'} within the next 60 days.`
+          : `You have ${leases.length} active ${leases.length === 1 ? 'lease' : 'leases'}${matchedProp ? ` in ${matchedProp.name}` : ''}.`,
+      metrics: [{ label: expiringOnly ? 'Expiring (60d)' : 'Active leases', value: String(leases.length) }],
+      items: leases.slice(0, itemLimit(clean, 12)).map((l) => ({
+        label: `${fullName(l.tenant)}${l.unit?.label ? ` (${l.unit.label})` : ''}`,
+        value: l.leaseEnd
+          ? new Date(l.leaseEnd).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })
+          : l.status,
       })),
       link: { label: 'Open Leases', path: '/dashboard-leases' },
-      suggestions: ['How many tenants do I have?', 'Which units are vacant?'],
+      suggestions: ['List all tenant names', 'Which units are vacant?'],
     };
   }
 
   if (intent === 'land_summary') {
     const [sites, parcels, activeLeases, openInquiries] = await Promise.all([
-      LandSite.countDocuments({ owner: landlordId, status: 'active' }),
-      LandParcel.find({ owner: landlordId, status: 'active' }).select('soldAt listing.published listing.listingType').lean(),
+      LandSite.find({ owner: landlordId, status: 'active' }).select('name city areaSqm').lean(),
+      LandParcel.find({ owner: landlordId, status: 'active' }).select('label areaSqm soldAt listing.published listing.listingType').lean(),
       LandLease.countDocuments({ owner: landlordId, occupiedUntil: { $gte: new Date() } }),
       LandInquiry.countDocuments({ owner: landlordId, stage: { $nin: ['won', 'lost'] } }),
     ]);
     const soldCount = parcels.filter((p) => p.soldAt).length;
     const listedCount = parcels.filter((p) => !p.soldAt && p.listing?.published).length;
 
+    const items = parcels.length > 0
+      ? parcels.slice(0, itemLimit(clean, 10)).map((p) => ({
+          label: p.label,
+          value: `${p.areaSqm ? `${p.areaSqm} sqm · ` : ''}${p.soldAt ? 'Sold' : p.listing?.published ? 'Listed' : 'Unlisted'}`,
+        }))
+      : sites.slice(0, itemLimit(clean, 10)).map((s) => ({
+          label: s.name,
+          value: `${s.city}${s.areaSqm ? ` · ${s.areaSqm} sqm` : ''}`,
+        }));
+
     return {
       matched: true,
       intent,
       title: 'Land portfolio summary',
-      answer: `You have ${sites} active land ${sites === 1 ? 'site' : 'sites'}, ${parcels.length} ${parcels.length === 1 ? 'parcel' : 'parcels'} (${listedCount} listed publicly, ${soldCount} sold, ${activeLeases} leased), and ${openInquiries} open ${openInquiries === 1 ? 'inquiry' : 'inquiries'}.`,
+      answer: `You have ${sites.length} active land ${sites.length === 1 ? 'site' : 'sites'}, ${parcels.length} ${parcels.length === 1 ? 'parcel' : 'parcels'} (${listedCount} listed publicly, ${soldCount} sold, ${activeLeases} leased), and ${openInquiries} open ${openInquiries === 1 ? 'inquiry' : 'inquiries'}.`,
       metrics: [
-        { label: 'Sites', value: String(sites) },
+        { label: 'Sites', value: String(sites.length) },
         { label: 'Parcels', value: String(parcels.length) },
         { label: 'Listed / Sold', value: `${listedCount} / ${soldCount}` },
         { label: 'Open inquiries', value: String(openInquiries) },
       ],
-      items: [],
+      items,
       link: { label: 'Open Land', path: '/dashboard-land' },
-      suggestions: ['How much will I gain this month?', 'How many tenants do I have?'],
+      suggestions: ['How much will I gain this month?', 'List all tenant names'],
+    };
+  }
+
+  if (intent === 'properties') {
+    const units = await Unit.find({ property: { $in: propertyIds }, isActive: { $ne: false } })
+      .select('property status')
+      .lean();
+    const statsByProp = new Map(scopedProperties.map((p) => [String(p._id), { name: p.name, total: 0, occupied: 0 }]));
+    for (const u of units) {
+      const entry = statsByProp.get(String(u.property));
+      if (!entry) continue;
+      entry.total += 1;
+      if (u.status === 'occupied') entry.occupied += 1;
+    }
+
+    return {
+      matched: true,
+      intent,
+      title: `Properties (${scopedProperties.length})`,
+      answer: scopedProperties.length === 0
+        ? 'You haven’t added any properties yet.'
+        : `You have ${scopedProperties.length} active ${scopedProperties.length === 1 ? 'property' : 'properties'} with ${units.length} total ${units.length === 1 ? 'unit' : 'units'}.`,
+      metrics: [
+        { label: 'Properties', value: String(scopedProperties.length) },
+        { label: 'Total units', value: String(units.length) },
+      ],
+      items: [...statsByProp.values()].slice(0, itemLimit(clean, 15)).map((p) => ({
+        label: p.name,
+        value: `${p.occupied}/${p.total} occupied`,
+      })),
+      link: { label: 'Open Properties', path: '/dashboard-properties' },
+      suggestions: ['List all tenant names', 'Which units are vacant?', 'How much will I gain this month?'],
     };
   }
 
